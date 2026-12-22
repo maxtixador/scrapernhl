@@ -1,0 +1,15 @@
+{
+  "landing": {
+    "playerId": 8478402,
+    "firstName": {"default": "Connor"},
+    "lastName": {"default": "McDavid"},
+    "position": "C"
+  },
+  "game_log": {
+    "seasonId": 20232024,
+    "gameTypeId": 2,
+    "gameLog": [
+      {"gameId": 2023021306, "gameDate": "2024-04-17", "goals": 0, "assists": 0, "points": 0}
+    ]
+  }
+}

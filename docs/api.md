@@ -32,7 +32,31 @@ Comprehensive reference for all `scrapernhl` functions, parameters, and return v
   - [draft()](#draft)
   - [draft\_records()](#draft_records)
   - [team\_draft\_history()](#team_draft_history)
+  - [central\_scouting\_rankings()](#central_scouting_rankings)
   - [goal\_replay()](#goal_replay)
+  - [goal\_replay\_df()](#goal_replay_df)
+  - [goal\_replay\_with\_pbp()](#goal_replay_with_pbp)
+  - [goal\_replay\_summary()](#goal_replay_summary)
+  - [goal\_replay\_features()](#goal_replay_features)
+  - [game\_pbp()](#game_pbp)
+  - [pbp\_analytics\_tables()](#pbp_analytics_tables)
+  - [game\_pbp\_analytics()](#game_pbp_analytics)
+  - [historical\_pbp\_analytics()](#historical_pbp_analytics)
+  - [scrape\_game\_bundle()](#scrape_game_bundle)
+  - [scrape\_game\_bundles()](#scrape_game_bundles)
+  - [scrape\_historical\_dataset()](#scrape_historical_dataset)
+  - [tracking\_dict\_to\_df()](#tracking_dict_to_df)
+  - [join\_tracking\_with\_pbp()](#join_tracking_with_pbp)
+  - [summarize\_tracking\_df()](#summarize_tracking_df)
+  - [build\_replay\_feature\_frame()](#build_replay_feature_frame)
+  - [build\_event\_feature\_frame()](#build_event_feature_frame)
+  - [build\_score\_state\_feature\_frame()](#build_score_state_feature_frame)
+  - [build\_historical\_feature\_frame()](#build_historical_feature_frame)
+  - [build\_training\_dataset()](#build_training_dataset)
+  - [list\_feature\_sets()](#list_feature_sets)
+  - [list\_targets()](#list_targets)
+  - [benchmark\_historical\_engines()](#benchmark_historical_engines)
+  - [benchmark\_feature\_engines()](#benchmark_feature_engines)
 - [NHL Analytics Pipeline](#nhl-analytics-pipeline)
   - [build\_shifts\_events()](#build_shifts_events)
   - [build\_on\_ice\_long()](#build_on_ice_long)
@@ -45,15 +69,15 @@ Comprehensive reference for all `scrapernhl` functions, parameters, and return v
   - [on\_ice\_stats()](#on_ice_stats)
   - [combo\_on\_ice\_stats()](#combo_on_ice_stats)
   - [team\_strength\_aggregates()](#team_strength_aggregates)
-- [Functional API — scrape()](#functional-api--scrape)
+- [Functional API — scrape()](#functional-api-scrape)
 - [CLI Reference](#cli-reference)
 - [Legacy NHL Scraper — scraper\_legacy.py](#legacy-nhl-scraper-scraper_legacypy)
   - [Importing legacy functions](#importing-legacy-functions)
   - [Core PBP functions](#core-pbp-functions)
-  - [Shift & strength pipeline](#shift--strength-pipeline)
-  - [On-ice stats & TOI](#on-ice-stats--toi)
+  - [Shift & strength pipeline](#shift-strength-pipeline)
+  - [On-ice stats & TOI](#on-ice-stats-toi)
   - [Combination stats](#combination-stats)
-  - [Team aggregates & expected goals](#team-aggregates--expected-goals)
+  - [Team aggregates & expected goals](#team-aggregates-expected-goals)
 - [Strength Notation](#strength-notation)
 
 ---
@@ -65,6 +89,8 @@ The unified entry point for all six leagues. Import from the top-level package:
 ```python
 from scrapernhl import HockeyScraper
 ```
+
+For notebook users, the practical function-choice guide is in [Notebook Workflows](notebook-workflows.md). This page stays reference-oriented; the notebook guide explains when each surface is the right one to use.
 
 ---
 
@@ -125,10 +151,12 @@ Fetches and parses play-by-play events for a single game. Works across all six l
 | `game_id` | `int` | — | League-specific game ID (e.g. `2023020001` for NHL, `1027781` for AHL) |
 | `nhlify` | `bool` | `True` | For HockeyTech leagues (AHL/PWHL/OHL/WHL/QMJHL): merge separate shot and goal rows that occur at the same timestamp into a single goal row, matching NHL PBP structure. Set `False` to keep raw rows |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` instead of a `DataFrame` |
-| `season_id` | `int \| None` | `None` | League-specific season ID (e.g. `90` for AHL 2024-25). Used to resolve the correct overtime period length for leagues that have changed OT formats over time. Defaults to the league's `default_season` |
+| `season_id` | `int \| None` | `None` | League-specific season ID for historical overtime rules. Non-NHL defaults to the latest regular season; NHL uses its configured fallback (the NHL overtime length has no configured season history). |
 | `is_playoff` | `bool` | `False` | Set `True` for playoff games so overtime `game_seconds` are computed with 20-minute periods instead of the regular-season OT length |
 
 **Returns:** `pd.DataFrame` with one row per event, or `dict` if `raw=True`.
+
+All public `HockeyScraper` DataFrame-returning methods now expose `snake_case` columns. Internal bundle tables keep their own registered schema contracts, but the public client surface is standardized.
 
 **Key output columns (all leagues):**
 
@@ -176,6 +204,8 @@ print(pbp[['event', 'period', 'time', 'x', 'y']].head())
 
 **Aliases:** `scrape_pbp()`, `scrape_game_pbp()`
 
+`play_by_play_async(game_id, ...)` is also available for notebook or async app workflows and returns the same schema as `play_by_play()`.
+
 ---
 
 ### player_stats()
@@ -196,7 +226,7 @@ Fetches player statistics for a season. Supports skaters and goalies for all six
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `season` | `int \| None` | `None` | League-specific season ID (e.g. `20232024` for NHL, `90` for AHL). Defaults to `config.default_season` |
+| `season` | `int \| None` | `None` | League-specific season ID (e.g. `20232024` for NHL, `90` for AHL). Defaults to the latest regular season in metadata, with a logged configured fallback. |
 | `team` | `str` | `'all'` | Filter by team. Use `'all'` for every team, or a team abbreviation / numeric ID (e.g. `'MTL'` for NHL, `'5'` for AHL) |
 | `position` | `str` | `'skaters'` | `'skaters'` for forward/defence stats, `'goalies'` for goaltender stats |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
@@ -274,7 +304,7 @@ Fetches the game schedule. Returns every game in the season for the given team, 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `team` | `str` | `'all'` | Team filter. Use `'all'` for the full league schedule, or a team abbreviation / numeric ID |
-| `season` | `int \| None` | `None` | Season ID. Defaults to `config.default_season` |
+| `season` | `int \| None` | `None` | Season ID. Defaults to the latest regular season in metadata, with a logged configured fallback. |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
 | `**filters` | | | Additional query parameters forwarded to the API |
 
@@ -336,7 +366,7 @@ Fetches the player roster for a specific team.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `team` | `str` | — | **Required.** Team identifier. For NHL: tricode (e.g. `'MTL'`). For non-NHL: numeric team ID string (e.g. `'390'`). Non-numeric codes are automatically resolved to numeric IDs via bootstrap data |
-| `season` | `int \| None` | `None` | Season ID. Defaults to `config.default_season` |
+| `season` | `int \| None` | `None` | Season ID. Defaults to the latest regular season in metadata, with a logged configured fallback. |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
 
 **Returns:** `pd.DataFrame` or `dict` if `raw=True`.
@@ -401,13 +431,19 @@ standings(
 
 Fetches current or historical league standings.
 
+For NHL standings, `season` does **not** select a historical season. Supplying
+`season` without `date` raises `ValueError`; without either, the request uses
+the NHL's current standings. Pass an explicit
+`date='YYYY-MM-DD'` filter for standings on a particular date, for example
+`nhl.standings(date='2024-04-18')`. HockeyTech leagues use `season`.
+
 **Parameters:**
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `season` | `int \| None` | `None` | Season ID. Defaults to `config.default_season` |
+| `season` | `int \| None` | `None` | HockeyTech season ID; defaults to the latest regular season from metadata. For NHL, an explicit season requires a date. |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
-| `**filters` | | | Additional query parameters (e.g. `context='home'` for home standings on HockeyTech leagues) |
+| `**filters` | | | `date='YYYY-MM-DD'` for NHL, or query parameters such as `context='home'` for HockeyTech leagues |
 
 **Returns:** `pd.DataFrame` or `dict` if `raw=True`.
 
@@ -415,8 +451,8 @@ Fetches current or historical league standings.
 
 | Column | Description |
 | --- | --- |
-| `teamName` | Full team name |
-| `teamId` | Numeric team ID |
+| `team_name` | Full team name |
+| `team_id` | Numeric team ID |
 | `team_code` | Team abbreviation |
 | `wins` | Wins |
 | `losses` | Losses |
@@ -430,7 +466,7 @@ Fetches current or historical league standings.
 | `past_10` | Last 10 games record |
 | `rank` | Division rank |
 | `overall_rank` | League-wide rank |
-| `season`, `league`, `seasonName` | Season and league metadata |
+| `season`, `league`, `season_name` | Season and league metadata |
 
 **Example:**
 
@@ -440,8 +476,8 @@ from scrapernhl import HockeyScraper
 ahl = HockeyScraper('ahl')
 standings = ahl.standings()
 print(standings.shape)   # (32, 28)
-print(standings[['teamName', 'wins', 'losses', 'points']].head(3))
-#                           teamName  wins  losses  points
+print(standings[['team_name', 'wins', 'losses', 'points']].head(3))
+#                          team_name  wins  losses  points
 # 0               Providence Bruins    38      10      77
 # 1  Wilkes-Barre/Scranton Penguins    35      13      75
 # 2              Charlotte Checkers    29      17      61
@@ -467,7 +503,7 @@ Returns a DataFrame of teams that participated in a specific season. For NHL, pu
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `season` | `int \| None` | `None` | Season ID. Defaults to `config.default_season` |
+| `season` | `int \| None` | `None` | Season ID. Defaults to the latest regular season in metadata, with a logged configured fallback. |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response (NHL: `dict`, non-NHL: `list`) |
 
 **Returns:** `pd.DataFrame` with columns `season` and `league` always present, or raw `dict`/`list` if `raw=True`.
@@ -538,7 +574,7 @@ Fetches a player's full profile page from the HockeyTech API. **Non-NHL leagues 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `player_id` | `int` | — | HockeyTech player ID (obtain from `player_stats()` `player_id` column) |
-| `season` | `int \| None` | `None` | Season ID. Defaults to `config.default_season` |
+| `season` | `int \| None` | `None` | Season ID. Defaults to the latest regular season in metadata, with a logged configured fallback. |
 | `stats_type` | `str` | `'standard'` | `'standard'` for full stats profile, `'bio'` for biographical data only |
 | `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
 
@@ -627,19 +663,30 @@ print(len(bootstrap['teamsNoAll']))    # 32
 ### scrape_multiple_games()
 
 ```python
-scrape_multiple_games(game_ids: list[int], **kwargs) -> pd.DataFrame
+scrape_multiple_games(
+    game_ids: list[int],
+    max_workers: int = 4,
+    return_errors: bool = False,
+    max_retries: int = 1,
+    retry_delay: float = 1.0,
+    **kwargs,
+) -> pd.DataFrame | ScrapeResult
 ```
 
-Scrapes PBP data for multiple games and concatenates the results into a single DataFrame. Failed individual games are logged to stdout and skipped.
+Scrapes PBP data for multiple games in parallel. By default this returns a concatenated `DataFrame` for backward compatibility. When `return_errors=True`, it returns a `ScrapeResult` envelope with `data`, `errors`, and `missing`. Transient scraper failures such as transport errors can be retried per game with `max_retries` / `retry_delay`.
 
 **Parameters:**
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `game_ids` | `list[int]` | — | List of game IDs to scrape |
+| `max_workers` | `int` | `4` | Number of worker threads |
+| `return_errors` | `bool` | `False` | Return a structured result envelope instead of a bare DataFrame |
+| `max_retries` | `int` | `1` | Number of extra attempts per game for transient `APIError` / `RateLimitError` failures |
+| `retry_delay` | `float` | `1.0` | Base backoff delay in seconds between per-game retries |
 | `**kwargs` | | | Additional keyword arguments forwarded to `play_by_play()` (e.g. `nhlify`, `season_id`, `is_playoff`) |
 
-**Returns:** `pd.DataFrame` — concatenated PBP rows from all successful games. Empty `DataFrame` if all games fail.
+**Returns:** `pd.DataFrame | ScrapeResult`
 
 **Example:**
 
@@ -647,12 +694,46 @@ Scrapes PBP data for multiple games and concatenates the results into a single D
 from scrapernhl import HockeyScraper
 
 ahl = HockeyScraper('ahl')
-pbp = ahl.scrape_multiple_games([1027779, 1027781, 1027785])
+pbp = ahl.scrape_multiple_games([1027779, 1027781, 1027785], max_retries=2, retry_delay=1.0)
 print(pbp['game_id'].value_counts())
 
 nhl = HockeyScraper('nhl')
-pbp = nhl.scrape_multiple_games([2023020001, 2023020002])
+pbp = nhl.scrape_multiple_games([2023020001, 2023020002], max_retries=2)
+
+result = nhl.scrape_multiple_games([2023020001, 2023020002], return_errors=True)
+print(result.errors)
 ```
+
+---
+
+### play_by_play_async()
+
+```python
+async play_by_play_async(
+    game_id: int,
+    nhlify: bool = True,
+    season_id: int | None = None,
+    is_playoff: bool = False,
+) -> pd.DataFrame
+```
+
+Async wrapper around `play_by_play()` for season-scale collection workflows in notebooks, scripts, or `marimo` apps.
+
+---
+
+### scrape_multiple_games_async()
+
+```python
+async scrape_multiple_games_async(
+    game_ids: list[int],
+    concurrency: int = 8,
+    max_retries: int = 1,
+    retry_delay: float = 1.0,
+    **kwargs,
+) -> ScrapeResult
+```
+
+Async batch collection helper that runs `play_by_play_async()` with bounded concurrency and always returns a structured result envelope. `max_retries` and `retry_delay` apply per game for transient scraper failures.
 
 ---
 
@@ -924,7 +1005,9 @@ The three sources are merged on game time to produce a single enriched DataFrame
 | Column | Description |
 | --- | --- |
 | `Event` | HTML event type string |
-| `Description` | Full HTML event description |
+| `eventType` | Canonical API event label used for modeling / downstream joins |
+| `eventDescription` | Full HTML event description |
+| `eventNumber` | Stable event sequence number in the merged game table |
 | `Per` | Period |
 | `Time:Elapsed Game` | Elapsed game time |
 | `strength`, `gameStrength` | Strength state (e.g. `'5v5'`, `'5v4'`) |
@@ -937,6 +1020,8 @@ The three sources are merged on game time to produce a single enriched DataFrame
 | `homeTeam`, `awayTeam` | Team tricodes |
 | `gameId`, `gameDate` | Game metadata |
 | `start_zone` | Zone where the event started (from shift data) |
+
+Internal merge-only columns such as `teamId_`, `merge_idx`, `timeRemaining_api`, `typeCode_1`, and the old `event_api` field are not part of the public `scrape_game()` / `game_pbp()` output anymore.
 
 **Example:**
 
@@ -976,7 +1061,11 @@ Fetches NHL play-by-play from the **JSON API only** (no HTML report). Lighter-we
 | `game_id` | `int \| str` | — | NHL game ID |
 | `add_goal_replay` | `bool` | `False` | If `True`, enrich goal rows with replay video URLs |
 
-**Returns:** `pd.DataFrame`.
+**Returns:** `pd.DataFrame` with snake_case columns, including `game_id`,
+`event_id`, and `type_desc_key`. In 0.5.0, this replaces legacy names such as
+`gameId`, `eventId`, and `typeDescKey` on the `HockeyScraper` method. The
+lower-level `scrapernhl.nhl.scrapers.games.scrapePlays()` retains its original
+columns.
 
 **Example:**
 
@@ -1267,21 +1356,569 @@ mtl_history = nhl.team_draft_history(franchise=20)
 
 ---
 
+### central_scouting_rankings()
+
+```python
+central_scouting_rankings(
+    year: int | str,
+    category: int | str = 1,
+    raw: bool = False,
+) -> pd.DataFrame | list[dict]
+```
+
+Returns NHL Central Scouting prospect rankings from the official NHL API endpoint:
+`https://api-web.nhle.com/v1/draft/rankings/{year}/{category}`.
+
+**Parameters:**
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `year` | `int \| str` | — | Draft year |
+| `category` | `int \| str` | `1` | Ranking category ID or key |
+| `raw` | `bool` | `False` | If `True`, return the unprocessed list of ranking records |
+
+**Returns:** `pd.DataFrame` with one row per ranked prospect and metadata columns such as `rank`, `draftYear`, `categoryId`, `categoryKey`, and `categoryName`, or raw `list` if `raw=True`.
+
+**Notes:**
+
+- Category meanings from the live API:
+  - `1` or `'north-american-skater'`
+  - `2` or `'international-skater'`
+  - `3` or `'north-american-goalie'`
+  - `4` or `'international-goalie'`
+- The endpoint also returns `draftYears` and `categories`; these are preserved in the normalized rows as `availableDraftYears` and `availableCategories`.
+
+**Example:**
+
+```python
+nhl = HockeyScraper('nhl')
+rankings = nhl.central_scouting_rankings(2026, category=1)
+print(rankings[['rank', 'firstName', 'lastName', 'categoryKey']].head())
+```
+
+---
+
 ### goal_replay()
 
 ```python
 goal_replay(json_url: str) -> list[dict]
 ```
 
-Fetches goal replay video data from a PPT replay URL. The URL comes from the `pptReplayUrl` column in PBP DataFrames returned by `scrape_plays()` or `scrape_game()`.
+Fetches goal replay video data from a PPT replay URL. The URL comes from the `ppt_replay_url` column in public PBP DataFrames returned by `scrape_plays()` or `scrape_game()`.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `json_url` | `str` | The `ppt_replay_url` value from a goal play row |
+
+**Returns:** `list[dict]` — goal replay data objects.
+
+---
+
+### goal_replay_df()
+
+```python
+goal_replay_df(
+    json_url: str,
+    game_id: int | str | None = None,
+    roster: pd.DataFrame | list[dict] | None = None,
+    **kwargs,
+) -> pd.DataFrame
+```
+
+Converts a replay URL directly into a tidy replay-tracking DataFrame. When game data is available, rows are enriched with roster metadata, matched play metadata, team-side context, and attacking-direction context.
 
 **Parameters:**
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `json_url` | `str` | The `pptReplayUrl` value from a goal play row |
+| `game_id` | `int | str | None` | Optional NHL game ID; inferred from the replay URL when possible |
+| `roster` | `pd.DataFrame \| list[dict] \| None` | Optional roster data to merge into replay rows |
+| `**kwargs` |  | Forwarded to `tracking_dict_to_df()` |
 
-**Returns:** `list[dict]` — goal replay data objects.
+**Returns:** `pd.DataFrame` with replay rows such as `player_id`, `team_id`, public PBP-aligned feet coordinates `x` / `y`, original sprite coordinates `raw_x` / `raw_y`, explicit feet aliases `rink_x` / `rink_y`, plus `full_name`, `event_id`, `event_type`, `entity_team`, `entity_zone`, `event_team_zone`, and `event_team_attacking_side`.
+
+**Example:**
+
+```python
+pbp = nhl.play_by_play(2023020001)
+goal_url = pbp.loc[pbp["ppt_replay_url"].notna(), "ppt_replay_url"].iloc[0]
+tracking = nhl.goal_replay_df(goal_url)
+```
+
+---
+
+### goal_replay_with_pbp()
+
+```python
+goal_replay_with_pbp(
+    json_url: str,
+    game_id: int | str | None = None,
+    pbp: pd.DataFrame | None = None,
+    pbp_columns: list[str] | None = None,
+    roster: pd.DataFrame | list[dict] | None = None,
+    **kwargs,
+) -> pd.DataFrame
+```
+
+Builds `goal_replay_df()` and joins every replay row back to the play-by-play event table by `eventId`.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `json_url` | `str` | The `pptReplayUrl` value from a goal play row |
+| `game_id` | `int | str | None` | Optional NHL game ID; used when `pbp` is not provided |
+| `pbp` | `pd.DataFrame \| None` | Optional PBP DataFrame. If omitted, `play_by_play()` is called automatically |
+| `pbp_columns` | `list[str] \| None` | Optional subset of PBP columns to bring onto replay rows |
+| `roster` | `pd.DataFrame \| list[dict] \| None` | Optional roster data to merge into replay rows |
+| `**kwargs` |  | Forwarded to `goal_replay_df()` |
+
+**Returns:** `pd.DataFrame` — replay rows with event-table columns merged in.
+
+---
+
+### goal_replay_summary()
+
+```python
+goal_replay_summary(
+    json_url: str,
+    game_id: int | str | None = None,
+    roster: pd.DataFrame | list[dict] | None = None,
+    tracking_df: pd.DataFrame | None = None,
+    **kwargs,
+) -> pd.DataFrame
+```
+
+Summarizes a replay clip to one row per tracked entity. Useful in notebooks when you want quick exploratory metrics without working frame-by-frame.
+
+**Returns:** `pd.DataFrame` with summary fields such as `framesTracked`, `duration`, `startRinkX`, `endRinkX`, `distanceTravelled`, `maxSpeed`, `timeToGoalStart`, and `timeToGoalEnd`.
+
+---
+
+### goal_replay_features()
+
+```python
+goal_replay_features(
+    json_url: str,
+    game_id: int | str | None = None,
+    roster: pd.DataFrame | list[dict] | None = None,
+    tracking_df: pd.DataFrame | None = None,
+    **kwargs,
+) -> pd.DataFrame
+```
+
+Builds a frame-level replay feature table for modeling workflows. This adds ML-friendly columns such as `time_to_goal`, `distance_to_event`, and role flags like `is_scorer`, `is_shooter`, and `is_assist1`.
+
+---
+
+### game_pbp()
+
+```python
+game_pbp(
+    game_id: int | str,
+    add_goal_replay: bool = False,
+) -> pd.DataFrame
+```
+
+Returns the play-by-play DataFrame for a single game. Shorthand for `scrape_game_bundle(game_id).tables["pbp"]`.
+
+The returned DataFrame includes expanded per-slot on-ice player columns for both teams: `home_id_1`…`home_id_6`, `home_full_name_1`…`home_full_name_6`, `home_position_1`…`home_position_6`, and the equivalent `away_*` columns. Columns are ordered with event identity and score context first, then strength state, then event players, then home on-ice slots, then away on-ice slots.
+
+Canonical public event columns are `event_type`, `event_description`, `event_number`, `period`, and `time_in_period`. Legacy `Event`, `Per`, and `Time` fields are normalized to `event`, `per`, and `time` on the public client; new code should use the canonical names.
+
+The registered public `game_pbp` contract now treats `game_id`, `event_number`, `event_id`, `period`, `elapsed_time`, `home_score`, and `away_score` as nullable integer columns, while coordinates such as `x_coord`, `y_coord`, `x_off`, and `y_off` are normalized to nullable floats.
+
+In 0.5.0, shift-event clock values move from `duration` to `shift_duration`
+(for example, `"01:14"`); numeric event durations such as penalty minutes remain
+in `duration`. This also applies to the bundle's `pbp` table.
+
+It also now includes notebook-friendly derived context fields:
+- score context: `score_diff_for`, `score_state`
+- previous-event context: `previous_event`, `previous_event_team`, `previous_event_same_team`
+- transition context: `seconds_since_last_event`, `distance_from_last_event`, `event_speed_from_last_event`
+- shot context: `is_shot_attempt`, `is_unblocked_shot_attempt`, `is_shot_on_goal`, `is_rebound`, `shot_distance_ft`, `shot_angle_deg`, `shot_danger_tier`, `is_high_danger`
+
+These are transparent derived columns intended to cover the common feature families used by public hockey analytics sites and notebooks. They are not exact reproductions of third-party proprietary models.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_id` | `int \| str` | — | NHL game ID |
+| `add_goal_replay` | `bool` | `False` | Fetch goal replay tracking data for the game |
+
+**Returns:** `pd.DataFrame` — normalized play-by-play table
+
+```python
+nhl = HockeyScraper("nhl")
+pbp = nhl.game_pbp(2025020004)
+
+# On-ice columns are ready to use
+print(pbp[["home_fullName_1", "home_position_1", "away_fullName_1", "away_position_1"]].head())
+```
+
+---
+
+### pbp_analytics_tables()
+
+```python
+pbp_analytics_tables(
+    pbp: pd.DataFrame,
+    focus_team: str | None = None,
+    combo_n_team: int = 2,
+    combo_m_opp: int = 0,
+    combo_min_toi: int = 15,
+    include_goalies: bool = False,
+    rates: bool = False,
+) -> PBPAnalyticsTables
+```
+
+Builds the NHL legacy strength/on-ice analytics tables directly from one `game_pbp()` DataFrame.
+
+These builders now accept canonical `game_pbp()` columns directly. They no longer require callers to preserve the older `Event` / `Per` / `Time` aliases.
+
+This returns a `PBPAnalyticsTables` artifact with named DataFrames:
+- `toi_by_strength`
+- `toi_by_player_and_strength`
+- `toi_by_player_and_score_state`
+- `on_ice_stats_by_player_strength`
+- `combo_on_ice_stats`
+- `combo_on_ice_stats_both_teams`
+- `team_strength_aggregates`
+- `team_strength_score_state_aggregates`
+- `score_adjusted_team_strength_aggregates`
+
+`toi_by_player_and_score_state` is the player-level score-state split table. It includes `score_diff` from the player's team perspective and a `score_state` label (`leading`, `tied`, `trailing`).
+
+`team_strength_score_state_aggregates` is the raw team/strength table split by `score_diff` and `score_state`.
+
+`score_adjusted_team_strength_aggregates` is an explicit weighted aggregate built from that raw split table. The default weights are transparent baseline tied-state adjustments; they are not intended to replicate any external proprietary model.
+
+```python
+pbp = nhl.game_pbp(2025020004)
+tables = nhl.pbp_analytics_tables(pbp, combo_n_team=2)
+
+tables.toi_by_player_and_strength.head()
+tables.toi_by_player_and_score_state.head()
+tables.team_strength_score_state_aggregates.head()
+tables.score_adjusted_team_strength_aggregates.head()
+```
+
+---
+
+### game_pbp_analytics()
+
+```python
+game_pbp_analytics(
+    game_id: int | str,
+    add_goal_replay: bool = False,
+    focus_team: str | None = None,
+    combo_n_team: int = 2,
+    combo_m_opp: int = 0,
+    combo_min_toi: int = 15,
+    include_goalies: bool = False,
+    rates: bool = False,
+) -> PBPAnalyticsTables
+```
+
+Convenience wrapper that runs `game_pbp(game_id)` first, then builds the same analytics tables as `pbp_analytics_tables()`.
+
+```python
+analytics = nhl.game_pbp_analytics(2025020004, combo_n_team=2)
+score_toi = analytics.toi_by_player_and_score_state
+```
+
+---
+
+### historical_pbp_analytics()
+
+```python
+historical_pbp_analytics(
+    game_ids: Iterable[int | str],
+    max_workers: int = 4,
+    add_goal_replay: bool = False,
+    focus_team: str | None = None,
+    combo_n_team: int = 2,
+    combo_m_opp: int = 0,
+    combo_min_toi: int = 15,
+    include_goalies: bool = False,
+    rates: bool = False,
+) -> HistoricalPBPAnalyticsTables
+```
+
+Builds `game_pbp_analytics()` for each game, then aggregates the tables across the full set of games.
+
+The returned `HistoricalPBPAnalyticsTables` artifact mirrors the single-game table names, but each table is aggregated across games and includes `games_played` when game lineage is available.
+
+```python
+historical = nhl.historical_pbp_analytics(
+    [2025020004, 2025020005, 2025020006],
+    combo_n_team=2,
+    combo_min_toi=30,
+)
+
+historical.toi_by_player_and_strength.head()
+historical.toi_by_player_and_score_state.head()
+historical.team_strength_aggregates.head()
+historical.score_adjusted_team_strength_aggregates.head()
+```
+
+This is the correct multi-game workflow. Do not concatenate multiple `game_pbp()` DataFrames first and then run the legacy TOI functions once; those functions assume a single continuous game timeline.
+
+---
+
+### scrape_game_bundle()
+
+```python
+scrape_game_bundle(
+    game_id: int | str,
+    add_goal_replay: bool = False,
+    include_replay_features: bool = False,
+) -> GameBundle
+```
+
+Returns a stable multi-table artifact for one game. For NHL, the bundle currently includes `pbp`, `shifts`, `rosters`, `matrix`, and `strengths`, with optional replay tables when replay features are requested.
+
+---
+
+### scrape_game_bundles()
+
+```python
+scrape_game_bundles(
+    game_ids: Iterable[int | str],
+    max_workers: int = 4,
+    **kwargs,
+) -> list[GameBundle]
+```
+
+Builds multiple `GameBundle` artifacts in parallel. This is the start of the dataset-oriented workflow for larger historical pulls and parquet export pipelines.
+By default failed games are logged and omitted. Pass `strict=True` to raise
+`scrapernhl.exceptions.BatchScrapeError`, whose `failures` contains `(game_id, exception)` pairs.
+The same option is forwarded by the synchronous historical and training dataset methods.
+Async bundle and dataset methods accept `concurrency` (default 4) and propagate failures.
+
+---
+
+### scrape_historical_dataset()
+
+```python
+scrape_historical_dataset(
+    game_ids: Iterable[int | str],
+    table: str = "pbp",
+    engine: str = "pandas",
+    **kwargs,
+) -> pd.DataFrame | pl.DataFrame
+```
+
+Builds multiple bundles and concatenates one named table across them, returning either pandas or Polars output.
+
+---
+
+### scrape_training_dataset()
+
+```python
+scrape_training_dataset(
+    game_ids: Iterable[int | str],
+    feature_sets: list[str] | None = None,
+    target: str = "is_goal_event",
+    include_replay: bool = False,
+    engine: str = "pandas",
+    **kwargs,
+) -> TrainingDataset
+```
+
+Builds bundles internally and returns a manifest-backed `TrainingDataset` directly from game IDs. This is the highest-level notebook-friendly entry point for reproducible ML dataset assembly.
+
+---
+
+### build_training_dataset()
+
+```python
+build_training_dataset(
+    bundles: list[GameBundle],
+    feature_sets: list[str] | None = None,
+    target: str = "is_goal_event",
+    include_replay: bool = False,
+    engine: str = "pandas",
+    manifest_version: str = "1",
+) -> TrainingDataset
+```
+
+Builds a training-ready dataset with a manifest that records feature-set versions, target version, schema versions, bundle count, and game IDs. This is the recommended ML-oriented entry point when moving from ad hoc notebook features to reproducible dataset builds.
+
+---
+
+### tracking_dict_to_df()
+
+```python
+tracking_dict_to_df(
+    frames: list,
+    roster: pd.DataFrame | list[dict] | None = None,
+    event_context: dict | None = None,
+    game_context: dict | None = None,
+    svg_width: int = 2400,
+    svg_height: int = 1020,
+    rink_length: int = 200,
+    rink_width: int = 85,
+    extra: bool = True,
+) -> pd.DataFrame
+```
+
+Top-level helper for converting raw replay frames into a tidy DataFrame. This function is exported directly from `scrapernhl` for notebook use.
+
+---
+
+### join_tracking_with_pbp()
+
+```python
+join_tracking_with_pbp(
+    tracking_df: pd.DataFrame,
+    pbp_df: pd.DataFrame,
+    columns: list[str] | None = None,
+) -> pd.DataFrame
+```
+
+Top-level helper that joins an existing replay tracking DataFrame back to a PBP table by `eventId`.
+
+---
+
+### summarize_tracking_df()
+
+```python
+summarize_tracking_df(tracking_df: pd.DataFrame) -> pd.DataFrame
+```
+
+Top-level helper that collapses a replay tracking DataFrame to one row per entity with start/end positions, travel distance, speed, and time-to-goal style aggregates.
+
+---
+
+### build_replay_feature_frame()
+
+```python
+build_replay_feature_frame(tracking_df: pd.DataFrame) -> pd.DataFrame
+```
+
+Top-level helper that converts an analysis-ready replay tracking DataFrame into a frame-level feature table for modeling and batch analytics.
+
+---
+
+### build_event_feature_frame()
+
+```python
+build_event_feature_frame(pbp_df: pd.DataFrame) -> pd.DataFrame
+```
+
+Top-level helper that derives event-level modeling features from play-by-play data, including score differential, home/away event flags, and period/game time features.
+
+---
+
+### build_score_state_feature_frame()
+
+```python
+build_score_state_feature_frame(pbp_df: pd.DataFrame) -> pd.DataFrame
+```
+
+Builds score-state and clock-context features aligned to play-by-play rows, including `is_tied`, `is_leading`, `is_trailing`, and seconds remaining in game when available.
+
+---
+
+### build_historical_feature_frame()
+
+```python
+build_historical_feature_frame(
+    bundles: list[GameBundle],
+    include_replay: bool = False,
+    engine: str = "pandas",
+) -> pd.DataFrame | pl.DataFrame
+```
+
+Builds a historical feature table across many bundles, using event-level features by default and optionally merging replay-derived aggregates when replay feature tables are present.
+
+---
+
+### build_training_dataset()
+
+```python
+build_training_dataset(
+    bundles: list[GameBundle],
+    feature_sets: list[str] | None = None,
+    target: str = "is_goal_event",
+    include_replay: bool = False,
+    engine: str = "pandas",
+) -> TrainingDataset
+```
+
+Builds a manifest-backed training artifact from registered feature sets and target builders. This is the recommended path for notebook and ML workflows that need reproducible dataset metadata.
+
+---
+
+### TrainingDataset
+
+```python
+TrainingDataset.to_parquet(directory: str | Path) -> Path
+TrainingDataset.from_parquet(directory: str | Path) -> TrainingDataset
+```
+
+Persists and reloads training artifacts as `features.parquet`, `target.parquet`, and `manifest.json`. This is the recommended bridge between scraping notebooks, marimo apps, and batch/warehouse workflows.
+
+---
+
+### list_feature_sets()
+
+```python
+list_feature_sets() -> list[FeatureSetSpec]
+```
+
+Returns the registered feature-set specifications. Useful in notebooks and marimo apps to inspect available feature surfaces without reading source code.
+
+---
+
+### list_targets()
+
+```python
+list_targets() -> list[TargetSpec]
+```
+
+Returns the registered target-builder specifications for training dataset workflows.
+
+Common targets now include:
+- `is_goal_event`
+- `is_home_event`
+- `is_scoring_chance`
+- `is_trailing_event`
+- `is_rebound_attempt`
+- `next_event_is_goal`
+- `is_rush_attempt`
+- `score_state_change`
+
+---
+
+### benchmark_historical_engines()
+
+```python
+benchmark_historical_engines(
+    bundles: list[GameBundle],
+    table: str = "pbp",
+    repetitions: int = 3,
+) -> pd.DataFrame
+```
+
+Benchmarks the public historical-table build path across `pandas`, `polars`, and `polars_lazy` for a chosen bundle table.
+
+---
+
+### benchmark_feature_engines()
+
+```python
+benchmark_feature_engines(
+    bundles: list[GameBundle],
+    include_replay: bool = False,
+    repetitions: int = 3,
+) -> pd.DataFrame
+```
+
+Benchmarks historical feature-frame construction across the supported engines. This is intended for interactive notebook tuning before choosing a batch pipeline backend.
 
 ---
 
@@ -1644,7 +2281,7 @@ nhl_mtl = scrape('nhl', 'stats', team='MTL', season=20232024, position='skaters'
 schedule = scrape('nhl', 'schedule', team='TOR', season=20232024)
 
 # Standings
-standings = scrape('nhl', 'standings', season=20232024)
+standings = scrape('nhl', 'standings', date='2024-04-18')
 standings = scrape('ahl', 'standings')
 
 # Roster
@@ -1754,9 +2391,9 @@ python -m scrapernhl qmjhl standings -f json
 
 ## Legacy NHL Scraper — scraper_legacy.py
 
-`scraper_legacy.py` is the original NHL analytics engine. It remains fully functional in 0.3.x and contains all heavy per-player and per-combination stat functions that have not yet been ported to the new module structure.
+`scraper_legacy.py` is now the stable backward-compatible import path for the original NHL analytics engine. The compatibility wrapper surface now lives in `scrapernhl.nhl.compat`, with the heaviest matrix/combo/xG analytics block separated into `scrapernhl.nhl.legacy_metrics`.
 
-All functions are accessible via **lazy import** through `scrapernhl.nhl.scraper` (no heavy dependencies are loaded until you actually call a legacy function) or by importing `scrapernhl.nhl.scraper_legacy` directly.
+All functions are accessible via **lazy import** through `scrapernhl.nhl.scraper` (no heavy dependencies are loaded until you actually call a legacy function) or by importing `scrapernhl.nhl.scraper_legacy` directly. The old `scrapernhl.nhl.legacy_engine` import path is still available as a backward-compatible alias, but it now resolves to the compatibility layer rather than a standalone file.
 
 !!! note
     These functions are NHL-only. They operate on DataFrames produced by `scrape_game()`. For non-NHL leagues use `HockeyScraper('<league>').play_by_play()`.
@@ -1850,8 +2487,8 @@ These functions form the low-level strength/TOI backbone used by the higher-leve
 |---|---|
 | `team_strength_aggregates(pbp)` | Per-team Corsi, Fenwick, goals, TOI, and xG split by strength state. Returns one row per team per strength. Strength labels from each team's perspective (fixed in 0.3.2). |
 | `build_shots_design_matrix(pbp_df)` | Build the feature matrix used by the xG model. |
-| `predict_xg_for_pbp(pbp_df)` | Add an `xG` column using the bundled XGBoost model. Requires `pip install scrapernhl[analytics]`. |
-| `engineer_xg_features(pbp_df)` | *(deprecated)* Feature engineering step — use `build_shots_design_matrix()` + `predict_xg_for_pbp()` instead. |
+| `predict_xg_for_pbp(pbp_df)` | *(deprecated)* Add an `xG` column using the bundled legacy XGBoost model. Requires `pip install scrapernhl[analytics]`; this is not a validated current model. |
+| `engineer_xg_features(pbp_df)` | *(deprecated)* Prepare legacy xG features before prediction. |
 | `pipeline(game_id)` | Convenience wrapper: scrape → parse → compute on-ice stats in one call. |
 
 ---

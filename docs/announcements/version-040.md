@@ -86,7 +86,7 @@ from scrapernhl import HockeyScraper
 
 nhl = HockeyScraper("nhl")
 pbp = nhl.play_by_play(2023020001)
-goal_url = pbp.loc[pbp["pptReplayUrl"].notna(), "pptReplayUrl"].iloc[0]
+goal_url = pbp.loc[pbp["ppt_replay_url"].notna(), "ppt_replay_url"].iloc[0]
 
 tracking = nhl.goal_replay_df(goal_url)
 tracking_with_event = nhl.goal_replay_with_pbp(goal_url, pbp=pbp)

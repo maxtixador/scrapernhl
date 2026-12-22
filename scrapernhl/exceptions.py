@@ -31,6 +31,17 @@ class ScraperNHLError(Exception):
     pass
 
 
+class BatchScrapeError(ScraperNHLError):
+    """A batch could not collect every requested game."""
+
+    def __init__(self, failures: list[tuple[str, Exception]]):
+        self.failures = failures
+        super().__init__(
+            f"Failed to collect {len(failures)} game(s): "
+            + ", ".join(game_id for game_id, _ in failures)
+        )
+
+
 class APIError(ScraperNHLError):
     """
     NHL API returned an error or unexpected response.

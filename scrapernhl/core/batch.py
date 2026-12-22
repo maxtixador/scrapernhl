@@ -20,7 +20,7 @@ import pandas as pd
 import polars as pl
 
 from scrapernhl.core.logging_config import get_logger
-from scrapernhl.core.progress import console, create_progress_bar
+from scrapernhl.core.progress import create_progress_bar, get_console
 from scrapernhl.exceptions import APIError, RateLimitError
 
 LOG = get_logger(__name__)
@@ -87,7 +87,8 @@ class BatchScraper:
         rate_limit: float | None = None,
         max_retries: int = 3,
         retry_delay: float = 1.0,
-        show_progress: bool = True
+        show_progress: bool = True,
+        use_rich: bool | None = None,
     ):
         """Initialize batch scraper.
 
@@ -103,6 +104,8 @@ class BatchScraper:
         self.max_retries = max_retries
         self.retry_delay = retry_delay
         self.show_progress = show_progress
+        self.use_rich = use_rich
+        self.console = get_console(use_rich=use_rich)
 
         # Rate limiting state
         self._last_request_time = 0.0
@@ -125,9 +128,9 @@ class BatchScraper:
 
     def _execute_with_retry(
         self,
-        func: Callable,
+        func: Callable[..., Any],
         item: Any,
-        **kwargs
+        **kwargs: Any,
     ) -> tuple[bool, Any, str | None]:
         """Execute function with retry logic.
 
@@ -173,9 +176,9 @@ class BatchScraper:
     def scrape_batch(
         self,
         items: list[Any],
-        func: Callable,
+        func: Callable[..., Any],
         description: str = "Processing items",
-        **kwargs
+        **kwargs: Any,
     ) -> BatchResult:
         """Scrape a batch of items with parallel processing.
 
@@ -198,10 +201,10 @@ class BatchScraper:
         start_time = time.time()
 
         if not items:
-            console.print_warning("No items to process")
+            self.console.print_warning("No items to process")
             return result
 
-        console.print_info(f"Starting batch processing of {len(items)} items")
+        self.console.print_info(f"Starting batch processing of {len(items)} items")
 
         # Use ThreadPoolExecutor for parallel processing
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
@@ -213,8 +216,8 @@ class BatchScraper:
 
             # Process results with progress tracking
             if self.show_progress:
-                with create_progress_bar() as progress:
-                    task = progress.add_task(
+                with create_progress_bar(use_rich=self.use_rich) as progress:
+                    task: Any = progress.add_task(
                         f"[cyan]{description}...",
                         total=len(items)
                     )
@@ -249,13 +252,13 @@ class BatchScraper:
 
         # Print summary
         summary = result.summary()
-        console.print_success(
+        self.console.print_success(
             f"Batch complete: {summary['successful']}/{summary['total_items']} "
             f"succeeded ({summary['success_rate']}) in {summary['duration']}"
         )
 
         if result.failed:
-            console.print_warning(f"{len(result.failed)} items failed")
+            self.console.print_warning(f"{len(result.failed)} items failed")
             LOG.info(f"Failed items: {[f['item'] for f in result.failed]}")
 
         return result
@@ -267,7 +270,8 @@ def scrape_season_games(
     start_date: str | None = None,
     end_date: str | None = None,
     max_workers: int = 5,
-    rate_limit: float | None = 10.0
+    rate_limit: float | None = 10.0,
+    use_rich: bool | None = None,
 ) -> pd.DataFrame | pl.DataFrame:
     """Scrape all games for a season with parallel processing.
 
@@ -296,11 +300,12 @@ def scrape_season_games(
     from scrapernhl.nhl.scrapers.games import getGameData
     from scrapernhl.nhl.scrapers.schedule import getScheduleData
 
+    console = get_console(use_rich=use_rich)
     console.print_info(f"Fetching schedule for season {season}...")
 
     # Get schedule
     if team:
-        schedule_data = getScheduleData(team, season)
+        schedule_data = getScheduleData(team, season, use_rich=use_rich)
     else:
         # Would need to implement league-wide schedule scraper
         raise NotImplementedError("League-wide schedule scraping not yet implemented")
@@ -330,7 +335,8 @@ def scrape_season_games(
     scraper = BatchScraper(
         max_workers=max_workers,
         rate_limit=rate_limit,
-        show_progress=True
+        show_progress=True,
+        use_rich=use_rich,
     )
 
     result = scraper.scrape_batch(
@@ -363,7 +369,8 @@ def scrape_date_range(
     start_date: str,
     end_date: str,
     data_type: str = "schedule",
-    max_workers: int = 5
+    max_workers: int = 5,
+    use_rich: bool | None = None,
 ) -> pd.DataFrame | pl.DataFrame:
     """Scrape data for a date range with parallel processing.
 
@@ -390,6 +397,7 @@ def scrape_date_range(
         dates.append(current.strftime("%Y-%m-%d"))
         current += timedelta(days=1)
 
+    console = get_console(use_rich=use_rich)
     console.print_info(f"Scraping {data_type} for {len(dates)} dates")
 
     # Select appropriate scraper
@@ -400,7 +408,7 @@ def scrape_date_range(
         raise NotImplementedError(f"Data type '{data_type}' not supported")
 
     # Scrape in parallel
-    scraper = BatchScraper(max_workers=max_workers, show_progress=True)
+    scraper = BatchScraper(max_workers=max_workers, show_progress=True, use_rich=use_rich)
     result = scraper.scrape_batch(
         dates,
         func,
@@ -446,10 +454,11 @@ def chunk_list(items: list[Any], chunk_size: int) -> list[list[Any]]:
 
 def scrape_with_checkpoints(
     items: list[Any],
-    func: Callable,
+    func: Callable[..., Any],
     checkpoint_size: int = 100,
     checkpoint_file: str | None = None,
-    **kwargs
+    use_rich: bool | None = None,
+    **kwargs: Any,
 ) -> BatchResult:
     """Scrape items in chunks with checkpointing for recovery.
 
@@ -476,12 +485,13 @@ def scrape_with_checkpoints(
     chunks = chunk_list(items, checkpoint_size)
     total_result = BatchResult()
 
+    console = get_console(use_rich=use_rich)
     console.print_info(f"Processing {len(items)} items in {len(chunks)} chunks")
 
-    scraper = BatchScraper(show_progress=False)
+    scraper = BatchScraper(show_progress=False, use_rich=use_rich)
 
-    with create_progress_bar() as progress:
-        task = progress.add_task(
+    with create_progress_bar(use_rich=use_rich) as progress:
+        task: Any = progress.add_task(
             "[cyan]Processing chunks...",
             total=len(chunks)
         )

@@ -15,14 +15,17 @@ import click
 
 @click.group()
 @click.version_option(package_name="scrapernhl", prog_name="scrapernhl")
-def cli():
+@click.option("--rich/--no-rich", "use_rich", default=True, help="Enable or disable Rich terminal output for supported commands.")
+@click.pass_context
+def cli(ctx, use_rich):
     """
     ScraperNHL - Command-line interface for multi-league hockey data scraping.
 
     Scrape NHL, PWHL, AHL, OHL, WHL, and QMJHL data including teams, schedules,
     standings, rosters, stats, and games directly from the command line.
     """
-    pass
+    ctx.ensure_object(dict)
+    ctx.obj["use_rich"] = use_rich
 
 
 @cli.command()
@@ -35,7 +38,8 @@ def cli():
     help="Output format",
 )
 @click.option("--polars", is_flag=True, help="Use Polars instead of Pandas")
-def teams(output, format, polars):
+@click.pass_context
+def teams(ctx, output, format, polars):
     """Scrape all NHL teams."""
     from scrapernhl.nhl.scrapers.teams import scrapeTeams
 
@@ -43,7 +47,7 @@ def teams(output, format, polars):
     click.echo("Scraping NHL teams...")
 
     try:
-        teams_df = scrapeTeams(output_format=output_format)
+        teams_df = scrapeTeams(output_format=output_format, use_rich=ctx.obj.get("use_rich"))
 
         if output:
             output_path = Path(output)
@@ -70,7 +74,8 @@ def teams(output, format, polars):
     default="csv",
     help="Output format",
 )
-def schedule(team, season, output, format):
+@click.pass_context
+def schedule(ctx, team, season, output, format):
     """
     Scrape team schedule.
 
@@ -82,7 +87,7 @@ def schedule(team, season, output, format):
     click.echo(f"Scraping {team} schedule for {season}...")
 
     try:
-        schedule_df = scrapeSchedule(team, season)
+        schedule_df = scrapeSchedule(team, season, use_rich=ctx.obj.get("use_rich"))
 
         if output:
             output_path = Path(output)
@@ -108,7 +113,8 @@ def schedule(team, season, output, format):
     default="csv",
     help="Output format",
 )
-def standings(date, output, format):
+@click.pass_context
+def standings(ctx, date, output, format):
     """
     Scrape NHL standings.
 
@@ -122,7 +128,7 @@ def standings(date, output, format):
     click.echo(f"Scraping NHL standings for {date}...")
 
     try:
-        standings_df = scrapeStandings(date)
+        standings_df = scrapeStandings(date, use_rich=ctx.obj.get("use_rich"))
 
         if output:
             output_path = Path(output)
@@ -190,7 +196,8 @@ def roster(team, season, output, format):
     default="csv",
     help="Output format",
 )
-def stats(team, season, goalies, session, output, format):
+@click.pass_context
+def stats(ctx, team, season, goalies, session, output, format):
     """
     Scrape team player statistics.
 
@@ -203,7 +210,13 @@ def stats(team, season, goalies, session, output, format):
     click.echo(f"Scraping {team} {player_type} stats for {season}...")
 
     try:
-        stats_df = scrapeTeamStats(team, season, session=session, goalies=goalies)
+        stats_df = scrapeTeamStats(
+            team,
+            season,
+            session=session,
+            goalies=goalies,
+            use_rich=ctx.obj.get("use_rich"),
+        )
 
         if output:
             output_path = Path(output)
@@ -229,7 +242,8 @@ def stats(team, season, goalies, session, output, format):
     default="csv",
     help="Output format",
 )
-def game(game_id, output, format):
+@click.pass_context
+def game(ctx, game_id, output, format):
     """
     Scrape play-by-play data for a specific game.
 
@@ -240,7 +254,7 @@ def game(game_id, output, format):
     click.echo(f"Scraping play-by-play for game {game_id}...")
 
     try:
-        pbp = scrapePlays(game_id)
+        pbp = scrapePlays(game_id, use_rich=ctx.obj.get("use_rich"))
 
         if output:
             output_path = Path(output)
@@ -267,7 +281,8 @@ def game(game_id, output, format):
     default="csv",
     help="Output format",
 )
-def draft(year, round, output, format):
+@click.pass_context
+def draft(ctx, year, round, output, format):
     """
     Scrape NHL draft data.
 
@@ -280,7 +295,7 @@ def draft(year, round, output, format):
     click.echo(f"Scraping {year} NHL draft ({round_text})...")
 
     try:
-        draft_df = scrapeDraftData(year, round)
+        draft_df = scrapeDraftData(year, round, use_rich=ctx.obj.get("use_rich"))
 
         if output:
             output_path = Path(output)

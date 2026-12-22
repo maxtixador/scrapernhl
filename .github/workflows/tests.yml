@@ -5,6 +5,8 @@ on:
     branches: [master, dev]
   pull_request:
     branches: [master]
+  schedule:
+    - cron: "23 10 * * 1"
 
 jobs:
   lint:
@@ -21,7 +23,32 @@ jobs:
         run: uv python install 3.12
 
       - name: Run ruff
-        run: uvx ruff check scrapernhl/
+        run: |
+          uv sync --locked --extra dev
+          uv run ruff check scrapernhl/
+
+      - name: Run mypy
+        run: uv run mypy scrapernhl/
+
+      - name: Guard deprecated imports
+        run: python tools/check_deprecated_imports.py
+
+  coverage-and-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v4
+      - run: uv sync --locked --extra dev --extra analytics
+      - name: Run offline tests with coverage
+        run: uv run pytest -m "not integration" --cov=scrapernhl --cov-report=term --cov-report=xml:coverage.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage
+          path: coverage.xml
+      - name: Build documentation
+        run: uv run mkdocs build --strict
 
   test:
     runs-on: ${{ matrix.os }}
@@ -46,7 +73,9 @@ jobs:
         run: uv sync --extra test
 
       - name: Run tests (skip integration)
-        run: uv run pytest -v -m "not integration"
+        run: |
+          uv run python -c "import anyio, pyarrow"
+          uv run pytest -v -m "not integration"
 
   test-dependencies:
     runs-on: ubuntu-latest
@@ -85,6 +114,8 @@ jobs:
             rich==13.0.0 \
             selectolax==0.3.27 \
             urllib3==2.0.7 \
+            anyio==4.0.0 \
+            pyarrow==17.0.0 \
             pytest==7.0.0
           uv pip install -e .
 
@@ -94,4 +125,41 @@ jobs:
           uv pip install -e ".[dev]"
 
       - name: Run tests (skip integration)
-        run: .venv/bin/python -m pytest -v -m "not integration"
+        run: |
+          .venv/bin/python -c "import anyio, pyarrow"
+          .venv/bin/python -m pytest -v -m "not integration"
+
+  live-smoke:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv sync --extra test
+      - name: Check live endpoint and client contracts
+        run: >-
+          uv run pytest -o addopts= -v -ra --max-live-skips=0
+          tests/test_endpoints.py
+          tests/test_client.py::TestPlayByPlay
+          tests/test_client.py::TestPlayerStats
+          tests/test_client.py::TestSchedule
+          tests/test_client.py::TestRoster
+          tests/test_client.py::TestStandings
+          tests/test_client.py::TestPublicDataFrameContracts
+          tests/test_client.py::TestNHLOnly::test_scrape_game
+
+  analytics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv sync --extra test --extra analytics
+      - run: uv run python -c "import xgboost, pyarrow"
+      - run: uv run pytest -v tests/test_unit_analytics.py
+      - run: uv build --wheel --out-dir dist
+      - name: Verify model files in wheel
+        run: >-
+          uv run python -c "from pathlib import Path; from zipfile import ZipFile;
+          z = ZipFile(next(Path('dist').glob('*.whl'))); names = set(z.namelist());
+          assert {'scrapernhl/nhl/models/xgboost_xG_model1.json',
+          'scrapernhl/nhl/models/xgboost_xG_features1.pkl'} <= names"

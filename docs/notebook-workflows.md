@@ -97,6 +97,11 @@ training.manifest.to_dict()
 ```
 
 Use this when you want a feature matrix plus target labels with manifest-backed reproducibility.
+PBP-derived feature sets retain one row per input PBP row, including shift rows
+without event IDs. In bundle PBP, `game_pbp()`, and event features, shift
+clock durations are exposed as `shift_duration`; `duration` retains numeric
+event durations such as penalty minutes. This keeps those different quantities
+separate in Polars and Parquet exports.
 
 ## What To Avoid In Notebooks
 

@@ -38,7 +38,7 @@ This roadmap tracks the structural work that turns ScraperNHL from a scraper-fir
 ## Recommended ML Workflow
 
 1. Build `GameBundle` artifacts with `scrape_game_bundle()` or `scrape_game_bundles()`.
-2. Call `bundle.validate_tables()` when you need strict schema enforcement before export or training.
+2. Call `bundle.validate_tables(strict=True)` when you need core data-quality checks before export or training.
 3. Inspect `list_feature_sets()` and `list_targets()` to choose reproducible feature/target combinations.
 4. Use `build_training_dataset()` or `HockeyScraper.scrape_training_dataset()` to generate manifest-backed training artifacts.
 5. Persist the resulting `TrainingDataset` with `to_parquet()` so notebooks, marimo apps, and batch jobs share the same manifest-backed artifact.

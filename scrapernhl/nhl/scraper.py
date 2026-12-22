@@ -1,10 +1,27 @@
 """
-NHL Scraper - Modularized Entry Point
+NHL Scraper — bridge module (re-export layer).
 
-This file re-exports all public functions from the modularized codebase
-to maintain backward compatibility with existing code.
+**Purpose:** This module exists solely to re-export public symbols from
+``nhl/scrapers/*`` into the ``scrapernhl.nhl`` package namespace. It is not a
+canonical implementation home; nothing should be *defined* here.
 
-For new code, prefer importing directly from submodules:
+``nhl/__init__.py`` previously did ``from .scraper import *`` to pull all
+scraper symbols into the package root. That star-import has been replaced with
+an explicit ``__all__``-gated import in ``nhl/__init__.py`` (0.4.0). This file
+is retained as the single source of truth for what the bridge exposes so that
+the ``__init__.py`` ``__all__`` can be maintained in one place.
+
+**Layer table row:**
+
+| Layer               | File              | Responsibility                          |
+|---------------------|-------------------|-----------------------------------------|
+| NHL scraper bridge  | ``nhl/scraper.py``| Re-exports ``scrapers/*`` symbols into  |
+|                     |                   | ``nhl/__init__``; not a canonical       |
+|                     |                   | module — exists only to satisfy the     |
+|                     |                   | explicit import in ``nhl/__init__.py``. |
+
+For new code, import directly from the relevant sub-module, e.g.::
+
     from scrapernhl.nhl.scrapers.teams import scrapeTeams
     from scrapernhl.nhl.analytics import calculate_corsi
 """
@@ -16,10 +33,15 @@ DEFAULT_SEASON = "20252026"
 DEFAULT_DATE = "2025-11-11"
 
 # Re-export HTTP and utility functions
-from scrapernhl.core.http import DEFAULT_HEADERS, DEFAULT_TIMEOUT, fetch_html, fetch_html_async, fetch_json, fetch_json_async  # noqa: E402
-from scrapernhl.core.utils import (
+from scrapernhl.core.http import DEFAULT_HEADERS, DEFAULT_TIMEOUT, fetch_json_async  # noqa: E402
+from scrapernhl.nhl.utils import (
+    EVENT_MAPPING,
+    _add_normalized_coordinates,
     _dedup_cols,
     _group_merge_index,
+    fetch_html,
+    fetch_html_async,
+    fetch_json,
     json_normalize,
     time_str_to_seconds,
 )
@@ -58,9 +80,9 @@ def __getattr__(name):
         'shared_toi_teammates_by_strength', 'shared_toi_opponents_by_strength',
         'combos_teammates_by_strength', 'combos_opponents_by_strength', 'combo_toi_by_strength',
         'combo_shot_metrics_by_strength', 'toi_by_strength', 'toi_by_player_and_strength',
+        'toi_by_player_and_score_state',
         'on_ice_stats_by_player_strength', 'combo_on_ice_stats', 'combo_on_ice_stats_both_teams',
-        'team_strength_aggregates', '_add_normalized_coordinates',
-        'EVENT_MAPPING',
+        'team_strength_aggregates', '_add_normalized_coordinates', 'EVENT_MAPPING',
     }
 
     if name in legacy_functions:
@@ -142,6 +164,7 @@ __all__ = [
     "combo_shot_metrics_by_strength",
     "toi_by_strength",
     "toi_by_player_and_strength",
+    "toi_by_player_and_score_state",
     "on_ice_stats_by_player_strength",
     "combo_on_ice_stats",
     "combo_on_ice_stats_both_teams",

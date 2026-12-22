@@ -1,0 +1,65 @@
+{
+  "_provenance": "Abridged first records from public NHL API responses on 2026-12-22; omitted fields and rows are not represented.",
+  "standings": {
+    "wildCardIndicator": true,
+    "standings": [
+      {
+        "date": "2024-04-18",
+        "gamesPlayed": 82,
+        "points": 114,
+        "seasonId": 20232024,
+        "teamName": {"default": "New York Rangers", "fr": "Rangers de New York"},
+        "teamAbbrev": {"default": "NYR"},
+        "wins": 55
+      }
+    ]
+  },
+  "team_stats": {
+    "season": "20232024",
+    "gameType": 2,
+    "skaters": [
+      {
+        "playerId": 8475233,
+        "firstName": {"default": "David"},
+        "lastName": {"default": "Savard"},
+        "positionCode": "D",
+        "gamesPlayed": 60,
+        "goals": 6,
+        "assists": 18,
+        "points": 24
+      }
+    ]
+  },
+  "draft": {
+    "draftYear": 2023,
+    "picks": [
+      {
+        "round": 1,
+        "pickInRound": 1,
+        "overallPick": 1,
+        "teamId": 16,
+        "teamAbbrev": "CHI",
+        "firstName": {"default": "Connor"},
+        "lastName": {"default": "Bedard"},
+        "amateurLeague": "WHL",
+        "amateurClubName": "Regina"
+      }
+    ]
+  },
+  "draft_records": {
+    "total": 224,
+    "data": [
+      {
+        "draftYear": 2023,
+        "draftedByTeamId": 16,
+        "firstName": "Connor",
+        "lastName": "Bedard",
+        "overallPickNumber": 1,
+        "pickInRound": 1,
+        "playerId": 8484144,
+        "roundNumber": 1,
+        "triCode": "CHI"
+      }
+    ]
+  }
+}

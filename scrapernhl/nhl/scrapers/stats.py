@@ -14,6 +14,7 @@ def getTeamStatsData(
     season: str | int = "20252026",
     session: str | int = 2,
     goalies: bool = False,
+    use_rich: bool | None = None,
 ) -> list[dict]:
     """
     Scrapes NHL team statistics for a given team and season.
@@ -60,6 +61,7 @@ def scrapeTeamStats(
     session: str | int = 2,
     goalies: bool = False,
     output_format: str = "pandas",
+    use_rich: bool | None = None,
 ) -> pd.DataFrame | pl.DataFrame:
     """
     Scrapes NHL team statistics for a given team and season.
@@ -74,5 +76,5 @@ def scrapeTeamStats(
     Returns:
     - pd.DataFrame or pl.DataFrame: Team statistics data with metadata in the specified format.
     """
-    raw_data = getTeamStatsData(team, season, session, goalies)
+    raw_data = getTeamStatsData(team, season, session, goalies, use_rich=use_rich)
     return json_normalize(raw_data, output_format)

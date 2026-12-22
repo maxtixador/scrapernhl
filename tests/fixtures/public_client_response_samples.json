@@ -1,0 +1,8077 @@
+{
+ "_provenance": "Abridged responses captured from public NHL and HockeyTech endpoints on 2026-12-22.",
+ "nhl": {
+  "bootstrap": {
+   "teamsNoAll": [],
+   "seasons": [],
+   "regularSeasons": [],
+   "playoffSeasons": []
+  },
+  "cases": {
+   "play_by_play": {
+    "kwargs": {
+     "game_id": 2023020001,
+     "season_id": 20232024
+    },
+    "response": {
+     "homeTeam": {
+      "id": 14,
+      "commonName": {
+       "default": "Lightning"
+      },
+      "abbrev": "TBL",
+      "score": 5,
+      "sog": 34,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/TBL_light.svg",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TBL_dark.svg",
+      "placeName": {
+       "default": "Tampa Bay"
+      },
+      "placeNameWithPreposition": {
+       "default": "Tampa Bay",
+       "fr": "de Tampa Bay"
+      }
+     },
+     "awayTeam": {
+      "id": 18,
+      "commonName": {
+       "default": "Predators"
+      },
+      "abbrev": "NSH",
+      "score": 3,
+      "sog": 31,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/NSH_light.svg",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/NSH_dark.svg",
+      "placeName": {
+       "default": "Nashville"
+      },
+      "placeNameWithPreposition": {
+       "default": "Nashville",
+       "fr": "de Nashville"
+      }
+     },
+     "plays": [
+      {
+       "eventId": 102,
+       "periodDescriptor": {
+        "number": 1,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+       },
+       "timeInPeriod": "00:00",
+       "timeRemaining": "20:00",
+       "situationCode": "1551",
+       "homeTeamDefendingSide": "left",
+       "typeCode": 520,
+       "typeDescKey": "period-start",
+       "sortOrder": 8
+      },
+      {
+       "eventId": 101,
+       "periodDescriptor": {
+        "number": 1,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+       },
+       "timeInPeriod": "00:00",
+       "timeRemaining": "20:00",
+       "situationCode": "1551",
+       "homeTeamDefendingSide": "left",
+       "typeCode": 502,
+       "typeDescKey": "faceoff",
+       "sortOrder": 9,
+       "details": {
+        "eventOwnerTeamId": 18,
+        "losingPlayerId": 8478519,
+        "winningPlayerId": 8475158,
+        "xCoord": 0,
+        "yCoord": 0,
+        "zoneCode": "N"
+       }
+      },
+      {
+       "eventId": 8,
+       "periodDescriptor": {
+        "number": 1,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+       },
+       "timeInPeriod": "00:35",
+       "timeRemaining": "19:25",
+       "situationCode": "1551",
+       "homeTeamDefendingSide": "left",
+       "typeCode": 516,
+       "typeDescKey": "stoppage",
+       "sortOrder": 15,
+       "details": {
+        "reason": "icing"
+       }
+      },
+      {
+       "eventId": 103,
+       "periodDescriptor": {
+        "number": 1,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+       },
+       "timeInPeriod": "00:35",
+       "timeRemaining": "19:25",
+       "situationCode": "1551",
+       "homeTeamDefendingSide": "left",
+       "typeCode": 502,
+       "typeDescKey": "faceoff",
+       "sortOrder": 17,
+       "details": {
+        "eventOwnerTeamId": 14,
+        "losingPlayerId": 8476925,
+        "winningPlayerId": 8478519,
+        "xCoord": -69,
+        "yCoord": 22,
+        "zoneCode": "D"
+       }
+      }
+     ]
+    },
+    "expected": {
+     "game_id": 2023020001,
+     "event": "period-start",
+     "period": 1,
+     "time_seconds": 0.0,
+     "game_seconds": 0.0
+    }
+   },
+   "player_stats": {
+    "kwargs": {
+     "season": 20232024,
+     "team": "MTL",
+     "limit": 2
+    },
+    "response": {
+     "skaters": [
+      {
+       "playerId": 8475233,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8475233.png",
+       "firstName": {
+        "default": "David"
+       },
+       "lastName": {
+        "default": "Savard"
+       },
+       "positionCode": "D",
+       "gamesPlayed": 60,
+       "goals": 6,
+       "assists": 18,
+       "points": 24,
+       "plusMinus": -1,
+       "penaltyMinutes": 24,
+       "powerPlayGoals": 0,
+       "shorthandedGoals": 0,
+       "gameWinningGoals": 0,
+       "overtimeGoals": 0,
+       "shots": 54,
+       "shootingPctg": 0.111111,
+       "avgTimeOnIcePerGame": 1214.4833,
+       "avgShiftsPerGame": 22.05,
+       "faceoffWinPctg": 0.0
+      },
+      {
+       "playerId": 8475848,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8475848.png",
+       "firstName": {
+        "default": "Brendan"
+       },
+       "lastName": {
+        "default": "Gallagher"
+       },
+       "positionCode": "R",
+       "gamesPlayed": 77,
+       "goals": 16,
+       "assists": 15,
+       "points": 31,
+       "plusMinus": -24,
+       "penaltyMinutes": 74,
+       "powerPlayGoals": 1,
+       "shorthandedGoals": 0,
+       "gameWinningGoals": 2,
+       "overtimeGoals": 0,
+       "shots": 154,
+       "shootingPctg": 0.103896,
+       "avgTimeOnIcePerGame": 827.4416,
+       "avgShiftsPerGame": 17.5974,
+       "faceoffWinPctg": 0.411765
+      }
+     ]
+    },
+    "expected": {
+     "player_id": 8475233,
+     "first_name_default": "David",
+     "last_name_default": "Savard",
+     "games_played": 60,
+     "goals": 6,
+     "assists": 18,
+     "points": 24
+    }
+   },
+   "schedule": {
+    "kwargs": {
+     "season": 20232024,
+     "team": "MTL"
+    },
+    "response": {
+     "games": [
+      {
+       "id": 2023010018,
+       "season": 20232024,
+       "gameType": 1,
+       "gameDate": "2023-09-25",
+       "venue": {
+        "default": "Centre Bell"
+       },
+       "neutralSite": false,
+       "startTimeUTC": "2023-09-25T23:00:00Z",
+       "easternUTCOffset": "-04:00",
+       "venueUTCOffset": "-04:00",
+       "venueTimezone": "America/Montreal",
+       "gameState": "FINAL",
+       "gameScheduleState": "OK",
+       "tvBroadcasts": [
+        {
+         "id": 33,
+         "market": "H",
+         "countryCode": "CA",
+         "network": "RDS",
+         "sequenceNumber": 145
+        }
+       ],
+       "awayTeam": {
+        "id": 1,
+        "commonName": {
+         "default": "Devils"
+        },
+        "placeName": {
+         "default": "New Jersey"
+        },
+        "placeNameWithPreposition": {
+         "default": "New Jersey",
+         "fr": "du New Jersey"
+        },
+        "abbrev": "NJD",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+        "awaySplitSquad": true,
+        "hotelLink": "https://njdevils.hotelplanner.com/evt/AEF5E16AACB86E8A16278141B44CAE94",
+        "hotelDesc": "Book Hotel",
+        "score": 4
+       },
+       "homeTeam": {
+        "id": 8,
+        "commonName": {
+         "default": "Canadiens"
+        },
+        "placeName": {
+         "default": "Montréal"
+        },
+        "placeNameWithPreposition": {
+         "default": "Montréal",
+         "fr": "de Montréal"
+        },
+        "abbrev": "MTL",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+        "homeSplitSquad": false,
+        "score": 2
+       },
+       "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+       },
+       "gameOutcome": {
+        "lastPeriodType": "REG"
+       },
+       "winningGoalie": {
+        "playerId": 8481033,
+        "firstInitial": {
+         "default": "A."
+        },
+        "lastName": {
+         "default": "Schmid"
+        }
+       },
+       "winningGoalScorer": {
+        "playerId": 8482110,
+        "firstInitial": {
+         "default": "D."
+        },
+        "lastName": {
+         "default": "Mercer"
+        }
+       },
+       "gameCenterLink": "/gamecenter/njd-vs-mtl/2023/09/25/2023010018"
+      },
+      {
+       "id": 2023010034,
+       "season": 20232024,
+       "gameType": 1,
+       "gameDate": "2023-09-27",
+       "venue": {
+        "default": "Centre Bell"
+       },
+       "neutralSite": false,
+       "startTimeUTC": "2023-09-27T23:00:00Z",
+       "easternUTCOffset": "-04:00",
+       "venueUTCOffset": "-04:00",
+       "venueTimezone": "America/Montreal",
+       "gameState": "FINAL",
+       "gameScheduleState": "OK",
+       "tvBroadcasts": [
+        {
+         "id": 33,
+         "market": "H",
+         "countryCode": "CA",
+         "network": "RDS",
+         "sequenceNumber": 145
+        },
+        {
+         "id": 294,
+         "market": "A",
+         "countryCode": "CA",
+         "network": "TSN5",
+         "sequenceNumber": 135
+        }
+       ],
+       "awayTeam": {
+        "id": 9,
+        "commonName": {
+         "default": "Senators",
+         "fr": "Sénateurs"
+        },
+        "placeName": {
+         "default": "Ottawa"
+        },
+        "placeNameWithPreposition": {
+         "default": "Ottawa",
+         "fr": "d'Ottawa"
+        },
+        "abbrev": "OTT",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg",
+        "awaySplitSquad": false,
+        "score": 3
+       },
+       "homeTeam": {
+        "id": 8,
+        "commonName": {
+         "default": "Canadiens"
+        },
+        "placeName": {
+         "default": "Montréal"
+        },
+        "placeNameWithPreposition": {
+         "default": "Montréal",
+         "fr": "de Montréal"
+        },
+        "abbrev": "MTL",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+        "homeSplitSquad": false,
+        "score": 4
+       },
+       "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+       },
+       "gameOutcome": {
+        "lastPeriodType": "REG"
+       },
+       "winningGoalie": {
+        "playerId": 8480051,
+        "firstInitial": {
+         "default": "C."
+        },
+        "lastName": {
+         "default": "Primeau"
+        }
+       },
+       "winningGoalScorer": {
+        "playerId": 8481540,
+        "firstInitial": {
+         "default": "C."
+        },
+        "lastName": {
+         "default": "Caufield"
+        }
+       },
+       "gameCenterLink": "/gamecenter/ott-vs-mtl/2023/09/27/2023010034"
+      }
+     ]
+    },
+    "expected": {
+     "game_id": 2023010018,
+     "date": "2023-09-25",
+     "home_team": "MTL",
+     "away_team": "NJD"
+    }
+   },
+   "roster": {
+    "kwargs": {
+     "season": 20232024,
+     "team": "MTL"
+    },
+    "response": {
+     "forwards": [
+      {
+       "id": 8476981,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8476981.png",
+       "firstName": {
+        "default": "Josh"
+       },
+       "lastName": {
+        "default": "Anderson"
+       },
+       "sweaterNumber": 17,
+       "positionCode": "R",
+       "shootsCatches": "R",
+       "heightInInches": 75,
+       "weightInPounds": 224,
+       "heightInCentimeters": 191,
+       "weightInKilograms": 102,
+       "birthDate": "1994-05-07",
+       "birthCity": {
+        "default": "Burlington"
+       },
+       "birthCountry": "CAN",
+       "birthStateProvince": {
+        "default": "ON"
+       }
+      },
+      {
+       "id": 8476469,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8476469.png",
+       "firstName": {
+        "default": "Joel"
+       },
+       "lastName": {
+        "default": "Armia"
+       },
+       "sweaterNumber": 40,
+       "positionCode": "R",
+       "shootsCatches": "R",
+       "heightInInches": 75,
+       "weightInPounds": 216,
+       "heightInCentimeters": 191,
+       "weightInKilograms": 98,
+       "birthDate": "1993-05-31",
+       "birthCity": {
+        "default": "Pori",
+        "sv": "Björneborg"
+       },
+       "birthCountry": "FIN"
+      }
+     ],
+     "defensemen": [
+      {
+       "id": 8482087,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8482087.png",
+       "firstName": {
+        "default": "Kaiden"
+       },
+       "lastName": {
+        "default": "Guhle"
+       },
+       "sweaterNumber": 21,
+       "positionCode": "D",
+       "shootsCatches": "L",
+       "heightInInches": 75,
+       "weightInPounds": 201,
+       "heightInCentimeters": 191,
+       "weightInKilograms": 91,
+       "birthDate": "2002-01-18",
+       "birthCity": {
+        "default": "Edmonton"
+       },
+       "birthCountry": "CAN",
+       "birthStateProvince": {
+        "default": "AB"
+       }
+      },
+      {
+       "id": 8480887,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8480887.png",
+       "firstName": {
+        "default": "Jordan"
+       },
+       "lastName": {
+        "default": "Harris"
+       },
+       "sweaterNumber": 54,
+       "positionCode": "D",
+       "shootsCatches": "L",
+       "heightInInches": 71,
+       "weightInPounds": 189,
+       "heightInCentimeters": 180,
+       "weightInKilograms": 86,
+       "birthDate": "2000-07-07",
+       "birthCity": {
+        "default": "Haverhill"
+       },
+       "birthCountry": "USA",
+       "birthStateProvince": {
+        "default": "MA"
+       }
+      }
+     ],
+     "goalies": [
+      {
+       "id": 8478470,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8478470.png",
+       "firstName": {
+        "default": "Samuel"
+       },
+       "lastName": {
+        "default": "Montembeault"
+       },
+       "sweaterNumber": 35,
+       "positionCode": "G",
+       "shootsCatches": "L",
+       "heightInInches": 75,
+       "weightInPounds": 222,
+       "heightInCentimeters": 191,
+       "weightInKilograms": 101,
+       "birthDate": "1996-10-30",
+       "birthCity": {
+        "default": "Becancour"
+       },
+       "birthCountry": "CAN",
+       "birthStateProvince": {
+        "default": "QC"
+       }
+      },
+      {
+       "id": 8480051,
+       "headshot": "https://assets.nhle.com/mugs/nhl/20232024/MTL/8480051.png",
+       "firstName": {
+        "default": "Cayden"
+       },
+       "lastName": {
+        "default": "Primeau"
+       },
+       "sweaterNumber": 30,
+       "positionCode": "G",
+       "shootsCatches": "L",
+       "heightInInches": 75,
+       "weightInPounds": 207,
+       "heightInCentimeters": 191,
+       "weightInKilograms": 94,
+       "birthDate": "1999-08-11",
+       "birthCity": {
+        "default": "Farmington Hills"
+       },
+       "birthCountry": "USA",
+       "birthStateProvince": {
+        "default": "MI"
+       }
+      }
+     ]
+    },
+    "expected": {
+     "id": 8476981,
+     "first_name_default": "Josh",
+     "last_name_default": "Anderson"
+    }
+   },
+   "standings": {
+    "kwargs": {
+     "date": "2024-04-18"
+    },
+    "response": {
+     "standings": [
+      {
+       "clinchIndicator": "p",
+       "conferenceAbbrev": "E",
+       "conferenceHomeSequence": 1,
+       "conferenceL10Sequence": 4,
+       "conferenceName": "Eastern",
+       "conferenceRoadSequence": 4,
+       "conferenceSequence": 1,
+       "date": "2024-04-18",
+       "divisionAbbrev": "M",
+       "divisionHomeSequence": 1,
+       "divisionL10Sequence": 4,
+       "divisionName": "Metropolitan",
+       "divisionRoadSequence": 1,
+       "divisionSequence": 1,
+       "gameTypeId": 2,
+       "gamesPlayed": 82,
+       "goalDifferential": 53,
+       "goalDifferentialPctg": 0.646341,
+       "goalAgainst": 229,
+       "goalFor": 282,
+       "goalsForPctg": 3.439024,
+       "homeGamesPlayed": 41,
+       "homeGoalDifferential": 32,
+       "homeGoalsAgainst": 110,
+       "homeGoalsFor": 142,
+       "homeLosses": 11,
+       "homeOtLosses": 0,
+       "homePoints": 60,
+       "homeRegulationPlusOtWins": 27,
+       "homeRegulationWins": 24,
+       "homeTies": 0,
+       "homeWins": 30,
+       "l10GamesPlayed": 10,
+       "l10GoalDifferential": 6,
+       "l10GoalsAgainst": 30,
+       "l10GoalsFor": 36,
+       "l10Losses": 3,
+       "l10OtLosses": 0,
+       "l10Points": 14,
+       "l10RegulationPlusOtWins": 5,
+       "l10RegulationWins": 5,
+       "l10Ties": 0,
+       "l10Wins": 7,
+       "leagueHomeSequence": 2,
+       "leagueL10Sequence": 6,
+       "leagueRoadSequence": 5,
+       "leagueSequence": 1,
+       "losses": 23,
+       "otLosses": 4,
+       "placeName": {
+        "default": "NY Rangers"
+       },
+       "pointPctg": 0.695122,
+       "points": 114,
+       "regulationPlusOtWinPctg": 0.621951,
+       "regulationPlusOtWins": 51,
+       "regulationWinPctg": 0.52439,
+       "regulationWins": 43,
+       "roadGamesPlayed": 41,
+       "roadGoalDifferential": 21,
+       "roadGoalsAgainst": 119,
+       "roadGoalsFor": 140,
+       "roadLosses": 12,
+       "roadOtLosses": 4,
+       "roadPoints": 54,
+       "roadRegulationPlusOtWins": 24,
+       "roadRegulationWins": 19,
+       "roadTies": 0,
+       "roadWins": 25,
+       "seasonId": 20232024,
+       "shootoutLosses": 3,
+       "shootoutWins": 4,
+       "streakCode": "W",
+       "streakCount": 2,
+       "teamName": {
+        "default": "New York Rangers",
+        "fr": "Rangers de New York"
+       },
+       "teamCommonName": {
+        "default": "Rangers"
+       },
+       "teamAbbrev": {
+        "default": "NYR"
+       },
+       "teamLogo": "https://assets.nhle.com/logos/nhl/svg/NYR_light.svg",
+       "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/NYR_dark.svg",
+       "ties": 0,
+       "waiversSequence": 32,
+       "wildcardSequence": 0,
+       "winPctg": 0.670732,
+       "wins": 55
+      },
+      {
+       "clinchIndicator": "z",
+       "conferenceAbbrev": "W",
+       "conferenceHomeSequence": 6,
+       "conferenceL10Sequence": 2,
+       "conferenceName": "Western",
+       "conferenceRoadSequence": 1,
+       "conferenceSequence": 1,
+       "date": "2024-04-18",
+       "divisionAbbrev": "C",
+       "divisionHomeSequence": 3,
+       "divisionL10Sequence": 2,
+       "divisionName": "Central",
+       "divisionRoadSequence": 1,
+       "divisionSequence": 1,
+       "gameTypeId": 2,
+       "gamesPlayed": 82,
+       "goalDifferential": 64,
+       "goalDifferentialPctg": 0.780488,
+       "goalAgainst": 234,
+       "goalFor": 298,
+       "goalsForPctg": 3.634146,
+       "homeGamesPlayed": 41,
+       "homeGoalDifferential": 31,
+       "homeGoalsAgainst": 124,
+       "homeGoalsFor": 155,
+       "homeLosses": 11,
+       "homeOtLosses": 4,
+       "homePoints": 56,
+       "homeRegulationPlusOtWins": 23,
+       "homeRegulationWins": 16,
+       "homeTies": 0,
+       "homeWins": 26,
+       "l10GamesPlayed": 10,
+       "l10GoalDifferential": 16,
+       "l10GoalsAgainst": 18,
+       "l10GoalsFor": 34,
+       "l10Losses": 2,
+       "l10OtLosses": 0,
+       "l10Points": 16,
+       "l10RegulationPlusOtWins": 7,
+       "l10RegulationWins": 7,
+       "l10Ties": 0,
+       "l10Wins": 8,
+       "leagueHomeSequence": 8,
+       "leagueL10Sequence": 3,
+       "leagueRoadSequence": 1,
+       "leagueSequence": 2,
+       "losses": 21,
+       "otLosses": 9,
+       "placeName": {
+        "default": "Dallas"
+       },
+       "pointPctg": 0.689024,
+       "points": 113,
+       "regulationPlusOtWinPctg": 0.585366,
+       "regulationPlusOtWins": 48,
+       "regulationWinPctg": 0.487805,
+       "regulationWins": 40,
+       "roadGamesPlayed": 41,
+       "roadGoalDifferential": 33,
+       "roadGoalsAgainst": 110,
+       "roadGoalsFor": 143,
+       "roadLosses": 10,
+       "roadOtLosses": 5,
+       "roadPoints": 57,
+       "roadRegulationPlusOtWins": 25,
+       "roadRegulationWins": 24,
+       "roadTies": 0,
+       "roadWins": 26,
+       "seasonId": 20232024,
+       "shootoutLosses": 2,
+       "shootoutWins": 4,
+       "streakCode": "W",
+       "streakCount": 2,
+       "teamName": {
+        "default": "Dallas Stars",
+        "fr": "Stars de Dallas"
+       },
+       "teamCommonName": {
+        "default": "Stars"
+       },
+       "teamAbbrev": {
+        "default": "DAL"
+       },
+       "teamLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+       "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+       "ties": 0,
+       "waiversSequence": 31,
+       "wildcardSequence": 0,
+       "winPctg": 0.634146,
+       "wins": 52
+      }
+     ]
+    },
+    "expected": {
+     "team_name": "New York Rangers",
+     "team_code": "NYR",
+     "points": 114,
+     "wins": 55,
+     "losses": 23
+    }
+   }
+  }
+ },
+ "ahl": {
+  "bootstrap": {
+   "teamsNoAll": [
+    {
+     "id": "440",
+     "name": "Abbotsford Canucks",
+     "nickname": "Canucks",
+     "team_code": "ABB",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/440.png"
+    },
+    {
+     "id": "402",
+     "name": "Bakersfield Condors",
+     "nickname": "Condors",
+     "team_code": "BAK",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/402_90.png"
+    },
+    {
+     "id": "413",
+     "name": "Belleville Senators",
+     "nickname": "Senators",
+     "team_code": "BEL",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/413.png"
+    },
+    {
+     "id": "317",
+     "name": "Bridgeport Islanders",
+     "nickname": "Islanders",
+     "team_code": "BRI",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/317_90.png"
+    },
+    {
+     "id": "444",
+     "name": "Calgary Wranglers",
+     "nickname": "Wranglers",
+     "team_code": "CGY",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/444_90.png"
+    },
+    {
+     "id": "384",
+     "name": "Charlotte Checkers",
+     "nickname": "Checkers",
+     "team_code": "CLT",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/384.png"
+    },
+    {
+     "id": "330",
+     "name": "Chicago Wolves",
+     "nickname": "Wolves",
+     "team_code": "CHI",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/330.png"
+    },
+    {
+     "id": "373",
+     "name": "Cleveland Monsters",
+     "nickname": "Monsters",
+     "team_code": "CLE",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/373_90.png"
+    },
+    {
+     "id": "445",
+     "name": "Coachella Valley Firebirds",
+     "nickname": "Firebirds",
+     "team_code": "CV",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/445.png"
+    },
+    {
+     "id": "419",
+     "name": "Colorado Eagles",
+     "nickname": "Eagles",
+     "team_code": "COL",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/419.png"
+    },
+    {
+     "id": "328",
+     "name": "Grand Rapids Griffins",
+     "nickname": "Griffins",
+     "team_code": "GR",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/328_90.png"
+    },
+    {
+     "id": "307",
+     "name": "Hartford Wolf Pack",
+     "nickname": "Wolf Pack",
+     "team_code": "HFD",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/307.png"
+    },
+    {
+     "id": "437",
+     "name": "Henderson Silver Knights",
+     "nickname": "Silver Knights",
+     "team_code": "HSK",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/437.png"
+    },
+    {
+     "id": "319",
+     "name": "Hershey Bears",
+     "nickname": "Bears",
+     "team_code": "HER",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/319_90.png"
+    },
+    {
+     "id": "389",
+     "name": "Iowa Wild",
+     "nickname": "Wild",
+     "team_code": "IA",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/389.png"
+    },
+    {
+     "id": "415",
+     "name": "Laval Rocket",
+     "nickname": "Rocket",
+     "team_code": "LAV",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/415.png"
+    },
+    {
+     "id": "313",
+     "name": "Lehigh Valley Phantoms",
+     "nickname": "Phantoms",
+     "team_code": "LV",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/313.png"
+    },
+    {
+     "id": "321",
+     "name": "Manitoba Moose",
+     "nickname": "Moose",
+     "team_code": "MB",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/321_90.png"
+    },
+    {
+     "id": "327",
+     "name": "Milwaukee Admirals",
+     "nickname": "Admirals",
+     "team_code": "MIL",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/327_90.png"
+    },
+    {
+     "id": "403",
+     "name": "Ontario Reign",
+     "nickname": "Reign",
+     "team_code": "ONT",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/403.png"
+    },
+    {
+     "id": "309",
+     "name": "Providence Bruins",
+     "nickname": "Bruins",
+     "team_code": "PRO",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/309.png"
+    },
+    {
+     "id": "323",
+     "name": "Rochester Americans",
+     "nickname": "Americans",
+     "team_code": "ROC",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/323_90.png"
+    },
+    {
+     "id": "372",
+     "name": "Rockford IceHogs",
+     "nickname": "IceHogs",
+     "team_code": "RFD",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/372_90.png"
+    },
+    {
+     "id": "404",
+     "name": "San Diego Gulls",
+     "nickname": "Gulls",
+     "team_code": "SD",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/404.png"
+    },
+    {
+     "id": "405",
+     "name": "San Jose Barracuda",
+     "nickname": "Barracuda",
+     "team_code": "SJ",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/405_90.png"
+    },
+    {
+     "id": "411",
+     "name": "Springfield Thunderbirds",
+     "nickname": "Thunderbirds",
+     "team_code": "SPR",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/411_90.png"
+    },
+    {
+     "id": "324",
+     "name": "Syracuse Crunch",
+     "nickname": "Crunch",
+     "team_code": "SYR",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/324.png"
+    },
+    {
+     "id": "380",
+     "name": "Texas Stars",
+     "nickname": "Stars",
+     "team_code": "TEX",
+     "division_id": "24",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/380_90.png"
+    },
+    {
+     "id": "335",
+     "name": "Toronto Marlies",
+     "nickname": "Marlies",
+     "team_code": "TOR",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/335_90.png"
+    },
+    {
+     "id": "412",
+     "name": "Tucson Roadrunners",
+     "nickname": "Roadrunners",
+     "team_code": "TUC",
+     "division_id": "25",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/412_90.png"
+    },
+    {
+     "id": "390",
+     "name": "Utica Comets",
+     "nickname": "Comets",
+     "team_code": "UTC",
+     "division_id": "16",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/390_90.png"
+    },
+    {
+     "id": "316",
+     "name": "Wilkes-Barre/Scranton Penguins",
+     "nickname": "Penguins",
+     "team_code": "WBS",
+     "division_id": "15",
+     "logo": "https://assets.leaguestat.com/ahl/logos/50x50/316_90.png"
+    }
+   ],
+   "seasons": [
+    {
+     "id": "94",
+     "name": "2026-27 Regular Season",
+     "default_sort": "",
+     "start_date": "2026-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "92",
+     "name": "2026 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2026-04-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "91",
+     "name": "2026 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2026-02-10",
+     "hide_in_standings": true
+    },
+    {
+     "id": "90",
+     "name": "2025-26 Regular Season",
+     "default_sort": "",
+     "start_date": "2025-10-07",
+     "hide_in_standings": false
+    },
+    {
+     "id": "88",
+     "name": "2025 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2025-04-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "87",
+     "name": "2025 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2025-02-03",
+     "hide_in_standings": true
+    },
+    {
+     "id": "86",
+     "name": "2024-25 Regular Season",
+     "default_sort": "",
+     "start_date": "2024-10-09",
+     "hide_in_standings": false
+    },
+    {
+     "id": "84",
+     "name": "2024 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2024-04-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "83",
+     "name": "2024 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2024-02-05",
+     "hide_in_standings": true
+    },
+    {
+     "id": "81",
+     "name": "2023-24 Regular Season",
+     "default_sort": "",
+     "start_date": "2023-10-12",
+     "hide_in_standings": false
+    },
+    {
+     "id": "80",
+     "name": "2023 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2023-04-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "79",
+     "name": "2023 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2023-02-05",
+     "hide_in_standings": false
+    },
+    {
+     "id": "77",
+     "name": "2022-23 Regular Season",
+     "default_sort": "",
+     "start_date": "2022-10-11",
+     "hide_in_standings": false
+    },
+    {
+     "id": "76",
+     "name": "2022 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2022-05-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "73",
+     "name": "2021-22 Regular Season",
+     "default_sort": "",
+     "start_date": "2021-10-14",
+     "hide_in_standings": false
+    },
+    {
+     "id": "72",
+     "name": "2021 Pacific Division Playoffs",
+     "default_sort": "",
+     "start_date": "2021-05-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "68",
+     "name": "2020-21 Regular Season",
+     "default_sort": "",
+     "start_date": "2021-02-04",
+     "hide_in_standings": false
+    },
+    {
+     "id": "67",
+     "name": "2020 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2020-01-27",
+     "hide_in_standings": false
+    },
+    {
+     "id": "65",
+     "name": "2019-20 Regular Season",
+     "default_sort": "",
+     "start_date": "2019-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "64",
+     "name": "2019 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2019-04-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "63",
+     "name": "2019 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2019-01-28",
+     "hide_in_standings": false
+    },
+    {
+     "id": "61",
+     "name": "2018-19 Regular Season",
+     "default_sort": "",
+     "start_date": "2018-10-02",
+     "hide_in_standings": false
+    },
+    {
+     "id": "60",
+     "name": "2018 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2018-04-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "58",
+     "name": "2017-18 Exhibition",
+     "default_sort": "",
+     "start_date": "2018-02-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "59",
+     "name": "2018 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2018-01-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "57",
+     "name": "2017-18 Regular Season",
+     "default_sort": "",
+     "start_date": "2017-10-03",
+     "hide_in_standings": false
+    },
+    {
+     "id": "56",
+     "name": "2017 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2017-04-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "55",
+     "name": "2017 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2017-01-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "54",
+     "name": "2016-17 Regular Season",
+     "default_sort": "",
+     "start_date": "2016-10-12",
+     "hide_in_standings": false
+    },
+    {
+     "id": "53",
+     "name": "2016 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2016-04-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "52",
+     "name": "2016 All-Star Challenge",
+     "default_sort": "",
+     "start_date": "2016-02-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "51",
+     "name": "2015-16 Regular Season",
+     "default_sort": "",
+     "start_date": "2015-10-07",
+     "hide_in_standings": false
+    },
+    {
+     "id": "50",
+     "name": "2015 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2015-04-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "49",
+     "name": "2015 All-Star Game",
+     "default_sort": "",
+     "start_date": "2015-01-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "48",
+     "name": "2014-15 Regular Season",
+     "default_sort": "",
+     "start_date": "2014-10-07",
+     "hide_in_standings": false
+    },
+    {
+     "id": "47",
+     "name": "2014 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2014-04-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "45",
+     "name": "2013-14 Exhibition",
+     "default_sort": "",
+     "start_date": "2014-02-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "44",
+     "name": "2014 All-Star Game",
+     "default_sort": "",
+     "start_date": "2014-02-10",
+     "hide_in_standings": false
+    },
+    {
+     "id": "43",
+     "name": "2013-14 Regular Season",
+     "default_sort": "",
+     "start_date": "2013-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "42",
+     "name": "2013 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2013-04-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "41",
+     "name": "2013 All-Star Game",
+     "default_sort": "",
+     "start_date": "2013-01-27",
+     "hide_in_standings": false
+    },
+    {
+     "id": "40",
+     "name": "2012-13 Regular Season",
+     "default_sort": "",
+     "start_date": "2012-10-10",
+     "hide_in_standings": false
+    },
+    {
+     "id": "39",
+     "name": "2012 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2012-04-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "38",
+     "name": "2012 All-Star Game",
+     "default_sort": "",
+     "start_date": "2012-01-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "37",
+     "name": "2011-12 Regular Season",
+     "default_sort": "",
+     "start_date": "2011-10-05",
+     "hide_in_standings": false
+    },
+    {
+     "id": "36",
+     "name": "2011 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2011-04-11",
+     "hide_in_standings": false
+    },
+    {
+     "id": "35",
+     "name": "2011 All-Star Game",
+     "default_sort": "",
+     "start_date": "2011-01-30",
+     "hide_in_standings": false
+    },
+    {
+     "id": "34",
+     "name": "2010-11 Regular Season",
+     "default_sort": "",
+     "start_date": "2010-10-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "33",
+     "name": "2010 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2010-04-12",
+     "hide_in_standings": false
+    },
+    {
+     "id": "31",
+     "name": "2010 All-Star Game",
+     "default_sort": "",
+     "start_date": "2010-01-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "30",
+     "name": "2009-10 Regular Season",
+     "default_sort": "",
+     "start_date": "2009-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "29",
+     "name": "2009 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2009-04-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "28",
+     "name": "2009 All-Star Game",
+     "default_sort": "",
+     "start_date": "2009-01-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "16",
+     "name": "2008-09 Regular Season",
+     "default_sort": "",
+     "start_date": "2008-10-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "15",
+     "name": "2008 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2008-04-14",
+     "hide_in_standings": false
+    },
+    {
+     "id": "14",
+     "name": "2008 All-Star Game",
+     "default_sort": "",
+     "start_date": "2008-01-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "12",
+     "name": "2007-08 Regular Season",
+     "default_sort": "",
+     "start_date": "2007-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "10",
+     "name": "2007 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2007-04-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "9",
+     "name": "2007 All-Star Game",
+     "default_sort": "",
+     "start_date": "2007-01-28",
+     "hide_in_standings": false
+    },
+    {
+     "id": "8",
+     "name": "2006-07 Regular Season",
+     "default_sort": "",
+     "start_date": "2006-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "7",
+     "name": "2006 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2006-04-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "2",
+     "name": "2006 All-Star Game",
+     "default_sort": "",
+     "start_date": "2006-02-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "1",
+     "name": "2005-06 Regular Season",
+     "default_sort": "",
+     "start_date": "2005-10-04",
+     "hide_in_standings": false
+    },
+    {
+     "id": "69",
+     "name": "2005 Calder Cup Playoffs",
+     "default_sort": "",
+     "start_date": "2005-04-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "17",
+     "name": "2005 All-Star Game",
+     "default_sort": "",
+     "start_date": "2005-02-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "46",
+     "name": "2004-05 Regular Season",
+     "default_sort": "",
+     "start_date": "2004-10-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "18",
+     "name": "2004 All-Star Game",
+     "default_sort": "",
+     "start_date": "2004-02-08",
+     "hide_in_standings": false
+    },
+    {
+     "id": "19",
+     "name": "2003 All-Star Game",
+     "default_sort": "",
+     "start_date": "2003-02-02",
+     "hide_in_standings": false
+    },
+    {
+     "id": "20",
+     "name": "2002 All-Star Game",
+     "default_sort": "",
+     "start_date": "2002-02-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "21",
+     "name": "2001 All-Star Game",
+     "default_sort": "",
+     "start_date": "2001-01-14",
+     "hide_in_standings": false
+    },
+    {
+     "id": "22",
+     "name": "2000 All-Star Game",
+     "default_sort": "",
+     "start_date": "2000-01-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "23",
+     "name": "1999 All-Star Game",
+     "default_sort": "",
+     "start_date": "1999-01-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "24",
+     "name": "1998 All-Star Game",
+     "default_sort": "",
+     "start_date": "1998-02-10",
+     "hide_in_standings": false
+    },
+    {
+     "id": "25",
+     "name": "1997 All-Star Game",
+     "default_sort": "",
+     "start_date": "1997-01-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "26",
+     "name": "1996 All-Star Game",
+     "default_sort": "",
+     "start_date": "1996-01-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "27",
+     "name": "1995 All-Star Game",
+     "default_sort": "",
+     "start_date": "1995-01-15",
+     "hide_in_standings": false
+    }
+   ],
+   "regularSeasons": [
+    {
+     "id": "94",
+     "name": "2026-27 Regular Season"
+    },
+    {
+     "id": "90",
+     "name": "2025-26 Regular Season"
+    },
+    {
+     "id": "86",
+     "name": "2024-25 Regular Season"
+    },
+    {
+     "id": "81",
+     "name": "2023-24 Regular Season"
+    },
+    {
+     "id": "77",
+     "name": "2022-23 Regular Season"
+    },
+    {
+     "id": "73",
+     "name": "2021-22 Regular Season"
+    },
+    {
+     "id": "68",
+     "name": "2020-21 Regular Season"
+    },
+    {
+     "id": "65",
+     "name": "2019-20 Regular Season"
+    },
+    {
+     "id": "61",
+     "name": "2018-19 Regular Season"
+    },
+    {
+     "id": "57",
+     "name": "2017-18 Regular Season"
+    },
+    {
+     "id": "54",
+     "name": "2016-17 Regular Season"
+    },
+    {
+     "id": "51",
+     "name": "2015-16 Regular Season"
+    },
+    {
+     "id": "48",
+     "name": "2014-15 Regular Season"
+    },
+    {
+     "id": "43",
+     "name": "2013-14 Regular Season"
+    },
+    {
+     "id": "40",
+     "name": "2012-13 Regular Season"
+    },
+    {
+     "id": "37",
+     "name": "2011-12 Regular Season"
+    },
+    {
+     "id": "34",
+     "name": "2010-11 Regular Season"
+    },
+    {
+     "id": "30",
+     "name": "2009-10 Regular Season"
+    },
+    {
+     "id": "16",
+     "name": "2008-09 Regular Season"
+    },
+    {
+     "id": "12",
+     "name": "2007-08 Regular Season"
+    },
+    {
+     "id": "8",
+     "name": "2006-07 Regular Season"
+    },
+    {
+     "id": "1",
+     "name": "2005-06 Regular Season"
+    },
+    {
+     "id": "46",
+     "name": "2004-05 Regular Season"
+    }
+   ],
+   "playoffSeasons": [
+    {
+     "id": "92",
+     "name": "2026 Calder Cup Playoffs"
+    },
+    {
+     "id": "88",
+     "name": "2025 Calder Cup Playoffs"
+    },
+    {
+     "id": "84",
+     "name": "2024 Calder Cup Playoffs"
+    },
+    {
+     "id": "80",
+     "name": "2023 Calder Cup Playoffs"
+    },
+    {
+     "id": "76",
+     "name": "2022 Calder Cup Playoffs"
+    },
+    {
+     "id": "72",
+     "name": "2021 Pacific Division Playoffs"
+    },
+    {
+     "id": "64",
+     "name": "2019 Calder Cup Playoffs"
+    },
+    {
+     "id": "60",
+     "name": "2018 Calder Cup Playoffs"
+    },
+    {
+     "id": "56",
+     "name": "2017 Calder Cup Playoffs"
+    },
+    {
+     "id": "53",
+     "name": "2016 Calder Cup Playoffs"
+    },
+    {
+     "id": "50",
+     "name": "2015 Calder Cup Playoffs"
+    },
+    {
+     "id": "47",
+     "name": "2014 Calder Cup Playoffs"
+    },
+    {
+     "id": "42",
+     "name": "2013 Calder Cup Playoffs"
+    },
+    {
+     "id": "39",
+     "name": "2012 Calder Cup Playoffs"
+    },
+    {
+     "id": "36",
+     "name": "2011 Calder Cup Playoffs"
+    },
+    {
+     "id": "33",
+     "name": "2010 Calder Cup Playoffs"
+    },
+    {
+     "id": "29",
+     "name": "2009 Calder Cup Playoffs"
+    },
+    {
+     "id": "15",
+     "name": "2008 Calder Cup Playoffs"
+    },
+    {
+     "id": "10",
+     "name": "2007 Calder Cup Playoffs"
+    },
+    {
+     "id": "7",
+     "name": "2006 Calder Cup Playoffs"
+    },
+    {
+     "id": "69",
+     "name": "2005 Calder Cup Playoffs"
+    }
+   ]
+  },
+  "cases": {
+   "play_by_play": {
+    "kwargs": {
+     "game_id": 1027781,
+     "season_id": 90
+    },
+    "response": [
+     {
+      "event": "goalie_change",
+      "details": {
+       "goalieComingIn": {
+        "id": 8860,
+        "firstName": "Nico",
+        "lastName": "Daws",
+        "jerseyNumber": 50,
+        "position": "G",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/ahl/120x160/8860.jpg"
+       },
+       "goalieGoingOut": null,
+       "team_id": "390",
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "0:00"
+      }
+     },
+     {
+      "event": "goalie_change",
+      "details": {
+       "goalieComingIn": {
+        "id": 10893,
+        "firstName": "Ivan",
+        "lastName": "Fedotov",
+        "jerseyNumber": 28,
+        "position": "G",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/ahl/120x160/10893.jpg"
+       },
+       "goalieGoingOut": null,
+       "team_id": "373",
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "0:00"
+      }
+     },
+     {
+      "event": "penalty",
+      "details": {
+       "game_penalty_id": "306986",
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "1:38",
+       "againstTeam": {
+        "id": 373,
+        "name": "",
+        "city": "",
+        "nickname": "",
+        "abbreviation": "CLE",
+        "logo": ""
+       },
+       "minutes": "2.00",
+       "description": "Cross-checking",
+       "ruleNumber": "",
+       "takenBy": {
+        "id": 9980,
+        "firstName": "Hunter",
+        "lastName": "McKown",
+        "jerseyNumber": 41,
+        "position": "C",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/ahl/120x160/9980.jpg"
+       },
+       "servedBy": {
+        "id": 9980,
+        "firstName": "Hunter",
+        "lastName": "McKown",
+        "jerseyNumber": 41,
+        "position": "C",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/ahl/120x160/9980.jpg"
+       },
+       "isPowerPlay": true,
+       "isBench": false,
+       "coach": null
+      }
+     },
+     {
+      "event": "shot",
+      "details": {
+       "shooter": {
+        "id": 9067,
+        "firstName": "Brian",
+        "lastName": "Halonen",
+        "jerseyNumber": 24,
+        "position": "F",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/ahl/120x160/9067.jpg"
+       },
+       "goalie": {
+        "id": 10893,
+        "firstName": "Ivan",
+        "lastName": "Fedotov",
+        "jerseyNumber": 28,
+        "position": "G",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/ahl/120x160/10893.jpg"
+       },
+       "shooterTeamId": "390",
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "1:46",
+       "isGoal": false,
+       "shotQuality": "Non quality on net",
+       "shotType": "Default",
+       "xLocation": 197,
+       "yLocation": 185
+      }
+     }
+    ],
+    "expected": {
+     "game_id": 1027781,
+     "event": "goalie_change",
+     "period": 1,
+     "time_seconds": 0.0,
+     "game_seconds": 0.0
+    }
+   },
+   "player_stats": {
+    "kwargs": {
+     "season": 90,
+     "team": "all",
+     "limit": 2
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "name": {
+            "playerLink": "8744",
+            "seoName": "Jakob Pelletier"
+           },
+           "active": {
+            "active": "1"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "324"
+           }
+          },
+          "row": {
+           "player_id": "8744",
+           "name": "Jakob Pelletier",
+           "active": "1",
+           "position": "LW",
+           "rookie": "0",
+           "team_code": "SYR",
+           "games_played": "63",
+           "goals": "28",
+           "shots": "157",
+           "assists": "49",
+           "points": "77",
+           "points_per_game": "1.22",
+           "plus_minus": "25",
+           "penalty_minutes": "19",
+           "penalty_minutes_per_game": "0.30",
+           "power_play_goals": "8",
+           "short_handed_goals": "5",
+           "shootout_goals": "0",
+           "shootout_attempts": "2",
+           "shootout_winning_goals": "0",
+           "shootout_percentage": "0.0",
+           "rank": 1
+          }
+         },
+         {
+          "prop": {
+           "name": {
+            "playerLink": "7345",
+            "seoName": "Alex Barré-Boulet"
+           },
+           "active": {
+            "active": "1"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "419"
+           }
+          },
+          "row": {
+           "player_id": "7345",
+           "name": "Alex Barré-Boulet",
+           "active": "1",
+           "position": "C",
+           "rookie": "0",
+           "team_code": "COL",
+           "games_played": "70",
+           "goals": "26",
+           "shots": "215",
+           "assists": "44",
+           "points": "70",
+           "points_per_game": "1.00",
+           "plus_minus": "15",
+           "penalty_minutes": "30",
+           "penalty_minutes_per_game": "0.43",
+           "power_play_goals": "10",
+           "short_handed_goals": "1",
+           "shootout_goals": "0",
+           "shootout_attempts": "3",
+           "shootout_winning_goals": "0",
+           "shootout_percentage": "0.0",
+           "rank": 2
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "player_id": 8744,
+     "name": "Jakob Pelletier",
+     "team_code": "SYR",
+     "gp": 63,
+     "g": 28,
+     "a": 49,
+     "pts": 77
+    }
+   },
+   "schedule": {
+    "kwargs": {
+     "season": 90,
+     "team": "all"
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "390"
+           },
+           "visiting_team_city": {
+            "teamLink": "373"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=ahl&game_id=1027781&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=ahl&game_id=1027781&lang_id=1"
+           },
+           "game_summary_long": {
+            "link": "/game-summary/?game_id=1027781",
+            "gameLink": "1027781"
+           },
+           "flohockey_url": {
+            "link": "https://flohockey.tv/events/14372633",
+            "class": "ht-table-game-flohockey"
+           },
+           "game_center": {
+            "link": "/game-center/?game_id=1027781",
+            "gameLink": "1027781"
+           }
+          },
+          "row": {
+           "game_id": "1027781",
+           "date_with_day": "Fri, Oct 10",
+           "home_goal_count": "0",
+           "visiting_goal_count": "1",
+           "game_status": "Final",
+           "home_team_city": "Utica",
+           "visiting_team_city": "Cleveland",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary_long": "GAME SUMMARY",
+           "flohockey_url": "Watch on FloHockey",
+           "game_center": "Game Center"
+          }
+         },
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "323"
+           },
+           "visiting_team_city": {
+            "teamLink": "335"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=ahl&game_id=1027779&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=ahl&game_id=1027779&lang_id=1"
+           },
+           "game_summary_long": {
+            "link": "/game-summary/?game_id=1027779",
+            "gameLink": "1027779"
+           },
+           "flohockey_url": {
+            "link": "https://flohockey.tv/events/14372641",
+            "class": "ht-table-game-flohockey"
+           },
+           "game_center": {
+            "link": "/game-center/?game_id=1027779",
+            "gameLink": "1027779"
+           }
+          },
+          "row": {
+           "game_id": "1027779",
+           "date_with_day": "Fri, Oct 10",
+           "home_goal_count": "4",
+           "visiting_goal_count": "3",
+           "game_status": "Final",
+           "home_team_city": "Rochester",
+           "visiting_team_city": "Toronto",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary_long": "GAME SUMMARY",
+           "flohockey_url": "Watch on FloHockey",
+           "game_center": "Game Center"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "game_id": 1027781,
+     "date": "2025-10-10T00:00:00",
+     "home_team": "Utica Comets",
+     "away_team": "Cleveland Monsters",
+     "home_score": 0,
+     "away_score": 1
+    }
+   },
+   "roster": {
+    "kwargs": {
+     "season": 90,
+     "team": "390"
+    },
+    "response": {
+     "roster": [
+      {
+       "sections": [
+        {
+         "title": "Forwards",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "playerLink": "8648",
+             "seoName": "Angus Crookshank"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "birthplace": "North Vancouver, BC",
+            "height_hyphenated": "5-11",
+            "player_id": "8648",
+            "birthdate": "1999-10-02",
+            "tp_jersey_number": "9",
+            "position": "LW",
+            "w": "183",
+            "name": "Angus Crookshank"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "playerLink": "8891",
+             "seoName": "Nathan Légaré"
+            }
+           },
+           "row": {
+            "shoots": "R",
+            "birthplace": "Montreal, QC",
+            "height_hyphenated": "6-0",
+            "player_id": "8891",
+            "birthdate": "2001-01-11",
+            "tp_jersey_number": "11",
+            "position": "RW",
+            "w": "208",
+            "name": "Nathan Légaré"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Defenders",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "playerLink": "7624",
+             "seoName": "Calen Addison"
+            }
+           },
+           "row": {
+            "shoots": "R",
+            "birthplace": "Brandon, MB",
+            "height_hyphenated": "5-11",
+            "player_id": "7624",
+            "birthdate": "2000-04-11",
+            "tp_jersey_number": "2",
+            "position": "D",
+            "w": "195",
+            "name": "Calen Addison"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "playerLink": "6734",
+             "seoName": "Dennis Cholowski"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "birthplace": "Langley, BC",
+            "height_hyphenated": "6-2",
+            "player_id": "6734",
+            "birthdate": "1998-02-15",
+            "tp_jersey_number": "4",
+            "position": "D",
+            "w": "209",
+            "name": "Dennis Cholowski"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Goalies",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "playerLink": "10818",
+             "seoName": "Jakub Málek"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "birthplace": "Kroměříž, Czechia",
+            "height_hyphenated": "6-5",
+            "player_id": "10818",
+            "birthdate": "2002-04-11",
+            "tp_jersey_number": "31",
+            "position": "G",
+            "w": "195",
+            "name": "Jakub Málek"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "playerLink": "8860",
+             "seoName": "Nico Daws"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "birthplace": "Munich, Germany",
+            "height_hyphenated": "6-4",
+            "player_id": "8860",
+            "birthdate": "2000-12-22",
+            "tp_jersey_number": "50",
+            "position": "G",
+            "w": "203",
+            "name": "Nico Daws"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Team Personnel",
+         "data": [
+          {
+           "prop": [],
+           "row": {
+            "name": "Dan MacKinnon",
+            "role": "General Manager"
+           }
+          },
+          {
+           "prop": [],
+           "row": {
+            "name": "Scott Litwack",
+            "role": "Assistant General Manager"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "expected": {
+     "player_id": 8648,
+     "name": "Angus Crookshank",
+     "position": "LW",
+     "jersey_number": 9
+    }
+   },
+   "standings": {
+    "kwargs": {
+     "season": 90
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "309"
+           },
+           "name": {
+            "teamLink": "309"
+           }
+          },
+          "row": {
+           "team_code": "y - PRO",
+           "wins": "54",
+           "losses": "16",
+           "ot_losses": "2",
+           "shootout_losses": "0",
+           "regulation_wins": "41",
+           "row": "50",
+           "points": 110,
+           "penalty_minutes": "844",
+           "streak": "0-2-0-0",
+           "goals_for": "239",
+           "goals_against": "162",
+           "games_remaining": "0",
+           "percentage": "0.764",
+           "overall_rank": "1",
+           "games_played": "72",
+           "rank": 1,
+           "past_10": "6-3-1-0",
+           "name": "y - Providence Bruins"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "316"
+           },
+           "name": {
+            "teamLink": "316"
+           }
+          },
+          "row": {
+           "team_code": "x - WBS",
+           "wins": "46",
+           "losses": "17",
+           "ot_losses": "7",
+           "shootout_losses": "2",
+           "regulation_wins": "40",
+           "row": "43",
+           "points": 101,
+           "penalty_minutes": "1000",
+           "streak": "2-0-0-0",
+           "goals_for": "243",
+           "goals_against": "186",
+           "games_remaining": "0",
+           "percentage": "0.701",
+           "overall_rank": "3",
+           "games_played": "72",
+           "rank": 2,
+           "past_10": "8-1-1-0",
+           "name": "x - Wilkes-Barre/Scranton Penguins"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "415"
+           },
+           "name": {
+            "teamLink": "415"
+           }
+          },
+          "row": {
+           "team_code": "y - LAV",
+           "wins": "41",
+           "losses": "23",
+           "ot_losses": "3",
+           "shootout_losses": "5",
+           "regulation_wins": "29",
+           "row": "35",
+           "points": 90,
+           "penalty_minutes": "1208",
+           "streak": "0-2-0-0",
+           "goals_for": "233",
+           "goals_against": "200",
+           "games_remaining": "0",
+           "percentage": "0.625",
+           "overall_rank": "8",
+           "games_played": "72",
+           "rank": 1,
+           "past_10": "3-4-1-2",
+           "name": "y - Laval Rocket"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "324"
+           },
+           "name": {
+            "teamLink": "324"
+           }
+          },
+          "row": {
+           "team_code": "x - SYR",
+           "wins": "41",
+           "losses": "24",
+           "ot_losses": "3",
+           "shootout_losses": "4",
+           "regulation_wins": "38",
+           "row": "40",
+           "points": 89,
+           "penalty_minutes": "1042",
+           "streak": "1-0-0-0",
+           "goals_for": "237",
+           "goals_against": "189",
+           "games_remaining": "0",
+           "percentage": "0.618",
+           "overall_rank": "9",
+           "games_played": "72",
+           "rank": 2,
+           "past_10": "3-5-0-2",
+           "name": "x - Syracuse Crunch"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "328"
+           },
+           "name": {
+            "teamLink": "328"
+           }
+          },
+          "row": {
+           "team_code": "y - GR",
+           "wins": "51",
+           "losses": "16",
+           "ot_losses": "4",
+           "shootout_losses": "1",
+           "regulation_wins": "43",
+           "row": "48",
+           "points": 107,
+           "penalty_minutes": "759",
+           "streak": "0-1-0-0",
+           "goals_for": "255",
+           "goals_against": "159",
+           "games_remaining": "0",
+           "percentage": "0.743",
+           "overall_rank": "2",
+           "games_played": "72",
+           "rank": 1,
+           "past_10": "7-3-0-0",
+           "name": "y - Grand Rapids Griffins"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "330"
+           },
+           "name": {
+            "teamLink": "330"
+           }
+          },
+          "row": {
+           "team_code": "x - CHI",
+           "wins": "36",
+           "losses": "21",
+           "ot_losses": "8",
+           "shootout_losses": "7",
+           "regulation_wins": "27",
+           "row": "32",
+           "points": 87,
+           "penalty_minutes": "918",
+           "streak": "5-0-0-1",
+           "goals_for": "225",
+           "goals_against": "218",
+           "games_remaining": "0",
+           "percentage": "0.604",
+           "overall_rank": "11",
+           "games_played": "72",
+           "rank": 2,
+           "past_10": "6-2-1-1",
+           "name": "x - Chicago Wolves"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "403"
+           },
+           "name": {
+            "teamLink": "403"
+           }
+          },
+          "row": {
+           "team_code": "y - ONT",
+           "wins": "47",
+           "losses": "20",
+           "ot_losses": "3",
+           "shootout_losses": "2",
+           "regulation_wins": "36",
+           "row": "43",
+           "points": 99,
+           "penalty_minutes": "777",
+           "streak": "0-1-0-0",
+           "goals_for": "237",
+           "goals_against": "187",
+           "games_remaining": "0",
+           "percentage": "0.688",
+           "overall_rank": "4",
+           "games_played": "72",
+           "rank": 1,
+           "past_10": "7-3-0-0",
+           "name": "y - Ontario Reign"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "419"
+           },
+           "name": {
+            "teamLink": "419"
+           }
+          },
+          "row": {
+           "team_code": "x - COL",
+           "wins": "41",
+           "losses": "20",
+           "ot_losses": "6",
+           "shootout_losses": "5",
+           "regulation_wins": "32",
+           "row": "38",
+           "points": 93,
+           "penalty_minutes": "880",
+           "streak": "0-2-0-0",
+           "goals_for": "237",
+           "goals_against": "198",
+           "games_remaining": "0",
+           "percentage": "0.646",
+           "overall_rank": "6",
+           "games_played": "72",
+           "rank": 2,
+           "past_10": "5-4-1-0",
+           "name": "x - Colorado Eagles"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "team_name": "Providence Bruins",
+     "team_code": "PRO",
+     "points": 110,
+     "wins": 54,
+     "losses": 16
+    }
+   }
+  },
+  "profile": {
+   "player_id": 8744,
+   "season": 90,
+   "response": {
+    "SiteKit": {
+     "info": {
+      "playerId": "8744",
+      "firstName": "Jakob",
+      "lastName": "Pelletier",
+      "position": "LW",
+      "jerseyNumber": "22",
+      "teamName": "Syracuse Crunch"
+     }
+    }
+   }
+  }
+ },
+ "pwhl": {
+  "bootstrap": {
+   "teamsNoAll": [
+    {
+     "id": "1",
+     "name": "Boston Fleet",
+     "nickname": "Fleet",
+     "team_code": "BOS",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/1.png"
+    },
+    {
+     "id": "2",
+     "name": "Minnesota Frost",
+     "nickname": "Frost",
+     "team_code": "MIN",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/2.png"
+    },
+    {
+     "id": "3",
+     "name": "Montréal Victoire",
+     "nickname": "Victoire",
+     "team_code": "MTL",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/3.png"
+    },
+    {
+     "id": "4",
+     "name": "New York Sirens",
+     "nickname": "Sirens",
+     "team_code": "NY",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/4.png"
+    },
+    {
+     "id": "5",
+     "name": "Ottawa Charge",
+     "nickname": "Charge",
+     "team_code": "OTT",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/5.png"
+    },
+    {
+     "id": "8",
+     "name": "Seattle Torrent",
+     "nickname": "Torrent",
+     "team_code": "SEA",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/8.png"
+    },
+    {
+     "id": "6",
+     "name": "Toronto Sceptres",
+     "nickname": "Sceptres",
+     "team_code": "TOR",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/6.png"
+    },
+    {
+     "id": "9",
+     "name": "Vancouver Goldeneyes",
+     "nickname": "Goldeneyes",
+     "team_code": "VAN",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/pwhl/logos/50x50/9.png"
+    }
+   ],
+   "seasons": [
+    {
+     "id": "11",
+     "name": "2026-27 Regular Season",
+     "default_sort": "",
+     "start_date": "2026-12-04",
+     "hide_in_standings": false
+    },
+    {
+     "id": "10",
+     "name": "2026-27 Pre-Season",
+     "default_sort": "",
+     "start_date": "2026-10-01",
+     "hide_in_standings": true
+    },
+    {
+     "id": "9",
+     "name": "2026 Playoffs",
+     "default_sort": "",
+     "start_date": "2026-04-28",
+     "hide_in_standings": false
+    },
+    {
+     "id": "8",
+     "name": "2025-26 Regular Season",
+     "default_sort": "",
+     "start_date": "2025-11-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "7",
+     "name": "2025-26 Preseason",
+     "default_sort": "",
+     "start_date": "2025-06-01",
+     "hide_in_standings": true
+    },
+    {
+     "id": "6",
+     "name": "2025 Playoffs",
+     "default_sort": "",
+     "start_date": "2025-05-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "5",
+     "name": "2024-25 Regular Season",
+     "default_sort": "",
+     "start_date": "2024-11-25",
+     "hide_in_standings": false
+    },
+    {
+     "id": "4",
+     "name": "2024-25 Preseason",
+     "default_sort": "",
+     "start_date": "2024-11-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "3",
+     "name": "2024 Playoffs",
+     "default_sort": "",
+     "start_date": "2024-05-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "1",
+     "name": "2024 Regular Season",
+     "default_sort": "",
+     "start_date": "2024-01-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "2",
+     "name": "2024 Preseason",
+     "default_sort": "",
+     "start_date": "2023-11-01",
+     "hide_in_standings": false
+    }
+   ],
+   "regularSeasons": [
+    {
+     "id": "11",
+     "name": "2026-27 Regular Season"
+    },
+    {
+     "id": "8",
+     "name": "2025-26 Regular Season"
+    },
+    {
+     "id": "5",
+     "name": "2024-25 Regular Season"
+    },
+    {
+     "id": "1",
+     "name": "2024 Regular Season"
+    }
+   ],
+   "playoffSeasons": [
+    {
+     "id": "9",
+     "name": "2026 Playoffs"
+    },
+    {
+     "id": "6",
+     "name": "2025 Playoffs"
+    },
+    {
+     "id": "3",
+     "name": "2024 Playoffs"
+    }
+   ]
+  },
+  "cases": {
+   "play_by_play": {
+    "kwargs": {
+     "game_id": 210,
+     "season_id": 8
+    },
+    "response": [
+     {
+      "event": "goalie_change",
+      "details": {
+       "goalieComingIn": {
+        "id": 123,
+        "firstName": "Maddie",
+        "lastName": "Rooney",
+        "jerseyNumber": 35,
+        "position": "G",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/123.jpg"
+       },
+       "goalieGoingOut": null,
+       "team_id": "2",
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "0:00"
+      }
+     },
+     {
+      "event": "goalie_change",
+      "details": {
+       "goalieComingIn": {
+        "id": 211,
+        "firstName": "Raygan",
+        "lastName": "Kirk",
+        "jerseyNumber": 1,
+        "position": "G",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/211.jpg"
+       },
+       "goalieGoingOut": null,
+       "team_id": "6",
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "0:00"
+      }
+     },
+     {
+      "event": "faceoff",
+      "details": {
+       "homePlayer": {
+        "id": 21,
+        "firstName": "Taylor",
+        "lastName": "Fox",
+        "jerseyNumber": 27,
+        "position": "C",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/21.jpg"
+       },
+       "visitingPlayer": {
+        "id": 76,
+        "firstName": "Blayre",
+        "lastName": "Turnbull",
+        "jerseyNumber": 40,
+        "position": "C",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/76.jpg"
+       },
+       "period": {
+        "id": "1",
+        "shortName": "1",
+        "longName": "1st"
+       },
+       "time": "0:00",
+       "xLocation": 300,
+       "yLocation": 150,
+       "homeWin": "0"
+      }
+     },
+     {
+      "event": "blocked_shot",
+      "details": {
+       "shooter": {
+        "id": 167,
+        "firstName": "Sidney",
+        "lastName": "Morin",
+        "jerseyNumber": 5,
+        "position": "RD",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/167.jpg"
+       },
+       "blocker": {
+        "id": 74,
+        "firstName": "Allie",
+        "lastName": "Munroe",
+        "jerseyNumber": 12,
+        "position": "LD",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/74.jpg"
+       },
+       "goalie": {
+        "id": 211,
+        "firstName": "Raygan",
+        "lastName": "Kirk",
+        "jerseyNumber": 1,
+        "position": "G",
+        "birthDate": "",
+        "playerImageURL": "https://assets.leaguestat.com/pwhl/120x160/211.jpg"
+       },
+       "shooterTeamId": "2",
+       "period": {
+        "id": "1",
+        "shortName": null,
+        "longName": "1st"
+       },
+       "time": "1:05",
+       "shotQuality": "Non quality blocked",
+       "shotType": "Wrist",
+       "xLocation": 213,
+       "yLocation": 24
+      }
+     }
+    ],
+    "expected": {
+     "game_id": 210,
+     "event": "goalie_change",
+     "period": 1,
+     "time_seconds": 0.0,
+     "game_seconds": 0.0
+    }
+   },
+   "player_stats": {
+    "kwargs": {
+     "season": 8,
+     "team": "all",
+     "limit": 2
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "name": {
+            "playerLink": "23",
+            "seoName": "Kelly Pannek"
+           },
+           "active": {
+            "active": "1"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "2"
+           }
+          },
+          "row": {
+           "player_id": "23",
+           "name": "Kelly Pannek",
+           "active": "1",
+           "position": "F",
+           "rookie": "0",
+           "team_code": "MIN",
+           "games_played": "30",
+           "goals": "16",
+           "shots": "58",
+           "hits": "7",
+           "shots_blocked_by_player": "33",
+           "ice_time_minutes_seconds": "565:17",
+           "shooting_percentage": "27.6",
+           "assists": "17",
+           "points": "33",
+           "points_per_game": "1.10",
+           "plus_minus": "13",
+           "penalty_minutes": "6",
+           "penalty_minutes_per_game": "0.20",
+           "ice_time_per_game_avg": "18:50",
+           "hits_per_game_avg": "0.23",
+           "power_play_goals": "7",
+           "power_play_assists": "3",
+           "short_handed_goals": "0",
+           "short_handed_assists": "0",
+           "faceoff_attempts": "575",
+           "faceoff_wins": "341",
+           "faceoff_pct": "59.3",
+           "rank": 1
+          }
+         },
+         {
+          "prop": {
+           "name": {
+            "playerLink": "21",
+            "seoName": "Taylor Fox"
+           },
+           "active": {
+            "active": "1"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "2"
+           }
+          },
+          "row": {
+           "player_id": "21",
+           "name": "Taylor Fox",
+           "active": "1",
+           "position": "F",
+           "rookie": "0",
+           "team_code": "MIN",
+           "games_played": "30",
+           "goals": "13",
+           "shots": "89",
+           "hits": "21",
+           "shots_blocked_by_player": "8",
+           "ice_time_minutes_seconds": "535:56",
+           "shooting_percentage": "14.6",
+           "assists": "17",
+           "points": "30",
+           "points_per_game": "1.00",
+           "plus_minus": "18",
+           "penalty_minutes": "12",
+           "penalty_minutes_per_game": "0.40",
+           "ice_time_per_game_avg": "17:51",
+           "hits_per_game_avg": "0.70",
+           "power_play_goals": "3",
+           "power_play_assists": "4",
+           "short_handed_goals": "0",
+           "short_handed_assists": "0",
+           "faceoff_attempts": "447",
+           "faceoff_wins": "222",
+           "faceoff_pct": "49.7",
+           "rank": 2
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "player_id": 23,
+     "name": "Kelly Pannek",
+     "team_code": "MIN",
+     "gp": 30,
+     "g": 16,
+     "a": 17,
+     "pts": 33
+    }
+   },
+   "schedule": {
+    "kwargs": {
+     "season": 8,
+     "team": "all"
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "2"
+           },
+           "visiting_team_city": {
+            "teamLink": "6"
+           },
+           "venue_name": {
+            "venueUrl": "https://www.grandcasinoarena.com/"
+           },
+           "broadcasters": {
+            "home_video": [
+             {
+              "broadcaster_id": "5",
+              "name": "TSN",
+              "logo_url": "https://assets.leaguestat.com/pwhl/broadcasters/TSN.png",
+              "url": "https://www.thepwhl.com/en/where-to-watch"
+             }
+            ],
+            "home_video_fr": [
+             {
+              "broadcaster_id": "22",
+              "name": "FanDuel",
+              "logo_url": "https://assets.leaguestat.com/pwhl/broadcasters/fanduel.png",
+              "url": "https://www.thepwhl.com/en/where-to-watch"
+             }
+            ]
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=pwhl&game_id=210&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=pwhl&game_id=210&lang_id=1"
+           },
+           "game_summary_long": {
+            "link": "/game-summary/?game_id=210",
+            "gameLink": "210"
+           },
+           "game_center": {
+            "link": "/game-center/?game_id=210",
+            "gameLink": "210"
+           }
+          },
+          "row": {
+           "game_id": "210",
+           "date_with_day": "Fri, Nov 21",
+           "home_goal_count": "1",
+           "visiting_goal_count": "2",
+           "game_status": "Final",
+           "home_team_city": "Minnesota",
+           "visiting_team_city": "Toronto",
+           "venue_name": "Grand Casino Arena | St. Paul",
+           "broadcasters": "broadcasters title",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary_long": "GAME SUMMARY",
+           "game_center": "Game Center"
+          }
+         },
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "9"
+           },
+           "visiting_team_city": {
+            "teamLink": "8"
+           },
+           "venue_name": {
+            "venueUrl": "https://www.pne.ca/"
+           },
+           "broadcasters": {
+            "home_video": [
+             {
+              "broadcaster_id": "5",
+              "name": "TSN",
+              "logo_url": "https://assets.leaguestat.com/pwhl/broadcasters/TSN.png",
+              "url": "https://www.thepwhl.com/en/where-to-watch"
+             }
+            ]
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=pwhl&game_id=211&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=pwhl&game_id=211&lang_id=1"
+           },
+           "game_summary_long": {
+            "link": "/game-summary/?game_id=211",
+            "gameLink": "211"
+           },
+           "game_center": {
+            "link": "/game-center/?game_id=211",
+            "gameLink": "211"
+           }
+          },
+          "row": {
+           "game_id": "211",
+           "date_with_day": "Fri, Nov 21",
+           "home_goal_count": "4",
+           "visiting_goal_count": "3",
+           "game_status": "Final OT",
+           "home_team_city": "Vancouver",
+           "visiting_team_city": "Seattle",
+           "venue_name": "Pacific Coliseum | Vancouver",
+           "broadcasters": "broadcasters title",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary_long": "GAME SUMMARY",
+           "game_center": "Game Center"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "game_id": 210,
+     "date": "2025-11-21T00:00:00",
+     "home_team": "Minnesota Frost",
+     "away_team": "Toronto Sceptres",
+     "home_score": 1,
+     "away_score": 2
+    }
+   },
+   "roster": {
+    "kwargs": {
+     "season": 8,
+     "team": "1"
+    },
+    "response": {
+     "roster": [
+      {
+       "sections": [
+        {
+         "title": "Forwards",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "playerLink": "18",
+             "seoName": "Sophie Shirley"
+            }
+           },
+           "row": {
+            "shoots": "R",
+            "hometown": "Saskatoon, SK",
+            "player_id": "18",
+            "birthdate": "1999-06-30",
+            "tp_jersey_number": "9",
+            "position": "RW",
+            "h": "5'9\"",
+            "name": "Sophie Shirley"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "playerLink": "15",
+             "seoName": "Alina Müller"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "Winterthur, SWI",
+            "player_id": "15",
+            "birthdate": "1998-03-12",
+            "tp_jersey_number": "11",
+            "position": "C",
+            "h": "5'6\"",
+            "name": "Alina Müller"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Defenders",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "playerLink": "52",
+             "seoName": "Zoe Boyd"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "Caledon East, ON",
+            "player_id": "52",
+            "birthdate": "2000-08-09",
+            "tp_jersey_number": "3",
+            "position": "LD",
+            "h": "5'9\"",
+            "name": "Zoe Boyd"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "playerLink": "12",
+             "seoName": "Megan Keller"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "Farmington, MI",
+            "player_id": "12",
+            "birthdate": "1996-05-01",
+            "tp_jersey_number": "5",
+            "position": "LD",
+            "h": "6'0\"",
+            "name": "Megan Keller"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Goalies",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "playerLink": "262",
+             "seoName": "Amanda Thiele"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "hometown": "Milford, MI",
+            "player_id": "262",
+            "birthdate": "2002-07-30",
+            "tp_jersey_number": "30",
+            "position": "G",
+            "h": "5'11\"",
+            "name": "Amanda Thiele"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "playerLink": "6",
+             "seoName": "Aerin Frankel"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "hometown": "Chappaqua, NY",
+            "player_id": "6",
+            "birthdate": "1999-05-24",
+            "tp_jersey_number": "31",
+            "position": "G",
+            "h": "5'6\"",
+            "name": "Aerin Frankel"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Coaches",
+         "data": [
+          {
+           "prop": {
+            "name": {
+             "coachLink": "303"
+            }
+           },
+           "row": {
+            "name": "Danielle Marmer",
+            "role": "General Manager"
+           }
+          },
+          {
+           "prop": {
+            "name": {
+             "coachLink": "482"
+            }
+           },
+           "row": {
+            "name": "Kris Sparre",
+            "role": "Head Coach"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "expected": {
+     "player_id": 18,
+     "name": "Sophie Shirley",
+     "position": "RW",
+     "jersey_number": 9
+    }
+   },
+   "standings": {
+    "kwargs": {
+     "season": 8
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "3"
+           },
+           "name": {
+            "teamLink": "3"
+           }
+          },
+          "row": {
+           "team_code": "x - MTL",
+           "losses": "6",
+           "regulation_wins": "16",
+           "points": 62,
+           "streak_wl": "1W",
+           "goals_for": "78",
+           "goals_against": "41",
+           "non_reg_wins": "6",
+           "non_reg_losses": "2",
+           "games_remaining": "0",
+           "percentage": "0.689",
+           "overall_rank": "1",
+           "games_played": "30",
+           "rank": 1,
+           "name": "x - Montréal Victoire"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "1"
+           },
+           "name": {
+            "teamLink": "1"
+           }
+          },
+          "row": {
+           "team_code": "x - BOS",
+           "losses": "5",
+           "regulation_wins": "16",
+           "points": 62,
+           "streak_wl": "1W",
+           "goals_for": "74",
+           "goals_against": "45",
+           "non_reg_wins": "5",
+           "non_reg_losses": "4",
+           "games_remaining": "0",
+           "percentage": "0.689",
+           "overall_rank": "2",
+           "games_played": "30",
+           "rank": 2,
+           "name": "x - Boston Fleet"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "team_name": "Montréal Victoire",
+     "team_code": "MTL",
+     "points": 62,
+     "losses": 6
+    }
+   }
+  },
+  "profile": {
+   "player_id": 23,
+   "season": 8,
+   "response": {
+    "SiteKit": {
+     "info": {
+      "playerId": "23",
+      "firstName": "Kelly",
+      "lastName": "Pannek",
+      "position": "C",
+      "jerseyNumber": "12",
+      "teamName": "Minnesota Frost"
+     }
+    }
+   }
+  }
+ },
+ "ohl": {
+  "bootstrap": {
+   "teamsNoAll": [
+    {
+     "id": "7",
+     "name": "Barrie Colts",
+     "nickname": "Colts",
+     "team_code": "BAR",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/ohl/logos/50x50/7.png"
+    },
+    {
+     "id": "18",
+     "name": "Brampton Steelheads",
+     "nickname": "Steelheads",
+     "team_code": "BRAM",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/ohl/logos/50x50/18.png"
+    },
+    {
+     "id": "1",
+     "name": "Brantford Bulldogs",
+     "nickname": "Bulldogs",
+     "team_code": "BFD",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/ohl/logos/1.png"
+    },
+    {
+     "id": "8",
+     "name": "Erie Otters",
+     "nickname": "Otters",
+     "team_code": "ER",
+     "division_id": "4",
+     "logo": "https://assets.leaguestat.com/ohl/logos/50x50/8.png"
+    },
+    {
+     "id": "13",
+     "name": "Flint Firebirds",
+     "nickname": "Firebirds",
+     "team_code": "FLNT",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/ohl/logos/13.png"
+    },
+    {
+     "id": "9",
+     "name": "Guelph Storm",
+     "nickname": "Storm",
+     "team_code": "GUE",
+     "division_id": "4",
+     "logo": "https://assets.leaguestat.com/ohl/logos/9.png"
+    },
+    {
+     "id": "2",
+     "name": "Kingston Frontenacs",
+     "nickname": "Frontenacs",
+     "team_code": "KGN",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/ohl/logos/50x50/2.png"
+    },
+    {
+     "id": "10",
+     "name": "Kitchener Rangers",
+     "nickname": "Rangers",
+     "team_code": "KIT",
+     "division_id": "4",
+     "logo": "https://assets.leaguestat.com/ohl/logos/10.png"
+    },
+    {
+     "id": "14",
+     "name": "London Knights",
+     "nickname": "Knights",
+     "team_code": "LDN",
+     "division_id": "4",
+     "logo": "https://assets.leaguestat.com/ohl/logos/14.png"
+    },
+    {
+     "id": "20",
+     "name": "Niagara IceDogs",
+     "nickname": "IceDogs",
+     "team_code": "NIAG",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/ohl/logos/20.png"
+    },
+    {
+     "id": "19",
+     "name": "North Bay Battalion",
+     "nickname": "Battalion",
+     "team_code": "NB",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/ohl/logos/19.png"
+    },
+    {
+     "id": "4",
+     "name": "Oshawa Generals",
+     "nickname": "Generals",
+     "team_code": "OSH",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/ohl/logos/4.png"
+    },
+    {
+     "id": "5",
+     "name": "Ottawa 67's",
+     "nickname": "67's",
+     "team_code": "OTT",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/ohl/logos/5.png"
+    },
+    {
+     "id": "11",
+     "name": "Owen Sound Attack",
+     "nickname": "Attack",
+     "team_code": "OS",
+     "division_id": "4",
+     "logo": "https://assets.leaguestat.com/ohl/logos/11.png"
+    },
+    {
+     "id": "6",
+     "name": "Peterborough Petes",
+     "nickname": "Petes",
+     "team_code": "PBO",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/ohl/logos/6.png"
+    },
+    {
+     "id": "34",
+     "name": "Saginaw Spirit",
+     "nickname": "Spirit",
+     "team_code": "SAG",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/ohl/logos/34.png"
+    },
+    {
+     "id": "15",
+     "name": "Sarnia Sting",
+     "nickname": "Sting",
+     "team_code": "SAR",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/ohl/logos/15.png"
+    },
+    {
+     "id": "16",
+     "name": "Soo Greyhounds",
+     "nickname": "Greyhounds",
+     "team_code": "SOO",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/ohl/logos/16.png"
+    },
+    {
+     "id": "12",
+     "name": "Sudbury Wolves",
+     "nickname": "Wolves",
+     "team_code": "SBY",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/ohl/logos/50x50/12.png"
+    },
+    {
+     "id": "17",
+     "name": "Windsor Spitfires",
+     "nickname": "Spitfires",
+     "team_code": "WSR",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/ohl/logos/17.png"
+    }
+   ],
+   "seasons": [
+    {
+     "id": "88",
+     "name": "2026-27 Regular Season",
+     "default_sort": "",
+     "start_date": "2026-09-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "87",
+     "name": "2026 Pre-season",
+     "default_sort": "",
+     "start_date": "2026-08-11",
+     "hide_in_standings": false
+    },
+    {
+     "id": "85",
+     "name": "2026 Playoffs",
+     "default_sort": "",
+     "start_date": "2026-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "84",
+     "name": "2025-26 OHL Top Prospects",
+     "default_sort": "",
+     "start_date": "2026-01-10",
+     "hide_in_standings": false
+    },
+    {
+     "id": "83",
+     "name": "2025-26 Regular Season",
+     "default_sort": "",
+     "start_date": "2025-09-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "82",
+     "name": "2025 Pre-Season",
+     "default_sort": "",
+     "start_date": "2025-08-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "81",
+     "name": "2025 Playoffs",
+     "default_sort": "",
+     "start_date": "2025-03-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "79",
+     "name": "2024-25 Regular Season",
+     "default_sort": "",
+     "start_date": "2024-09-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "78",
+     "name": "2024 Pre-season",
+     "default_sort": "",
+     "start_date": "2024-08-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "77",
+     "name": "2024 Playoffs",
+     "default_sort": "",
+     "start_date": "2024-03-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "76",
+     "name": "2023-24 Regular Season",
+     "default_sort": "",
+     "start_date": "2023-09-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "75",
+     "name": "2023 Pre-season",
+     "default_sort": "",
+     "start_date": "2023-08-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "74",
+     "name": "2023 Playoffs",
+     "default_sort": "",
+     "start_date": "2023-03-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "73",
+     "name": "2022-23 Regular Season",
+     "default_sort": "",
+     "start_date": "2022-09-27",
+     "hide_in_standings": true
+    },
+    {
+     "id": "72",
+     "name": "2022 Pre-season",
+     "default_sort": "",
+     "start_date": "2022-08-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "71",
+     "name": "2022 Playoffs",
+     "default_sort": "",
+     "start_date": "2022-04-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "70",
+     "name": "2021-22 Regular Season",
+     "default_sort": "",
+     "start_date": "2021-10-04",
+     "hide_in_standings": false
+    },
+    {
+     "id": "69",
+     "name": "2021 Pre-season",
+     "default_sort": "",
+     "start_date": "2021-08-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "68",
+     "name": "2019-20 Regular Season",
+     "default_sort": "",
+     "start_date": "2019-09-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "67",
+     "name": "2019 Pre-season",
+     "default_sort": "",
+     "start_date": "2019-08-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "66",
+     "name": "2019 Playoffs",
+     "default_sort": "",
+     "start_date": "2019-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "63",
+     "name": "2018-19 Regular Season",
+     "default_sort": "",
+     "start_date": "2018-09-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "62",
+     "name": "2018 Pre-season",
+     "default_sort": "",
+     "start_date": "2018-08-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "61",
+     "name": "2018 Playoffs",
+     "default_sort": "",
+     "start_date": "2018-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "60",
+     "name": "2017-18 Regular Season",
+     "default_sort": "",
+     "start_date": "2017-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "59",
+     "name": "2017 Pre-season",
+     "default_sort": "",
+     "start_date": "2017-08-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "58",
+     "name": "2017 Playoffs",
+     "default_sort": "",
+     "start_date": "2017-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "56",
+     "name": "2016-17 Regular Season",
+     "default_sort": "",
+     "start_date": "2016-09-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "57",
+     "name": "2016 Pre-season",
+     "default_sort": "",
+     "start_date": "2016-08-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "55",
+     "name": "2016 Playoffs",
+     "default_sort": "",
+     "start_date": "2016-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "54",
+     "name": "2015-16 Regular Season",
+     "default_sort": "",
+     "start_date": "2015-09-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "53",
+     "name": "2015 Pre-season",
+     "default_sort": "",
+     "start_date": "2015-07-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "52",
+     "name": "2015 Playoffs",
+     "default_sort": "",
+     "start_date": "2015-03-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "51",
+     "name": "2014-15 Regular Season",
+     "default_sort": "",
+     "start_date": "2014-08-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "50",
+     "name": "2014 Playoffs",
+     "default_sort": "",
+     "start_date": "2014-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "49",
+     "name": "2013-14 Regular Season",
+     "default_sort": "",
+     "start_date": "2013-08-15",
+     "hide_in_standings": false
+    },
+    {
+     "id": "48",
+     "name": "2013 Playoffs",
+     "default_sort": "",
+     "start_date": "2013-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "46",
+     "name": "2012-13 Regular Season",
+     "default_sort": "",
+     "start_date": "2012-09-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "45",
+     "name": "2012 Playoffs",
+     "default_sort": "",
+     "start_date": "2012-03-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "44",
+     "name": "2011-12 Regular Season",
+     "default_sort": "",
+     "start_date": "2011-08-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "43",
+     "name": "2011 Playoffs",
+     "default_sort": "",
+     "start_date": "2011-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "42",
+     "name": "2010-11 Regular Season",
+     "default_sort": "",
+     "start_date": "2010-09-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "41",
+     "name": "2010 Playoffs",
+     "default_sort": "",
+     "start_date": "2010-03-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "40",
+     "name": "2009-10 All-Star Classic",
+     "default_sort": "",
+     "start_date": "2010-01-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "38",
+     "name": "2009-10 Regular Season",
+     "default_sort": "",
+     "start_date": "2009-09-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "37",
+     "name": "2009 Playoffs",
+     "default_sort": "",
+     "start_date": "2009-03-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "36",
+     "name": "2008-09 All-Star Classic",
+     "default_sort": "",
+     "start_date": "2009-02-03",
+     "hide_in_standings": false
+    },
+    {
+     "id": "35",
+     "name": "2008-09 Regular Season",
+     "default_sort": "",
+     "start_date": "2008-09-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "34",
+     "name": "2008 Playoffs",
+     "default_sort": "",
+     "start_date": "2008-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "33",
+     "name": "2007-08 All-Star Classic",
+     "default_sort": "",
+     "start_date": "2008-02-04",
+     "hide_in_standings": false
+    },
+    {
+     "id": "32",
+     "name": "2007-08 Regular Season",
+     "default_sort": "",
+     "start_date": "2007-09-07",
+     "hide_in_standings": false
+    },
+    {
+     "id": "31",
+     "name": "2007 Playoffs",
+     "default_sort": "",
+     "start_date": "2007-03-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "30",
+     "name": "2006-07 All-Star Classic",
+     "default_sort": "",
+     "start_date": "2007-01-28",
+     "hide_in_standings": false
+    },
+    {
+     "id": "29",
+     "name": "2006-07 Regular Season",
+     "default_sort": "",
+     "start_date": "2006-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "28",
+     "name": "2006 Playoffs",
+     "default_sort": "",
+     "start_date": "2006-03-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "27",
+     "name": "2005-06 All Star Classic",
+     "default_sort": "",
+     "start_date": "2006-02-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "26",
+     "name": "2005-06 Regular Season",
+     "default_sort": "",
+     "start_date": "2005-09-05",
+     "hide_in_standings": false
+    },
+    {
+     "id": "25",
+     "name": "2005 Playoffs",
+     "default_sort": "",
+     "start_date": "2005-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "24",
+     "name": "2004-05 Regular Season",
+     "default_sort": "",
+     "start_date": "2004-09-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "23",
+     "name": "2004 Playoffs",
+     "default_sort": "",
+     "start_date": "2004-03-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "21",
+     "name": "2003-04 Regular Season",
+     "default_sort": "",
+     "start_date": "2003-09-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "20",
+     "name": "2003 Playoffs",
+     "default_sort": "",
+     "start_date": "2003-03-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "17",
+     "name": "2002-03 Regular Season",
+     "default_sort": "",
+     "start_date": "2002-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "15",
+     "name": "2002 Playoffs",
+     "default_sort": "",
+     "start_date": "2002-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "14",
+     "name": "2001-02 Regular Season",
+     "default_sort": "",
+     "start_date": "2001-09-13",
+     "hide_in_standings": false
+    },
+    {
+     "id": "12",
+     "name": "2001 Playoffs",
+     "default_sort": "",
+     "start_date": "2001-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "11",
+     "name": "2000-01 Regular Season",
+     "default_sort": "",
+     "start_date": "2000-09-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "10",
+     "name": "2000 Playoffs",
+     "default_sort": "",
+     "start_date": "2000-03-25",
+     "hide_in_standings": false
+    },
+    {
+     "id": "9",
+     "name": "1999-2000 Regular Season",
+     "default_sort": "",
+     "start_date": "1999-09-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "7",
+     "name": "1999 Playoffs",
+     "default_sort": "",
+     "start_date": "1999-03-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "6",
+     "name": "1998-99 Regular Season",
+     "default_sort": "",
+     "start_date": "1998-09-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "5",
+     "name": "1998 Playoffs",
+     "default_sort": "",
+     "start_date": "1998-03-14",
+     "hide_in_standings": false
+    },
+    {
+     "id": "4",
+     "name": "1997-98 Regular Season",
+     "default_sort": "",
+     "start_date": "1997-09-17",
+     "hide_in_standings": false
+    }
+   ],
+   "regularSeasons": [
+    {
+     "id": "88",
+     "name": "2026-27 Regular Season"
+    },
+    {
+     "id": "83",
+     "name": "2025-26 Regular Season"
+    },
+    {
+     "id": "79",
+     "name": "2024-25 Regular Season"
+    },
+    {
+     "id": "76",
+     "name": "2023-24 Regular Season"
+    },
+    {
+     "id": "73",
+     "name": "2022-23 Regular Season"
+    },
+    {
+     "id": "70",
+     "name": "2021-22 Regular Season"
+    },
+    {
+     "id": "68",
+     "name": "2019-20 Regular Season"
+    },
+    {
+     "id": "63",
+     "name": "2018-19 Regular Season"
+    },
+    {
+     "id": "60",
+     "name": "2017-18 Regular Season"
+    },
+    {
+     "id": "56",
+     "name": "2016-17 Regular Season"
+    },
+    {
+     "id": "54",
+     "name": "2015-16 Regular Season"
+    },
+    {
+     "id": "51",
+     "name": "2014-15 Regular Season"
+    },
+    {
+     "id": "49",
+     "name": "2013-14 Regular Season"
+    },
+    {
+     "id": "46",
+     "name": "2012-13 Regular Season"
+    },
+    {
+     "id": "44",
+     "name": "2011-12 Regular Season"
+    },
+    {
+     "id": "42",
+     "name": "2010-11 Regular Season"
+    },
+    {
+     "id": "38",
+     "name": "2009-10 Regular Season"
+    },
+    {
+     "id": "35",
+     "name": "2008-09 Regular Season"
+    },
+    {
+     "id": "32",
+     "name": "2007-08 Regular Season"
+    },
+    {
+     "id": "29",
+     "name": "2006-07 Regular Season"
+    },
+    {
+     "id": "26",
+     "name": "2005-06 Regular Season"
+    },
+    {
+     "id": "24",
+     "name": "2004-05 Regular Season"
+    },
+    {
+     "id": "21",
+     "name": "2003-04 Regular Season"
+    },
+    {
+     "id": "17",
+     "name": "2002-03 Regular Season"
+    },
+    {
+     "id": "14",
+     "name": "2001-02 Regular Season"
+    },
+    {
+     "id": "11",
+     "name": "2000-01 Regular Season"
+    },
+    {
+     "id": "9",
+     "name": "1999-2000 Regular Season"
+    },
+    {
+     "id": "6",
+     "name": "1998-99 Regular Season"
+    },
+    {
+     "id": "4",
+     "name": "1997-98 Regular Season"
+    }
+   ],
+   "playoffSeasons": [
+    {
+     "id": "85",
+     "name": "2026 Playoffs"
+    },
+    {
+     "id": "81",
+     "name": "2025 Playoffs"
+    },
+    {
+     "id": "77",
+     "name": "2024 Playoffs"
+    },
+    {
+     "id": "74",
+     "name": "2023 Playoffs"
+    },
+    {
+     "id": "71",
+     "name": "2022 Playoffs"
+    },
+    {
+     "id": "66",
+     "name": "2019 Playoffs"
+    },
+    {
+     "id": "61",
+     "name": "2018 Playoffs"
+    },
+    {
+     "id": "58",
+     "name": "2017 Playoffs"
+    },
+    {
+     "id": "55",
+     "name": "2016 Playoffs"
+    },
+    {
+     "id": "52",
+     "name": "2015 Playoffs"
+    },
+    {
+     "id": "50",
+     "name": "2014 Playoffs"
+    },
+    {
+     "id": "48",
+     "name": "2013 Playoffs"
+    },
+    {
+     "id": "45",
+     "name": "2012 Playoffs"
+    },
+    {
+     "id": "43",
+     "name": "2011 Playoffs"
+    },
+    {
+     "id": "41",
+     "name": "2010 Playoffs"
+    },
+    {
+     "id": "37",
+     "name": "2009 Playoffs"
+    },
+    {
+     "id": "34",
+     "name": "2008 Playoffs"
+    },
+    {
+     "id": "31",
+     "name": "2007 Playoffs"
+    },
+    {
+     "id": "28",
+     "name": "2006 Playoffs"
+    },
+    {
+     "id": "25",
+     "name": "2005 Playoffs"
+    },
+    {
+     "id": "23",
+     "name": "2004 Playoffs"
+    },
+    {
+     "id": "20",
+     "name": "2003 Playoffs"
+    },
+    {
+     "id": "15",
+     "name": "2002 Playoffs"
+    },
+    {
+     "id": "12",
+     "name": "2001 Playoffs"
+    },
+    {
+     "id": "10",
+     "name": "2000 Playoffs"
+    },
+    {
+     "id": "7",
+     "name": "1999 Playoffs"
+    },
+    {
+     "id": "5",
+     "name": "1998 Playoffs"
+    }
+   ]
+  },
+  "cases": {
+   "play_by_play": {
+    "kwargs": {
+     "game_id": 28150,
+     "season_id": 83
+    },
+    "response": {
+     "GC": {
+      "Pxpverbose": [
+       {
+        "event": "goalie_change",
+        "goalie_in_id": "9445",
+        "goalie_out_id": null,
+        "period_id": "1",
+        "time": "0:00",
+        "team_code": "OSH",
+        "s": 0,
+        "team_id": "4",
+        "goalie_in_info": {
+         "player_id": "9445",
+         "jersey_number": "33",
+         "team_id": "4",
+         "team_code": "OSH",
+         "first_name": "Jaden",
+         "last_name": "Cholette"
+        }
+       },
+       {
+        "event": "goalie_change",
+        "goalie_in_id": "8833",
+        "goalie_out_id": null,
+        "period_id": "1",
+        "time": "0:00",
+        "team_code": "NB",
+        "s": 0,
+        "team_id": "19",
+        "goalie_in_info": {
+         "player_id": "8833",
+         "jersey_number": "34",
+         "team_id": "19",
+         "team_code": "NB",
+         "first_name": "Mike",
+         "last_name": "McIvor"
+        }
+       },
+       {
+        "event": "faceoff",
+        "id": "1",
+        "period": "1",
+        "time": "00:00:00",
+        "time_formatted": "0:00",
+        "home_player_id": "8985",
+        "visitor_player_id": "9126",
+        "home_win": "0",
+        "location_id": "5",
+        "s": 0,
+        "x_location": 300,
+        "y_location": 150,
+        "win_team_id": "4",
+        "player_home": {
+         "player_id": "8985",
+         "jersey_number": "13",
+         "team_id": "19",
+         "team_code": "NB",
+         "first_name": "Ihnat",
+         "last_name": "Pazii"
+        },
+        "player_visitor": {
+         "player_id": "9126",
+         "jersey_number": "10",
+         "team_id": "4",
+         "team_code": "OSH",
+         "first_name": "Brooks",
+         "last_name": "Rogowski"
+        }
+       },
+       {
+        "event": "faceoff",
+        "id": "1",
+        "period": "1",
+        "time": "00:00:26",
+        "time_formatted": "0:26",
+        "home_player_id": "9517",
+        "visitor_player_id": "9423",
+        "home_win": "1",
+        "location_id": "3",
+        "s": 26,
+        "x_location": 397,
+        "y_location": 273,
+        "win_team_id": "19",
+        "player_home": {
+         "player_id": "9517",
+         "jersey_number": "14",
+         "team_id": "19",
+         "team_code": "NB",
+         "first_name": "Cam",
+         "last_name": "Warren"
+        },
+        "player_visitor": {
+         "player_id": "9423",
+         "jersey_number": "24",
+         "team_id": "4",
+         "team_code": "OSH",
+         "first_name": "Luke",
+         "last_name": "Posthumus"
+        }
+       }
+      ]
+     }
+    },
+    "expected": {
+     "game_id": 28150,
+     "event": "goalie_change",
+     "period": 1,
+     "time_seconds": 0.0,
+     "game_seconds": 0.0
+    }
+   },
+   "player_stats": {
+    "kwargs": {
+     "season": 83,
+     "team": "all",
+     "limit": 2
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "name": {
+            "playerLink": "9385",
+            "seoName": "Nikita Klepov"
+           },
+           "rookie": {
+            "rookie": "1"
+           },
+           "team_code": {
+            "teamLink": "34"
+           }
+          },
+          "row": {
+           "player_id": "9385",
+           "name": "Nikita Klepov",
+           "position": "RW",
+           "rookie": "1",
+           "jersey_number": "98",
+           "team_code": "SAG",
+           "games_played": "67",
+           "game_winning_goals": "5",
+           "goals": "37",
+           "shots": "240",
+           "shooting_percentage": "15.4",
+           "assists": "60",
+           "points": "97",
+           "points_per_game": "1.45",
+           "plus_minus": "9",
+           "penalty_minutes": "43",
+           "penalty_minutes_per_game": "0.64",
+           "power_play_goals": "13",
+           "power_play_assists": "25",
+           "short_handed_goals": "3",
+           "short_handed_assists": "0",
+           "shootout_goals": "4",
+           "shootout_attempts": "6",
+           "shootout_winning_goals": "0",
+           "shootout_percentage": "66.7",
+           "rank": 1
+          }
+         },
+         {
+          "prop": {
+           "name": {
+            "playerLink": "8705",
+            "seoName": "Nathan Aspinall"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "13"
+           }
+          },
+          "row": {
+           "player_id": "8705",
+           "name": "Nathan Aspinall",
+           "position": "LW",
+           "rookie": "0",
+           "jersey_number": "76",
+           "team_code": "FLNT",
+           "games_played": "65",
+           "game_winning_goals": "5",
+           "goals": "33",
+           "shots": "250",
+           "shooting_percentage": "13.2",
+           "assists": "61",
+           "points": "94",
+           "points_per_game": "1.45",
+           "plus_minus": "21",
+           "penalty_minutes": "42",
+           "penalty_minutes_per_game": "0.65",
+           "power_play_goals": "5",
+           "power_play_assists": "22",
+           "short_handed_goals": "1",
+           "short_handed_assists": "0",
+           "shootout_goals": "4",
+           "shootout_attempts": "6",
+           "shootout_winning_goals": "1",
+           "shootout_percentage": "66.7",
+           "rank": 2
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "player_id": 9385,
+     "name": "Nikita Klepov",
+     "team_code": "SAG",
+     "gp": 67,
+     "g": 37,
+     "a": 60,
+     "pts": 97
+    }
+   },
+   "schedule": {
+    "kwargs": {
+     "season": 83,
+     "team": "all"
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "19"
+           },
+           "visiting_team_city": {
+            "teamLink": "4"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=ohl&game_id=28150&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=ohl&game_id=28150&lang_id=1"
+           },
+           "game_summary": {
+            "link": "/game-summary/?game_id=28150",
+            "gameLink": "28150"
+           }
+          },
+          "row": {
+           "game_id": "28150",
+           "date_with_day": "Thu, Sep 18",
+           "home_goal_count": "4",
+           "visiting_goal_count": "2",
+           "attendance": "3135",
+           "game_status": "Final",
+           "home_team_city": "North Bay",
+           "visiting_team_city": "Oshawa",
+           "venue_name": "Boart Longyear Memorial Gardens",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary": "GAME SUMMARY"
+          }
+         },
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "6"
+           },
+           "visiting_team_city": {
+            "teamLink": "18"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=ohl&game_id=28151&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=ohl&game_id=28151&lang_id=1"
+           },
+           "game_summary": {
+            "link": "/game-summary/?game_id=28151",
+            "gameLink": "28151"
+           }
+          },
+          "row": {
+           "game_id": "28151",
+           "date_with_day": "Thu, Sep 18",
+           "home_goal_count": "6",
+           "visiting_goal_count": "3",
+           "attendance": "3761",
+           "game_status": "Final",
+           "home_team_city": "Peterborough",
+           "visiting_team_city": "Brampton",
+           "venue_name": "Peterborough Memorial Centre",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary": "GAME SUMMARY"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "game_id": 28150,
+     "date": "2025-09-18T00:00:00",
+     "home_team": "North Bay Battalion",
+     "away_team": "Oshawa Generals",
+     "home_score": 4,
+     "away_score": 2
+    }
+   },
+   "roster": {
+    "kwargs": {
+     "season": 83,
+     "team": "7"
+    },
+    "response": {
+     "roster": [
+      {
+       "sections": [
+        {
+         "title": "Forwards",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "9578",
+             "seoName": "Nicholas Desiderio"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "North Caldwell, NJ, United States",
+            "player_id": "9578",
+            "birthdate": "2008-06-16",
+            "tp_jersey_number": "2",
+            "rookie": "1",
+            "position": "LW",
+            "h": "6.00",
+            "w": "200",
+            "name": "Nicholas Desiderio"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "9580",
+             "seoName": "William Schneid"
+            }
+           },
+           "row": {
+            "shoots": "R",
+            "hometown": "Camillus, NY, United States",
+            "player_id": "9580",
+            "birthdate": "2007-05-10",
+            "tp_jersey_number": "11",
+            "rookie": "0",
+            "position": "RW",
+            "h": "6.01",
+            "w": "203",
+            "name": "William Schneid"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Defencemen",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "8733",
+             "seoName": "Parker von Richter"
+            }
+           },
+           "row": {
+            "shoots": "R",
+            "hometown": "Mississauga , ON, Canada",
+            "player_id": "8733",
+            "birthdate": "2006-05-17",
+            "tp_jersey_number": "6",
+            "rookie": "0",
+            "position": "D",
+            "h": "6.01",
+            "w": "195",
+            "name": "Parker von Richter"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "9037",
+             "seoName": "Justin Handsor"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "Whitby, ON, Canada",
+            "player_id": "9037",
+            "birthdate": "2007-09-24",
+            "tp_jersey_number": "16",
+            "rookie": "0",
+            "position": "D",
+            "h": "6.01",
+            "w": "202",
+            "name": "Justin Handsor"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Goalies",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "9189",
+             "seoName": "Arvin Jaswal"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "hometown": "Pickering, ON, Canada",
+            "player_id": "9189",
+            "birthdate": "2008-03-29",
+            "tp_jersey_number": "1",
+            "rookie": "1",
+            "position": "G",
+            "h": "6.02",
+            "w": "178",
+            "name": "Arvin Jaswal"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "9546",
+             "seoName": "Hagan Bach"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "hometown": "Niskayuna, NY, United States",
+            "player_id": "9546",
+            "birthdate": "2009-04-17",
+            "tp_jersey_number": "33",
+            "rookie": "1",
+            "position": "G",
+            "h": "6.02",
+            "w": "191",
+            "name": "Hagan Bach"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Coaches",
+         "data": [
+          {
+           "prop": [],
+           "row": {
+            "name": "Dylan Smoskowitz",
+            "role": "Head Coach"
+           }
+          },
+          {
+           "prop": [],
+           "row": {
+            "name": "Marty Williamson",
+            "role": "General Manager"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "expected": {
+     "player_id": 9578,
+     "name": "Nicholas Desiderio",
+     "position": "LW",
+     "jersey_number": 2
+    }
+   },
+   "standings": {
+    "kwargs": {
+     "season": 83
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "1"
+           },
+           "name": {
+            "teamLink": "1"
+           }
+          },
+          "row": {
+           "team_code": "xyz - BFD",
+           "wins": "48",
+           "losses": "10",
+           "ot_losses": "8",
+           "ot_wins": "1",
+           "shootout_wins": "2",
+           "shootout_losses": "2",
+           "regulation_wins": "45",
+           "row": "46",
+           "points": 106,
+           "penalty_minutes": "722",
+           "streak": "0-1-0-0",
+           "goals_for": "296",
+           "goals_against": "190",
+           "goals_diff": "106",
+           "percentage": "0.779",
+           "overall_rank": "1",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "8-1-1-0",
+           "name": "xyz - Brantford Bulldogs"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "5"
+           },
+           "name": {
+            "teamLink": "5"
+           }
+          },
+          "row": {
+           "team_code": "x - OTT",
+           "wins": "47",
+           "losses": "15",
+           "ot_losses": "3",
+           "ot_wins": "4",
+           "shootout_wins": "3",
+           "shootout_losses": "3",
+           "regulation_wins": "40",
+           "row": "44",
+           "points": 100,
+           "penalty_minutes": "713",
+           "streak": "1-0-0-0",
+           "goals_for": "265",
+           "goals_against": "160",
+           "goals_diff": "105",
+           "percentage": "0.735",
+           "overall_rank": "3",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "7-1-2-0",
+           "name": "x - Ottawa 67's"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "7"
+           },
+           "name": {
+            "teamLink": "7"
+           }
+          },
+          "row": {
+           "team_code": "xy - BAR",
+           "wins": "45",
+           "losses": "14",
+           "ot_losses": "5",
+           "ot_wins": "6",
+           "shootout_wins": "6",
+           "shootout_losses": "4",
+           "regulation_wins": "33",
+           "row": "39",
+           "points": 99,
+           "penalty_minutes": "932",
+           "streak": "0-1-2-0",
+           "goals_for": "246",
+           "goals_against": "194",
+           "goals_diff": "52",
+           "percentage": "0.728",
+           "overall_rank": "4",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "4-3-3-0",
+           "name": "xy - Barrie Colts"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "19"
+           },
+           "name": {
+            "teamLink": "19"
+           }
+          },
+          "row": {
+           "team_code": "x - NB",
+           "wins": "38",
+           "losses": "26",
+           "ot_losses": "3",
+           "ot_wins": "5",
+           "shootout_wins": "5",
+           "shootout_losses": "1",
+           "regulation_wins": "28",
+           "row": "33",
+           "points": 80,
+           "penalty_minutes": "734",
+           "streak": "1-0-0-0",
+           "goals_for": "237",
+           "goals_against": "215",
+           "goals_diff": "22",
+           "percentage": "0.588",
+           "overall_rank": "10",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "6-3-1-0",
+           "name": "x - North Bay Battalion"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "10"
+           },
+           "name": {
+            "teamLink": "10"
+           }
+          },
+          "row": {
+           "team_code": "xy - KIT",
+           "wins": "47",
+           "losses": "14",
+           "ot_losses": "5",
+           "ot_wins": "5",
+           "shootout_wins": "1",
+           "shootout_losses": "2",
+           "regulation_wins": "41",
+           "row": "46",
+           "points": 101,
+           "penalty_minutes": "842",
+           "streak": "0-1-1-0",
+           "goals_for": "261",
+           "goals_against": "179",
+           "goals_diff": "82",
+           "percentage": "0.743",
+           "overall_rank": "2",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "7-2-1-0",
+           "name": "xy - Kitchener Rangers"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "14"
+           },
+           "name": {
+            "teamLink": "14"
+           }
+          },
+          "row": {
+           "team_code": "x - LDN",
+           "wins": "40",
+           "losses": "23",
+           "ot_losses": "4",
+           "ot_wins": "8",
+           "shootout_wins": "4",
+           "shootout_losses": "1",
+           "regulation_wins": "28",
+           "row": "36",
+           "points": 85,
+           "penalty_minutes": "749",
+           "streak": "0-1-0-0",
+           "goals_for": "242",
+           "goals_against": "207",
+           "goals_diff": "35",
+           "percentage": "0.625",
+           "overall_rank": "7",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "7-3-0-0",
+           "name": "x - London Knights"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "17"
+           },
+           "name": {
+            "teamLink": "17"
+           }
+          },
+          "row": {
+           "team_code": "xy - WSR",
+           "wins": "44",
+           "losses": "15",
+           "ot_losses": "6",
+           "ot_wins": "3",
+           "shootout_wins": "3",
+           "shootout_losses": "3",
+           "regulation_wins": "38",
+           "row": "41",
+           "points": 97,
+           "penalty_minutes": "816",
+           "streak": "5-0-1-1",
+           "goals_for": "264",
+           "goals_against": "173",
+           "goals_diff": "91",
+           "percentage": "0.713",
+           "overall_rank": "5",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "7-1-1-1",
+           "name": "xy - Windsor Spitfires"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "13"
+           },
+           "name": {
+            "teamLink": "13"
+           }
+          },
+          "row": {
+           "team_code": "x - FLNT",
+           "wins": "44",
+           "losses": "17",
+           "ot_losses": "4",
+           "ot_wins": "2",
+           "shootout_wins": "3",
+           "shootout_losses": "3",
+           "regulation_wins": "39",
+           "row": "41",
+           "points": 95,
+           "penalty_minutes": "659",
+           "streak": "1-0-0-0",
+           "goals_for": "261",
+           "goals_against": "199",
+           "goals_diff": "62",
+           "percentage": "0.699",
+           "overall_rank": "6",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "6-3-0-1",
+           "name": "x - Flint Firebirds"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "team_name": "Brantford Bulldogs",
+     "team_code": "BFD",
+     "points": 106,
+     "wins": 48,
+     "losses": 10
+    }
+   }
+  },
+  "profile": {
+   "player_id": 9385,
+   "season": 83,
+   "response": {
+    "SiteKit": {
+     "info": {
+      "playerId": "9385",
+      "firstName": "Nikita",
+      "lastName": "Klepov",
+      "position": "RW",
+      "jerseyNumber": "98",
+      "teamName": "Saginaw Spirit"
+     }
+    }
+   }
+  }
+ },
+ "whl": {
+  "bootstrap": {
+   "teamsNoAll": [
+    {
+     "id": "201",
+     "name": "Brandon Wheat Kings",
+     "nickname": "Wheat Kings",
+     "team_code": "BDN",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/whl/logos/50x50/201.png"
+    },
+    {
+     "id": "202",
+     "name": "Calgary Hitmen",
+     "nickname": "Hitmen",
+     "team_code": "CGY",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/whl/logos/202.png"
+    },
+    {
+     "id": "228",
+     "name": "Edmonton Oil Kings",
+     "nickname": "Oil Kings",
+     "team_code": "EDM",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/whl/logos/228.png"
+    },
+    {
+     "id": "226",
+     "name": "Everett Silvertips",
+     "nickname": "Silvertips",
+     "team_code": "EVT",
+     "division_id": "6",
+     "logo": "https://assets.leaguestat.com/whl/logos/226.png"
+    },
+    {
+     "id": "203",
+     "name": "Kamloops Blazers",
+     "nickname": "Blazers",
+     "team_code": "KAM",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/whl/logos/203.png"
+    },
+    {
+     "id": "204",
+     "name": "Kelowna Rockets",
+     "nickname": "Rockets",
+     "team_code": "KEL",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/whl/logos/50x50/204.png"
+    },
+    {
+     "id": "205",
+     "name": "Lethbridge Hurricanes",
+     "nickname": "Hurricanes",
+     "team_code": "LET",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/whl/logos/205.png"
+    },
+    {
+     "id": "206",
+     "name": "Medicine Hat Tigers",
+     "nickname": "Tigers",
+     "team_code": "MH",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/whl/logos/206.png"
+    },
+    {
+     "id": "207",
+     "name": "Moose Jaw Warriors",
+     "nickname": "Warriors",
+     "team_code": "MJ",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/whl/logos/207.png"
+    },
+    {
+     "id": "277",
+     "name": "Penticton Vees",
+     "nickname": "Vees",
+     "team_code": "PEN",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/whl/logos/50x50/277.png"
+    },
+    {
+     "id": "208",
+     "name": "Portland Winterhawks",
+     "nickname": "Winterhawks",
+     "team_code": "POR",
+     "division_id": "6",
+     "logo": "https://assets.leaguestat.com/whl/logos/50x50/208.png"
+    },
+    {
+     "id": "209",
+     "name": "Prince Albert Raiders",
+     "nickname": "Raiders",
+     "team_code": "PA",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/whl/logos/209.png"
+    },
+    {
+     "id": "210",
+     "name": "Prince George Cougars",
+     "nickname": "Cougars",
+     "team_code": "PG",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/whl/logos/210.png"
+    },
+    {
+     "id": "211",
+     "name": "Red Deer Rebels",
+     "nickname": "Rebels",
+     "team_code": "RD",
+     "division_id": "3",
+     "logo": "https://assets.leaguestat.com/whl/logos/211.png"
+    },
+    {
+     "id": "212",
+     "name": "Regina Pats",
+     "nickname": "Pats",
+     "team_code": "REG",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/whl/logos/212.png"
+    },
+    {
+     "id": "213",
+     "name": "Saskatoon Blades",
+     "nickname": "Blades",
+     "team_code": "SAS",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/whl/logos/50x50/213.png"
+    },
+    {
+     "id": "214",
+     "name": "Seattle Thunderbirds",
+     "nickname": "Thunderbirds",
+     "team_code": "SEA",
+     "division_id": "6",
+     "logo": "https://assets.leaguestat.com/whl/logos/214.png"
+    },
+    {
+     "id": "215",
+     "name": "Spokane Chiefs",
+     "nickname": "Chiefs",
+     "team_code": "SPO",
+     "division_id": "6",
+     "logo": "https://assets.leaguestat.com/whl/logos/215.png"
+    },
+    {
+     "id": "216",
+     "name": "Swift Current Broncos",
+     "nickname": "Broncos",
+     "team_code": "SC",
+     "division_id": "1",
+     "logo": "https://assets.leaguestat.com/whl/logos/216.png"
+    },
+    {
+     "id": "217",
+     "name": "Tri-City Americans",
+     "nickname": "Americans",
+     "team_code": "TC",
+     "division_id": "6",
+     "logo": "https://assets.leaguestat.com/whl/logos/217.png"
+    },
+    {
+     "id": "223",
+     "name": "Vancouver Giants",
+     "nickname": "Giants",
+     "team_code": "VAN",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/whl/logos/223.png"
+    },
+    {
+     "id": "227",
+     "name": "Victoria Royals",
+     "nickname": "Royals",
+     "team_code": "VIC",
+     "division_id": "2",
+     "logo": "https://assets.leaguestat.com/whl/logos/227.png"
+    },
+    {
+     "id": "222",
+     "name": "Wenatchee Wild",
+     "nickname": "Wild",
+     "team_code": "WEN",
+     "division_id": "6",
+     "logo": "https://assets.leaguestat.com/whl/logos/50x50/222.png"
+    }
+   ],
+   "seasons": [
+    {
+     "id": "295",
+     "name": "2026 - 27 Regular Season",
+     "default_sort": "",
+     "start_date": "2026-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "294",
+     "name": "2026 - 27 Pre-Season",
+     "default_sort": "",
+     "start_date": "2026-08-30",
+     "hide_in_standings": false
+    },
+    {
+     "id": "293",
+     "name": "2026 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2026-03-27",
+     "hide_in_standings": false
+    },
+    {
+     "id": "292",
+     "name": "WHL Prospects Game 2026",
+     "default_sort": "",
+     "start_date": "2026-02-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "289",
+     "name": "2025 - 26 Regular Season",
+     "default_sort": "",
+     "start_date": "2025-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "290",
+     "name": "2025 - 26 Pre-Season",
+     "default_sort": "",
+     "start_date": "2025-08-31",
+     "hide_in_standings": false
+    },
+    {
+     "id": "288",
+     "name": "2025 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2025-03-28",
+     "hide_in_standings": false
+    },
+    {
+     "id": "285",
+     "name": "2024 - 25 Regular Season",
+     "default_sort": "",
+     "start_date": "2024-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "286",
+     "name": "2024 - 25 Pre-Season",
+     "default_sort": "",
+     "start_date": "2024-09-03",
+     "hide_in_standings": false
+    },
+    {
+     "id": "284",
+     "name": "2024 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2024-03-28",
+     "hide_in_standings": false
+    },
+    {
+     "id": "281",
+     "name": "2023 - 24 Regular Season",
+     "default_sort": "",
+     "start_date": "2023-09-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "282",
+     "name": "2023 - 24 Pre-Season",
+     "default_sort": "",
+     "start_date": "2023-09-04",
+     "hide_in_standings": false
+    },
+    {
+     "id": "280",
+     "name": "2023 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2023-03-31",
+     "hide_in_standings": false
+    },
+    {
+     "id": "279",
+     "name": "2022 - 23 Regular Season",
+     "default_sort": "",
+     "start_date": "2022-09-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "278",
+     "name": "2022 - 23 Pre-Season",
+     "default_sort": "",
+     "start_date": "2022-09-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "277",
+     "name": "2022 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2022-04-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "275",
+     "name": "2021 - 22 Regular Season",
+     "default_sort": "",
+     "start_date": "2021-10-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "274",
+     "name": "2021 Pre Season",
+     "default_sort": "",
+     "start_date": "2021-09-10",
+     "hide_in_standings": false
+    },
+    {
+     "id": "273",
+     "name": "2020 - 21 Regular Season",
+     "default_sort": "",
+     "start_date": "2021-02-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "270",
+     "name": "2019 - 20 Regular Season",
+     "default_sort": "",
+     "start_date": "2019-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "269",
+     "name": "2019 Pre Season",
+     "default_sort": "",
+     "start_date": "2019-08-27",
+     "hide_in_standings": false
+    },
+    {
+     "id": "267",
+     "name": "2019 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2019-03-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "268",
+     "name": "19 Tie Break",
+     "default_sort": "",
+     "start_date": "2019-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "266",
+     "name": "2018 - 19 Regular Season",
+     "default_sort": "",
+     "start_date": "2018-09-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "265",
+     "name": "2018 Pre Season",
+     "default_sort": "",
+     "start_date": "2018-08-30",
+     "hide_in_standings": false
+    },
+    {
+     "id": "264",
+     "name": "2018 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2018-03-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "262",
+     "name": "2017 - 18 Regular Season",
+     "default_sort": "",
+     "start_date": "2017-09-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "261",
+     "name": "2017 Pre Season",
+     "default_sort": "",
+     "start_date": "2017-08-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "260",
+     "name": "2017 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2017-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "257",
+     "name": "2016 - 17 Regular Season",
+     "default_sort": "",
+     "start_date": "2016-09-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "256",
+     "name": "2016 Pre Season",
+     "default_sort": "",
+     "start_date": "2016-08-30",
+     "hide_in_standings": false
+    },
+    {
+     "id": "255",
+     "name": "16 Tie Break",
+     "default_sort": "",
+     "start_date": "2016-03-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "254",
+     "name": "2016 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2016-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "251",
+     "name": "2015-16 Regular Season",
+     "default_sort": "",
+     "start_date": "2015-09-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "252",
+     "name": "2015 Preseason",
+     "default_sort": "",
+     "start_date": "2015-09-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "250",
+     "name": "2015 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2015-03-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "249",
+     "name": "2014-15 Regular Season",
+     "default_sort": "",
+     "start_date": "2014-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "248",
+     "name": "2014 Preseason",
+     "default_sort": "",
+     "start_date": "2014-08-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "246",
+     "name": "2014 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2014-03-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "247",
+     "name": "2014 Tie-Break",
+     "default_sort": "",
+     "start_date": "2014-03-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "245",
+     "name": "2013-14 Regular Season",
+     "default_sort": "",
+     "start_date": "2013-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "244",
+     "name": "2013 WHL Preseason",
+     "default_sort": "",
+     "start_date": "2013-08-26",
+     "hide_in_standings": false
+    },
+    {
+     "id": "243",
+     "name": "2013 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2013-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "242",
+     "name": "2012-13 Regular Season",
+     "default_sort": "",
+     "start_date": "2012-09-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "241",
+     "name": "2012 WHL Preseason",
+     "default_sort": "",
+     "start_date": "2012-08-27",
+     "hide_in_standings": false
+    },
+    {
+     "id": "240",
+     "name": "2012 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2012-03-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "238",
+     "name": "2011-12 Regular Season",
+     "default_sort": "",
+     "start_date": "2011-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "239",
+     "name": "2011 WHL Preseason",
+     "default_sort": "",
+     "start_date": "2011-08-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "237",
+     "name": "2011 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2011-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "236",
+     "name": "2010-11 Regular Season",
+     "default_sort": "",
+     "start_date": "2010-09-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "235",
+     "name": "2010 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2010-03-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "234",
+     "name": "2009-10 Regular Season",
+     "default_sort": "",
+     "start_date": "2009-09-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "232",
+     "name": "2009 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2009-03-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "233",
+     "name": "2009 WHL Tie-break",
+     "default_sort": "",
+     "start_date": "2009-03-16",
+     "hide_in_standings": false
+    },
+    {
+     "id": "231",
+     "name": "2008-09 Regular Season",
+     "default_sort": "",
+     "start_date": "2008-09-18",
+     "hide_in_standings": false
+    },
+    {
+     "id": "230",
+     "name": "2008 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2008-03-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "229",
+     "name": "2007-08 Regular Season",
+     "default_sort": "",
+     "start_date": "2007-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "228",
+     "name": "2007 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2007-03-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "227",
+     "name": "2006-07 WHL Season",
+     "default_sort": "",
+     "start_date": "2006-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "226",
+     "name": "2006 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2006-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "225",
+     "name": "2005-06 WHL Season",
+     "default_sort": "",
+     "start_date": "2005-09-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "224",
+     "name": "2005 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2005-03-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "223",
+     "name": "2004-05 WHL Season",
+     "default_sort": "",
+     "start_date": "2004-09-06",
+     "hide_in_standings": false
+    },
+    {
+     "id": "222",
+     "name": "2004 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2004-03-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "220",
+     "name": "2003-2004 WHL Season",
+     "default_sort": "",
+     "start_date": "2003-09-01",
+     "hide_in_standings": false
+    },
+    {
+     "id": "219",
+     "name": "2003 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2003-03-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "217",
+     "name": "2002-03 WHL Season",
+     "default_sort": "",
+     "start_date": "2002-09-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "216",
+     "name": "2002 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2002-03-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "215",
+     "name": "2001-2002 WHL Season",
+     "default_sort": "",
+     "start_date": "2001-09-21",
+     "hide_in_standings": false
+    },
+    {
+     "id": "214",
+     "name": "2001 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2001-03-23",
+     "hide_in_standings": false
+    },
+    {
+     "id": "213",
+     "name": "2000-2001 WHL Season",
+     "default_sort": "",
+     "start_date": "2000-09-22",
+     "hide_in_standings": false
+    },
+    {
+     "id": "212",
+     "name": "2000 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "2000-03-29",
+     "hide_in_standings": false
+    },
+    {
+     "id": "211",
+     "name": "1999-2000 WHL Season",
+     "default_sort": "",
+     "start_date": "1999-09-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "210",
+     "name": "1999 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "1999-03-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "209",
+     "name": "1998-99 WHL Season",
+     "default_sort": "",
+     "start_date": "1998-09-25",
+     "hide_in_standings": false
+    },
+    {
+     "id": "207",
+     "name": "1998 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "1998-03-17",
+     "hide_in_standings": false
+    },
+    {
+     "id": "206",
+     "name": "1997-98 WHL Season",
+     "default_sort": "",
+     "start_date": "1997-09-24",
+     "hide_in_standings": false
+    },
+    {
+     "id": "205",
+     "name": "1997 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "1997-03-19",
+     "hide_in_standings": false
+    },
+    {
+     "id": "204",
+     "name": "1996-97 WHL Season",
+     "default_sort": "",
+     "start_date": "1996-09-20",
+     "hide_in_standings": false
+    },
+    {
+     "id": "202",
+     "name": "1996 WHL Playoffs",
+     "default_sort": "",
+     "start_date": "1996-03-20",
+     "hide_in_standings": false
+    }
+   ],
+   "regularSeasons": [
+    {
+     "id": "295",
+     "name": "2026 - 27 Regular Season"
+    },
+    {
+     "id": "289",
+     "name": "2025 - 26 Regular Season"
+    },
+    {
+     "id": "285",
+     "name": "2024 - 25 Regular Season"
+    },
+    {
+     "id": "281",
+     "name": "2023 - 24 Regular Season"
+    },
+    {
+     "id": "279",
+     "name": "2022 - 23 Regular Season"
+    },
+    {
+     "id": "275",
+     "name": "2021 - 22 Regular Season"
+    },
+    {
+     "id": "273",
+     "name": "2020 - 21 Regular Season"
+    },
+    {
+     "id": "270",
+     "name": "2019 - 20 Regular Season"
+    },
+    {
+     "id": "268",
+     "name": "19 Tie Break"
+    },
+    {
+     "id": "266",
+     "name": "2018 - 19 Regular Season"
+    },
+    {
+     "id": "262",
+     "name": "2017 - 18 Regular Season"
+    },
+    {
+     "id": "257",
+     "name": "2016 - 17 Regular Season"
+    },
+    {
+     "id": "255",
+     "name": "16 Tie Break"
+    },
+    {
+     "id": "251",
+     "name": "2015-16 Regular Season"
+    },
+    {
+     "id": "249",
+     "name": "2014-15 Regular Season"
+    },
+    {
+     "id": "245",
+     "name": "2013-14 Regular Season"
+    },
+    {
+     "id": "242",
+     "name": "2012-13 Regular Season"
+    },
+    {
+     "id": "238",
+     "name": "2011-12 Regular Season"
+    },
+    {
+     "id": "236",
+     "name": "2010-11 Regular Season"
+    },
+    {
+     "id": "234",
+     "name": "2009-10 Regular Season"
+    },
+    {
+     "id": "231",
+     "name": "2008-09 Regular Season"
+    },
+    {
+     "id": "229",
+     "name": "2007-08 Regular Season"
+    },
+    {
+     "id": "227",
+     "name": "2006-07 WHL Season"
+    },
+    {
+     "id": "225",
+     "name": "2005-06 WHL Season"
+    },
+    {
+     "id": "223",
+     "name": "2004-05 WHL Season"
+    },
+    {
+     "id": "220",
+     "name": "2003-2004 WHL Season"
+    },
+    {
+     "id": "217",
+     "name": "2002-03 WHL Season"
+    },
+    {
+     "id": "215",
+     "name": "2001-2002 WHL Season"
+    },
+    {
+     "id": "213",
+     "name": "2000-2001 WHL Season"
+    },
+    {
+     "id": "211",
+     "name": "1999-2000 WHL Season"
+    },
+    {
+     "id": "209",
+     "name": "1998-99 WHL Season"
+    },
+    {
+     "id": "206",
+     "name": "1997-98 WHL Season"
+    },
+    {
+     "id": "204",
+     "name": "1996-97 WHL Season"
+    }
+   ],
+   "playoffSeasons": [
+    {
+     "id": "293",
+     "name": "2026 WHL Playoffs"
+    },
+    {
+     "id": "288",
+     "name": "2025 WHL Playoffs"
+    },
+    {
+     "id": "284",
+     "name": "2024 WHL Playoffs"
+    },
+    {
+     "id": "280",
+     "name": "2023 WHL Playoffs"
+    },
+    {
+     "id": "277",
+     "name": "2022 WHL Playoffs"
+    },
+    {
+     "id": "267",
+     "name": "2019 WHL Playoffs"
+    },
+    {
+     "id": "264",
+     "name": "2018 WHL Playoffs"
+    },
+    {
+     "id": "260",
+     "name": "2017 WHL Playoffs"
+    },
+    {
+     "id": "254",
+     "name": "2016 WHL Playoffs"
+    },
+    {
+     "id": "250",
+     "name": "2015 WHL Playoffs"
+    },
+    {
+     "id": "246",
+     "name": "2014 WHL Playoffs"
+    },
+    {
+     "id": "247",
+     "name": "2014 Tie-Break"
+    },
+    {
+     "id": "243",
+     "name": "2013 WHL Playoffs"
+    },
+    {
+     "id": "240",
+     "name": "2012 WHL Playoffs"
+    },
+    {
+     "id": "237",
+     "name": "2011 WHL Playoffs"
+    },
+    {
+     "id": "235",
+     "name": "2010 WHL Playoffs"
+    },
+    {
+     "id": "232",
+     "name": "2009 WHL Playoffs"
+    },
+    {
+     "id": "230",
+     "name": "2008 WHL Playoffs"
+    },
+    {
+     "id": "228",
+     "name": "2007 WHL Playoffs"
+    },
+    {
+     "id": "226",
+     "name": "2006 WHL Playoffs"
+    },
+    {
+     "id": "224",
+     "name": "2005 WHL Playoffs"
+    },
+    {
+     "id": "222",
+     "name": "2004 WHL Playoffs"
+    },
+    {
+     "id": "219",
+     "name": "2003 WHL Playoffs"
+    },
+    {
+     "id": "216",
+     "name": "2002 WHL Playoffs"
+    },
+    {
+     "id": "214",
+     "name": "2001 WHL Playoffs"
+    },
+    {
+     "id": "212",
+     "name": "2000 WHL Playoffs"
+    },
+    {
+     "id": "210",
+     "name": "1999 WHL Playoffs"
+    },
+    {
+     "id": "207",
+     "name": "1998 WHL Playoffs"
+    },
+    {
+     "id": "205",
+     "name": "1997 WHL Playoffs"
+    },
+    {
+     "id": "202",
+     "name": "1996 WHL Playoffs"
+    }
+   ]
+  },
+  "cases": {
+   "play_by_play": {
+    "kwargs": {
+     "game_id": 1022126,
+     "season_id": 289
+    },
+    "response": {
+     "GC": {
+      "Pxpverbose": [
+       {
+        "event": "goalie_change",
+        "goalie_in_id": "29109",
+        "goalie_out_id": null,
+        "period_id": "1",
+        "time": "0:00",
+        "team_code": "BDN",
+        "s": 0,
+        "team_id": "201",
+        "goalie_in_info": {
+         "player_id": "29109",
+         "jersey_number": "33",
+         "team_id": "201",
+         "team_code": "BDN",
+         "first_name": "Jayden",
+         "last_name": "Kraus"
+        }
+       },
+       {
+        "event": "goalie_change",
+        "goalie_in_id": "29079",
+        "goalie_out_id": null,
+        "period_id": "1",
+        "time": "0:00",
+        "team_code": "MJ",
+        "s": 0,
+        "team_id": "207",
+        "goalie_in_info": {
+         "player_id": "29079",
+         "jersey_number": "54",
+         "team_id": "207",
+         "team_code": "MJ",
+         "first_name": "Matthew",
+         "last_name": "Hutchison"
+        }
+       },
+       {
+        "event": "faceoff",
+        "id": "1",
+        "period": "1",
+        "time": "00:00:00",
+        "time_formatted": "0:00",
+        "home_player_id": "29444",
+        "visitor_player_id": "28532",
+        "home_win": "0",
+        "location_id": "5",
+        "s": 0,
+        "x_location": 300,
+        "y_location": 150,
+        "win_team_id": "207",
+        "player_home": {
+         "player_id": "29444",
+         "jersey_number": "9",
+         "team_id": "201",
+         "team_code": "BDN",
+         "first_name": "Jaxon",
+         "last_name": "Jacobson"
+        },
+        "player_visitor": {
+         "player_id": "28532",
+         "jersey_number": "14",
+         "team_id": "207",
+         "team_code": "MJ",
+         "first_name": "Ethan",
+         "last_name": "Semeniuk"
+        }
+       },
+       {
+        "event": "faceoff",
+        "id": "1",
+        "period": "1",
+        "time": "00:00:08",
+        "time_formatted": "0:08",
+        "home_player_id": "29099",
+        "visitor_player_id": "29208",
+        "home_win": "1",
+        "location_id": "1",
+        "s": 8,
+        "x_location": 100,
+        "y_location": 49,
+        "win_team_id": "201",
+        "player_home": {
+         "player_id": "29099",
+         "jersey_number": "62",
+         "team_id": "201",
+         "team_code": "BDN",
+         "first_name": "Nicholas",
+         "last_name": "Johnson"
+        },
+        "player_visitor": {
+         "player_id": "29208",
+         "jersey_number": "55",
+         "team_id": "207",
+         "team_code": "MJ",
+         "first_name": "Kash",
+         "last_name": "Andresen"
+        }
+       }
+      ]
+     }
+    },
+    "expected": {
+     "game_id": 1022126,
+     "event": "goalie_change",
+     "period": 1,
+     "time_seconds": 0.0,
+     "game_seconds": 0.0
+    }
+   },
+   "player_stats": {
+    "kwargs": {
+     "season": 289,
+     "team": "all",
+     "limit": 2
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "name": {
+            "playerLink": "29384",
+            "seoName": "Markus Ruck"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "206"
+           }
+          },
+          "row": {
+           "player_id": "29384",
+           "name": "Markus Ruck",
+           "position": "C",
+           "rookie": "0",
+           "jersey_number": "26",
+           "team_code": "MH",
+           "games_played": "68",
+           "game_winning_goals": "1",
+           "goals": "21",
+           "shooting_percentage": "15.9",
+           "assists": "87",
+           "points": "108",
+           "points_per_game": "1.59",
+           "plus_minus": "45",
+           "penalty_minutes": "28",
+           "penalty_minutes_per_game": "0.41",
+           "power_play_goals": "3",
+           "power_play_assists": "38",
+           "short_handed_goals": "0",
+           "short_handed_assists": "3",
+           "shootout_goals": "0",
+           "shootout_attempts": "2",
+           "shootout_winning_goals": "0",
+           "shootout_percentage": "0.0",
+           "rank": 1
+          }
+         },
+         {
+          "prop": {
+           "name": {
+            "playerLink": "29383",
+            "seoName": "Liam Ruck"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "206"
+           }
+          },
+          "row": {
+           "player_id": "29383",
+           "name": "Liam Ruck",
+           "position": "RW",
+           "rookie": "0",
+           "jersey_number": "12",
+           "team_code": "MH",
+           "games_played": "68",
+           "game_winning_goals": "10",
+           "goals": "45",
+           "shooting_percentage": "20.2",
+           "assists": "59",
+           "points": "104",
+           "points_per_game": "1.53",
+           "plus_minus": "47",
+           "penalty_minutes": "36",
+           "penalty_minutes_per_game": "0.53",
+           "power_play_goals": "16",
+           "power_play_assists": "23",
+           "short_handed_goals": "3",
+           "short_handed_assists": "0",
+           "shootout_goals": "1",
+           "shootout_attempts": "3",
+           "shootout_winning_goals": "1",
+           "shootout_percentage": "33.3",
+           "rank": 2
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "player_id": 29384,
+     "name": "Markus Ruck",
+     "team_code": "MH",
+     "gp": 68,
+     "g": 21,
+     "a": 87,
+     "pts": 108
+    }
+   },
+   "schedule": {
+    "kwargs": {
+     "season": 289,
+     "team": "all"
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "201"
+           },
+           "visiting_team_city": {
+            "teamLink": "207"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=whl&game_id=1022126&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=whl&game_id=1022126&lang_id=1"
+           },
+           "game_summary": {
+            "link": "/game-summary/?game_id=1022126",
+            "gameLink": "1022126"
+           }
+          },
+          "row": {
+           "game_id": "1022126",
+           "date_with_day": "Fri, Sep 19",
+           "home_goal_count": "4",
+           "visiting_goal_count": "6",
+           "attendance": "4281",
+           "game_status": "Final",
+           "home_team_city": "Brandon",
+           "visiting_team_city": "Moose Jaw",
+           "venue_name": "Assiniboine Credit Union Place - Brandon, MB",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary": "GAME SUMMARY"
+          }
+         },
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "209"
+           },
+           "visiting_team_city": {
+            "teamLink": "213"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=whl&game_id=1022129&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=whl&game_id=1022129&lang_id=1"
+           },
+           "game_summary": {
+            "link": "/game-summary/?game_id=1022129",
+            "gameLink": "1022129"
+           }
+          },
+          "row": {
+           "game_id": "1022129",
+           "date_with_day": "Fri, Sep 19",
+           "home_goal_count": "4",
+           "visiting_goal_count": "2",
+           "attendance": "3031",
+           "game_status": "Final",
+           "home_team_city": "Prince Albert",
+           "visiting_team_city": "Saskatoon",
+           "venue_name": "Art Hauser Centre - Prince Albert, SK",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary": "GAME SUMMARY"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "game_id": 1022126,
+     "date": "2025-09-19T00:00:00",
+     "home_team": "Brandon Wheat Kings",
+     "away_team": "Moose Jaw Warriors",
+     "home_score": 4,
+     "away_score": 6
+    }
+   },
+   "roster": {
+    "kwargs": {
+     "season": 289,
+     "team": "201"
+    },
+    "response": {
+     "roster": [
+      {
+       "sections": [
+        {
+         "title": "Forwards",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "29601",
+             "seoName": "Brady Turko"
+            }
+           },
+           "row": {
+            "shoots": "R",
+            "hometown": "McCreary, MB",
+            "player_id": "29601",
+            "birthdate": "2007-09-12",
+            "tp_jersey_number": "7",
+            "rookie": "0",
+            "position": "RW",
+            "h": "6'2.5",
+            "w": "190",
+            "name": "Brady Turko"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "29717",
+             "seoName": "Prabh Bhathal"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "Winnipeg, MB",
+            "player_id": "29717",
+            "birthdate": "2009-05-14",
+            "tp_jersey_number": "8",
+            "rookie": "1",
+            "position": "C",
+            "h": "6'2",
+            "w": "214",
+            "name": "Prabh Bhathal"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Defencemen",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "29873",
+             "seoName": "Easten Turko"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "McCreary, MB",
+            "player_id": "29873",
+            "birthdate": "2009-03-09",
+            "tp_jersey_number": "3",
+            "rookie": "1",
+            "position": "D",
+            "h": "5'10",
+            "w": "167",
+            "name": "Easten Turko"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "29720",
+             "seoName": "Dylan Ronald"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "hometown": "Clive, AB",
+            "player_id": "29720",
+            "birthdate": "2006-11-09",
+            "tp_jersey_number": "5",
+            "rookie": "0",
+            "position": "LD",
+            "h": "6'0",
+            "w": "187",
+            "name": "Dylan Ronald"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Goalies",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "30313",
+             "seoName": "Filip Ruzicka"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "catches": "L",
+            "hometown": "Trinec, Czechia",
+            "player_id": "30313",
+            "birthdate": "2008-03-24",
+            "tp_jersey_number": "30",
+            "rookie": "1",
+            "position": "G",
+            "h": "6'7",
+            "w": "248",
+            "name": "Filip Ruzicka"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "29542",
+             "seoName": "Hudson Perry"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "catches": "L",
+            "hometown": "Sexsmith, AB",
+            "player_id": "29542",
+            "birthdate": "2007-05-30",
+            "tp_jersey_number": "31",
+            "rookie": "0",
+            "position": "G",
+            "h": "6'2.5",
+            "w": "173",
+            "name": "Hudson Perry"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Coaches",
+         "data": [
+          {
+           "prop": [],
+           "row": {
+            "name": "Marty Murray",
+            "role": "Head Coach",
+            "hometown": ""
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "expected": {
+     "player_id": 29601,
+     "name": "Brady Turko",
+     "position": "RW",
+     "jersey_number": 7
+    }
+   },
+   "standings": {
+    "kwargs": {
+     "season": 289
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "209"
+           },
+           "name": {
+            "teamLink": "209"
+           }
+          },
+          "row": {
+           "team_code": "xy - PA",
+           "wins": "52",
+           "losses": "10",
+           "ties": "0",
+           "ot_losses": "5",
+           "ot_wins": "3",
+           "shootout_wins": "3",
+           "shootout_losses": "1",
+           "regulation_wins": "46",
+           "row": "49",
+           "points": 110,
+           "penalty_minutes": "786",
+           "streak": "6-0-0-0",
+           "goals_for": "310",
+           "goals_against": "165",
+           "goals_diff": "145",
+           "percentage": "0.809",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "8-2-0-0",
+           "name": "xy - Prince Albert Raiders"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "201"
+           },
+           "name": {
+            "teamLink": "201"
+           }
+          },
+          "row": {
+           "team_code": "x - BDN",
+           "wins": "40",
+           "losses": "26",
+           "ties": "0",
+           "ot_losses": "2",
+           "ot_wins": "4",
+           "shootout_wins": "3",
+           "shootout_losses": "0",
+           "regulation_wins": "33",
+           "row": "37",
+           "points": 82,
+           "penalty_minutes": "877",
+           "streak": "2-0-0-0",
+           "goals_for": "269",
+           "goals_against": "241",
+           "goals_diff": "28",
+           "percentage": "0.603",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "6-3-1-0",
+           "name": "x - Brandon Wheat Kings"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "206"
+           },
+           "name": {
+            "teamLink": "206"
+           }
+          },
+          "row": {
+           "team_code": "xy - MH",
+           "wins": "50",
+           "losses": "10",
+           "ties": "0",
+           "ot_losses": "5",
+           "ot_wins": "8",
+           "shootout_wins": "2",
+           "shootout_losses": "3",
+           "regulation_wins": "40",
+           "row": "48",
+           "points": 108,
+           "penalty_minutes": "908",
+           "streak": "5-0-0-0",
+           "goals_for": "348",
+           "goals_against": "208",
+           "goals_diff": "140",
+           "percentage": "0.794",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "9-1-0-0",
+           "name": "xy - Medicine Hat Tigers"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "228"
+           },
+           "name": {
+            "teamLink": "228"
+           }
+          },
+          "row": {
+           "team_code": "x - EDM",
+           "wins": "45",
+           "losses": "18",
+           "ties": "0",
+           "ot_losses": "3",
+           "ot_wins": "4",
+           "shootout_wins": "1",
+           "shootout_losses": "2",
+           "regulation_wins": "40",
+           "row": "44",
+           "points": 95,
+           "penalty_minutes": "878",
+           "streak": "3-0-0-0",
+           "goals_for": "287",
+           "goals_against": "205",
+           "goals_diff": "82",
+           "percentage": "0.699",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "8-2-0-0",
+           "name": "x - Edmonton Oil Kings"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "277"
+           },
+           "name": {
+            "teamLink": "277"
+           }
+          },
+          "row": {
+           "team_code": "xy - PEN",
+           "wins": "44",
+           "losses": "14",
+           "ties": "0",
+           "ot_losses": "6",
+           "ot_wins": "3",
+           "shootout_wins": "3",
+           "shootout_losses": "4",
+           "regulation_wins": "38",
+           "row": "41",
+           "points": 98,
+           "penalty_minutes": "690",
+           "streak": "3-0-1-0",
+           "goals_for": "268",
+           "goals_against": "188",
+           "goals_diff": "80",
+           "percentage": "0.721",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "7-1-2-0",
+           "name": "xy - Penticton Vees"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "210"
+           },
+           "name": {
+            "teamLink": "210"
+           }
+          },
+          "row": {
+           "team_code": "x - PG",
+           "wins": "44",
+           "losses": "22",
+           "ties": "0",
+           "ot_losses": "2",
+           "ot_wins": "8",
+           "shootout_wins": "5",
+           "shootout_losses": "0",
+           "regulation_wins": "31",
+           "row": "39",
+           "points": 90,
+           "penalty_minutes": "859",
+           "streak": "8-0-0-0",
+           "goals_for": "245",
+           "goals_against": "188",
+           "goals_diff": "57",
+           "percentage": "0.662",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "9-1-0-0",
+           "name": "x - Prince George Cougars"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "226"
+           },
+           "name": {
+            "teamLink": "226"
+           }
+          },
+          "row": {
+           "team_code": "xyz - EVT",
+           "wins": "57",
+           "losses": "8",
+           "ties": "0",
+           "ot_losses": "2",
+           "ot_wins": "7",
+           "shootout_wins": "2",
+           "shootout_losses": "1",
+           "regulation_wins": "48",
+           "row": "55",
+           "points": 117,
+           "penalty_minutes": "802",
+           "streak": "1-0-0-0",
+           "goals_for": "304",
+           "goals_against": "173",
+           "goals_diff": "131",
+           "percentage": "0.860",
+           "games_played": "68",
+           "rank": 1,
+           "past_10": "9-1-0-0",
+           "name": "xyz - Everett Silvertips"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "215"
+           },
+           "name": {
+            "teamLink": "215"
+           }
+          },
+          "row": {
+           "team_code": "x - SPO",
+           "wins": "36",
+           "losses": "30",
+           "ties": "0",
+           "ot_losses": "2",
+           "ot_wins": "3",
+           "shootout_wins": "2",
+           "shootout_losses": "0",
+           "regulation_wins": "31",
+           "row": "34",
+           "points": 74,
+           "penalty_minutes": "825",
+           "streak": "0-1-0-0",
+           "goals_for": "223",
+           "goals_against": "209",
+           "goals_diff": "14",
+           "percentage": "0.544",
+           "games_played": "68",
+           "rank": 2,
+           "past_10": "5-4-1-0",
+           "name": "x - Spokane Chiefs"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "team_name": "Prince Albert Raiders",
+     "team_code": "PA",
+     "points": 110,
+     "wins": 52,
+     "losses": 10
+    }
+   }
+  },
+  "profile": {
+   "player_id": 29384,
+   "season": 289,
+   "response": {
+    "SiteKit": {
+     "info": {
+      "playerId": "29384",
+      "firstName": "Markus",
+      "lastName": "Ruck",
+      "position": "C",
+      "jerseyNumber": "26",
+      "teamName": "Medicine Hat Tigers"
+     }
+    }
+   }
+  }
+ },
+ "qmjhl": {
+  "bootstrap": {
+   "teamsNoAll": [
+    {
+     "id": "16",
+     "name": "Baie-Comeau, Drakkar",
+     "nickname": "Drakkar",
+     "team_code": "BaC",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/16.png"
+    },
+    {
+     "id": "19",
+     "name": "Blainville-Boisbriand, Armada",
+     "nickname": "Armada",
+     "team_code": "BLB",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/19.png"
+    },
+    {
+     "id": "3",
+     "name": "Cape Breton, Eagles",
+     "nickname": "Eagles",
+     "team_code": "Cap",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/3.png"
+    },
+    {
+     "id": "7",
+     "name": "Charlottetown, Islanders",
+     "nickname": "Islanders",
+     "team_code": "Cha",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/7.png"
+    },
+    {
+     "id": "10",
+     "name": "Chicoutimi, Saguenéens",
+     "nickname": "Saguenéens",
+     "team_code": "Chi",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/10.png"
+    },
+    {
+     "id": "14",
+     "name": "Drummondville, Voltigeurs",
+     "nickname": "Voltigeurs",
+     "team_code": "Dru",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/50x50/14.png"
+    },
+    {
+     "id": "12",
+     "name": "Gatineau, Olympiques",
+     "nickname": "Olympiques",
+     "team_code": "Gat",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/50x50/12.png"
+    },
+    {
+     "id": "5",
+     "name": "Halifax, Mooseheads",
+     "nickname": "Mooseheads",
+     "team_code": "Hal",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/5_211.png"
+    },
+    {
+     "id": "1",
+     "name": "Moncton, Wildcats",
+     "nickname": "Wildcats",
+     "team_code": "Mon",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/1.png"
+    },
+    {
+     "id": "2",
+     "name": "Newfoundland, Regiment",
+     "nickname": "Regiment",
+     "team_code": "NFL",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/2_211.png"
+    },
+    {
+     "id": "9",
+     "name": "Québec, Remparts",
+     "nickname": "Remparts",
+     "team_code": "Que",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/9.png"
+    },
+    {
+     "id": "18",
+     "name": "Rimouski, Océanic",
+     "nickname": "Océanic",
+     "team_code": "Rim",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/18_211.png"
+    },
+    {
+     "id": "11",
+     "name": "Rouyn-Noranda, Huskies",
+     "nickname": "Huskies",
+     "team_code": "Rou",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/50x50/11.png"
+    },
+    {
+     "id": "8",
+     "name": "Saint John, Sea Dogs",
+     "nickname": "Sea Dogs",
+     "team_code": "SNB",
+     "division_id": "19",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/50x50/8_211.png"
+    },
+    {
+     "id": "13",
+     "name": "Shawinigan, Cataractes",
+     "nickname": "Cataractes",
+     "team_code": "Sha",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/13.png"
+    },
+    {
+     "id": "60",
+     "name": "Sherbrooke, Phœnix",
+     "nickname": "Phœnix",
+     "team_code": "She",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/50x50/60.png"
+    },
+    {
+     "id": "15",
+     "name": "Val-d'Or, Foreurs",
+     "nickname": "Foreurs",
+     "team_code": "VdO",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/15.png"
+    },
+    {
+     "id": "17",
+     "name": "Victoriaville, Tigres",
+     "nickname": "Tigres",
+     "team_code": "Vic",
+     "division_id": "20",
+     "logo": "https://assets.leaguestat.com/lhjmq/logos/17.png"
+    }
+   ],
+   "seasons": [],
+   "regularSeasons": [
+    {
+     "id": "214",
+     "name": "2026-27 | Regular Season"
+    },
+    {
+     "id": "211",
+     "name": "2025-26 | Regular Season"
+    },
+    {
+     "id": "208",
+     "name": "2024-25 | Regular Season"
+    },
+    {
+     "id": "205",
+     "name": "2023-24 | Regular Season"
+    },
+    {
+     "id": "202",
+     "name": "2022-23 | Regular Season"
+    },
+    {
+     "id": "199",
+     "name": "2021-22 | Regular Season"
+    },
+    {
+     "id": "196",
+     "name": "2020-21 | Regular Season"
+    },
+    {
+     "id": "193",
+     "name": "2019-20 | Regular Season"
+    },
+    {
+     "id": "190",
+     "name": "2018-19 | Regular Season"
+    },
+    {
+     "id": "187",
+     "name": "2017-18 | Regular Season"
+    },
+    {
+     "id": "184",
+     "name": "2016-17 | Regular Season"
+    },
+    {
+     "id": "181",
+     "name": "2015-16 | Regular Season"
+    },
+    {
+     "id": "178",
+     "name": "2014-15 | Regular Season"
+    },
+    {
+     "id": "175",
+     "name": "2013-14 | Regular Season"
+    },
+    {
+     "id": "171",
+     "name": "2012-13 | Regular Season"
+    },
+    {
+     "id": "168",
+     "name": "2011-12 | Regular Season"
+    },
+    {
+     "id": "82",
+     "name": "2010-11 | Regular Season"
+    },
+    {
+     "id": "164",
+     "name": "2009-10 | Regular Season"
+    },
+    {
+     "id": "162",
+     "name": "2008-09 | Regular Season"
+    },
+    {
+     "id": "160",
+     "name": "2007-08 | Regular Season"
+    },
+    {
+     "id": "104",
+     "name": "2006-07 | Regular Season"
+    },
+    {
+     "id": "90",
+     "name": "2005-06 | Regular Season"
+    },
+    {
+     "id": "88",
+     "name": "2004-05 | Regular Season"
+    },
+    {
+     "id": "86",
+     "name": "2003-04 | Regular Season"
+    },
+    {
+     "id": "84",
+     "name": "2002-03 | Regular Season"
+    },
+    {
+     "id": "158",
+     "name": "2001-02 | Regular Season"
+    },
+    {
+     "id": "156",
+     "name": "2000-01 | Regular Season"
+    },
+    {
+     "id": "154",
+     "name": "1999-00 | Regular Season"
+    },
+    {
+     "id": "152",
+     "name": "1998-99 | Regular Season"
+    },
+    {
+     "id": "151",
+     "name": "1997-98 | Regular Season"
+    },
+    {
+     "id": "148",
+     "name": "1996-97 | Regular Season"
+    },
+    {
+     "id": "146",
+     "name": "1995-96 | Regular Season"
+    },
+    {
+     "id": "144",
+     "name": "1994-95 | Regular Season"
+    },
+    {
+     "id": "142",
+     "name": "1993-94 | Regular Season"
+    },
+    {
+     "id": "140",
+     "name": "1992-93 | Regular Season"
+    },
+    {
+     "id": "138",
+     "name": "1991-92 | Regular Season"
+    },
+    {
+     "id": "136",
+     "name": "1990-91 | Regular Season"
+    },
+    {
+     "id": "134",
+     "name": "1989-90 | Regular Season"
+    },
+    {
+     "id": "132",
+     "name": "1988-89 | Regular Season"
+    },
+    {
+     "id": "130",
+     "name": "1987-88 | Regular Season"
+    },
+    {
+     "id": "128",
+     "name": "1986-87 | Regular Season"
+    },
+    {
+     "id": "126",
+     "name": "1985-86 | Regular Season"
+    },
+    {
+     "id": "124",
+     "name": "1984-85 | Regular Season"
+    },
+    {
+     "id": "122",
+     "name": "1983-84 | Regular Season"
+    },
+    {
+     "id": "120",
+     "name": "1982-83 | Regular Season"
+    },
+    {
+     "id": "118",
+     "name": "1981-82 | Regular Season"
+    },
+    {
+     "id": "116",
+     "name": "1980-81 | Regular Season"
+    },
+    {
+     "id": "114",
+     "name": "1979-80 | Regular Season"
+    },
+    {
+     "id": "112",
+     "name": "1978-79 | Regular Season"
+    },
+    {
+     "id": "110",
+     "name": "1977-78 | Regular Season"
+    },
+    {
+     "id": "108",
+     "name": "1976-77 | Regular Season"
+    },
+    {
+     "id": "106",
+     "name": "1975-76 | Regular Season"
+    },
+    {
+     "id": "102",
+     "name": "1974-75 | Regular Season"
+    },
+    {
+     "id": "100",
+     "name": "1973-74 | Regular Season"
+    },
+    {
+     "id": "98",
+     "name": "1972-73 | Regular Season"
+    },
+    {
+     "id": "95",
+     "name": "1971-72 | Regular Season"
+    },
+    {
+     "id": "93",
+     "name": "1970-71 | Regular Season"
+    },
+    {
+     "id": "91",
+     "name": "1969-70 | Regular Season"
+    }
+   ],
+   "playoffSeasons": []
+  },
+  "cases": {
+   "play_by_play": {
+    "kwargs": {
+     "game_id": 31909,
+     "season_id": 211
+    },
+    "response": {
+     "GC": {
+      "Pxpverbose": [
+       {
+        "event": "goalie_change",
+        "goalie_in_id": "21388",
+        "goalie_out_id": null,
+        "period_id": "1",
+        "time": "0:00",
+        "team_code": "Mon",
+        "s": 0,
+        "team_id": "1",
+        "goalie_in_info": {
+         "player_id": "21388",
+         "jersey_number": "35",
+         "team_id": "1",
+         "team_code": "Mon",
+         "first_name": "Jacoby",
+         "last_name": "Weiner"
+        }
+       },
+       {
+        "event": "goalie_change",
+        "goalie_in_id": "21605",
+        "goalie_out_id": null,
+        "period_id": "1",
+        "time": "0:00",
+        "team_code": "NFL",
+        "s": 0,
+        "team_id": "2",
+        "goalie_in_info": {
+         "player_id": "21605",
+         "jersey_number": "31",
+         "team_id": "2",
+         "team_code": "NFL",
+         "first_name": "Mikus",
+         "last_name": "Vecvanags"
+        }
+       },
+       {
+        "event": "faceoff",
+        "id": "1",
+        "period": "1",
+        "time": "00:00:00",
+        "time_formatted": "0:00",
+        "home_player_id": "20184",
+        "visitor_player_id": "19127",
+        "home_win": "1",
+        "location_id": "5",
+        "s": 0,
+        "x_location": 300,
+        "y_location": 150,
+        "win_team_id": "2",
+        "player_home": {
+         "player_id": "20184",
+         "jersey_number": "18",
+         "team_id": "2",
+         "team_code": "NFL",
+         "first_name": "Louis-François",
+         "last_name": "Bélanger"
+        },
+        "player_visitor": {
+         "player_id": "19127",
+         "jersey_number": "20",
+         "team_id": "1",
+         "team_code": "Mon",
+         "first_name": "Preston",
+         "last_name": "Lounsbury"
+        }
+       },
+       {
+        "event": "faceoff",
+        "id": "1",
+        "period": "1",
+        "time": "00:00:23",
+        "time_formatted": "0:23",
+        "home_player_id": "20184",
+        "visitor_player_id": "19127",
+        "home_win": "0",
+        "location_id": "7",
+        "s": 23,
+        "x_location": 247,
+        "y_location": 73,
+        "win_team_id": "1",
+        "player_home": {
+         "player_id": "20184",
+         "jersey_number": "18",
+         "team_id": "2",
+         "team_code": "NFL",
+         "first_name": "Louis-François",
+         "last_name": "Bélanger"
+        },
+        "player_visitor": {
+         "player_id": "19127",
+         "jersey_number": "20",
+         "team_id": "1",
+         "team_code": "Mon",
+         "first_name": "Preston",
+         "last_name": "Lounsbury"
+        }
+       }
+      ]
+     }
+    },
+    "expected": {
+     "game_id": 31909,
+     "event": "goalie_change",
+     "period": 1,
+     "time_seconds": 0.0,
+     "game_seconds": 0.0
+    }
+   },
+   "player_stats": {
+    "kwargs": {
+     "season": 211,
+     "team": "all",
+     "limit": 2
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "name": {
+            "playerLink": "19517",
+            "seoName": "Maxim Massé"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "10"
+           }
+          },
+          "row": {
+           "player_id": "19517",
+           "name": "Massé, Maxim",
+           "position": "RW",
+           "rookie": "0",
+           "jersey_number": "7",
+           "team_code": "Chi",
+           "games_played": "63",
+           "game_winning_goals": "8",
+           "goals": "51",
+           "shots": "257",
+           "shooting_percentage": "19.8",
+           "assists": "51",
+           "points": "102",
+           "points_per_game": "1.62",
+           "plus_minus": "62",
+           "penalty_minutes": "40",
+           "penalty_minutes_per_game": "0.63",
+           "power_play_goals": "16",
+           "power_play_assists": "13",
+           "short_handed_goals": "0",
+           "short_handed_assists": "0",
+           "shootout_goals": "0",
+           "rank": 1
+          }
+         },
+         {
+          "prop": {
+           "name": {
+            "playerLink": "20174",
+            "seoName": "Philippe Veilleux"
+           },
+           "rookie": {
+            "rookie": "0"
+           },
+           "team_code": {
+            "teamLink": "15"
+           }
+          },
+          "row": {
+           "player_id": "20174",
+           "name": "Veilleux, Philippe",
+           "position": "LW",
+           "rookie": "0",
+           "jersey_number": "44",
+           "team_code": "VdO",
+           "games_played": "64",
+           "game_winning_goals": "5",
+           "goals": "43",
+           "shots": "256",
+           "shooting_percentage": "16.8",
+           "assists": "53",
+           "points": "96",
+           "points_per_game": "1.50",
+           "plus_minus": "-11",
+           "penalty_minutes": "10",
+           "penalty_minutes_per_game": "0.16",
+           "power_play_goals": "9",
+           "power_play_assists": "22",
+           "short_handed_goals": "1",
+           "short_handed_assists": "0",
+           "shootout_goals": "1",
+           "rank": 2
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "player_id": 19517,
+     "name": "Massé, Maxim",
+     "team_code": "Chi",
+     "gp": 63,
+     "g": 51,
+     "a": 51,
+     "pts": 102
+    }
+   },
+   "schedule": {
+    "kwargs": {
+     "season": 211,
+     "team": "all"
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "2"
+           },
+           "visiting_team_city": {
+            "teamLink": "1"
+           },
+           "venue_name": {
+            "venueUrl": "https://mbcentre.ca/events-and-tickets/"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=lhjmq&game_id=31909&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=lhjmq&game_id=31909&lang_id=1"
+           },
+           "game_summary": {
+            "link": "/game-summary/?game_id=31909",
+            "gameLink": "31909"
+           }
+          },
+          "row": {
+           "date_with_day": "Thu, Sep 18",
+           "home_goal_count": "7",
+           "visiting_goal_count": "5",
+           "attendance": "6148",
+           "game_status": "Final",
+           "home_team_city": "Newfoundland",
+           "visiting_team_city": "Moncton",
+           "venue_name": "Mary Brown's Centre",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary": "GAME SUMMARY"
+          }
+         },
+         {
+          "prop": {
+           "home_team_city": {
+            "teamLink": "2"
+           },
+           "visiting_team_city": {
+            "teamLink": "1"
+           },
+           "venue_name": {
+            "venueUrl": "https://mbcentre.ca/events-and-tickets/"
+           },
+           "game_report": {
+            "link": "https://lscluster.hockeytech.com/game_reports/text-game-report.php?client_code=lhjmq&game_id=31910&lang_id=1"
+           },
+           "game_sheet": {
+            "link": "https://lscluster.hockeytech.com/game_reports/official-game-report.php?client_code=lhjmq&game_id=31910&lang_id=1"
+           },
+           "game_summary": {
+            "link": "/game-summary/?game_id=31910",
+            "gameLink": "31910"
+           }
+          },
+          "row": {
+           "date_with_day": "Fri, Sep 19",
+           "home_goal_count": "5",
+           "visiting_goal_count": "4",
+           "attendance": "6073",
+           "game_status": "Final OT",
+           "home_team_city": "Newfoundland",
+           "visiting_team_city": "Moncton",
+           "venue_name": "Mary Brown's Centre",
+           "game_report": "Game Report",
+           "game_sheet": "Game Sheet",
+           "game_summary": "GAME SUMMARY"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "game_id": 31909,
+     "date": "2025-09-18T00:00:00",
+     "home_team": "Newfoundland, Regiment",
+     "away_team": "Moncton, Wildcats",
+     "home_score": 7,
+     "away_score": 5
+    }
+   },
+   "roster": {
+    "kwargs": {
+     "season": 211,
+     "team": "16"
+    },
+    "response": {
+     "roster": [
+      {
+       "sections": [
+        {
+         "title": "Forwards",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "21376",
+             "seoName": "Zack Miller"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "birthplace": "Laval, QC, Canada",
+            "player_id": "21376",
+            "birthdate": "2008-07-26",
+            "tp_jersey_number": "8",
+            "rookie": "1",
+            "position": "LW",
+            "h": "6'00\"",
+            "w": "190",
+            "name": "Miller, Zack"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "21348",
+             "seoName": "Aiden Kirkwood"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "birthplace": "Montréal, QC, Canada",
+            "player_id": "21348",
+            "birthdate": "2008-03-18",
+            "tp_jersey_number": "11",
+            "rookie": "1",
+            "position": "LW",
+            "h": "5'10\"",
+            "w": "170",
+            "name": "Kirkwood, Aiden"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Defencemen",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "20249",
+             "seoName": "James Roberts"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "birthplace": "Laval, QC, Canada",
+            "player_id": "20249",
+            "birthdate": "2007-03-17",
+            "tp_jersey_number": "2",
+            "rookie": "1",
+            "position": "D",
+            "h": "6'03\"",
+            "w": "206",
+            "name": "Roberts, James"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "20225",
+             "seoName": "Drew Allison"
+            }
+           },
+           "row": {
+            "shoots": "L",
+            "birthplace": "Halifax, NS, Canada",
+            "player_id": "20225",
+            "birthdate": "2007-07-04",
+            "tp_jersey_number": "3",
+            "rookie": "0",
+            "position": "D",
+            "h": "6'03\"",
+            "w": "200",
+            "name": "Allison, Drew"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Goalies",
+         "data": [
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "0"
+            },
+            "name": {
+             "playerLink": "20198",
+             "seoName": "Lucas Beckman"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "birthplace": "Montréal, QC, Canada",
+            "player_id": "20198",
+            "birthdate": "2007-08-23",
+            "tp_jersey_number": "33",
+            "rookie": "0",
+            "position": "G",
+            "h": "6'02\"",
+            "w": "200",
+            "name": "Beckman, Lucas"
+           }
+          },
+          {
+           "prop": {
+            "rookie": {
+             "rookie": "1"
+            },
+            "name": {
+             "playerLink": "20325",
+             "seoName": "Mathias Hernandez"
+            }
+           },
+           "row": {
+            "catches": "L",
+            "birthplace": "Lavaltrie, QC, Canada",
+            "player_id": "20325",
+            "birthdate": "2007-02-06",
+            "tp_jersey_number": "35",
+            "rookie": "1",
+            "position": "G",
+            "h": "6'04\"",
+            "w": "208",
+            "name": "Hernandez, Mathias"
+           }
+          }
+         ]
+        },
+        {
+         "title": "Hockey Staff",
+         "data": [
+          {
+           "prop": [],
+           "row": {
+            "name": "Jean-François Grégoire",
+            "role": "General Manager & Head Coach"
+           }
+          },
+          {
+           "prop": [],
+           "row": {
+            "name": "Mario Durocher",
+            "role": "Assistant General-manager"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "expected": {
+     "player_id": 21376,
+     "name": "Miller, Zack",
+     "position": "LW",
+     "jersey_number": 8
+    }
+   },
+   "standings": {
+    "kwargs": {
+     "season": 211
+    },
+    "response": [
+     {
+      "sections": [
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "1"
+           },
+           "name": {
+            "teamLink": "1"
+           }
+          },
+          "row": {
+           "team_code": "xyz - Mon",
+           "wins": "50",
+           "losses": "10",
+           "ot_losses": "2",
+           "ot_wins": "4",
+           "shootout_wins": "5",
+           "shootout_losses": "2",
+           "row": "45",
+           "points": 104,
+           "penalty_minutes": "780",
+           "streak": "9-0-0-0",
+           "goals_for": "302",
+           "goals_against": "164",
+           "goals_diff": "138",
+           "percentage": "0.813",
+           "overall_rank": "1",
+           "games_played": "64",
+           "rank": 1,
+           "past_10": "9-1-0-0",
+           "name": "xyz - Moncton, Wildcats"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "10"
+           },
+           "name": {
+            "teamLink": "10"
+           }
+          },
+          "row": {
+           "team_code": "x - Chi",
+           "wins": "49",
+           "losses": "10",
+           "ot_losses": "3",
+           "ot_wins": "2",
+           "shootout_wins": "1",
+           "shootout_losses": "2",
+           "row": "48",
+           "points": 103,
+           "penalty_minutes": "606",
+           "streak": "3-0-0-0",
+           "goals_for": "321",
+           "goals_against": "150",
+           "goals_diff": "171",
+           "percentage": "0.805",
+           "overall_rank": "2",
+           "games_played": "64",
+           "rank": 2,
+           "past_10": "9-1-0-0",
+           "name": "x - Chicoutimi, Saguenéens"
+          }
+         }
+        ]
+       },
+       {
+        "title": "",
+        "data": [
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "11"
+           },
+           "name": {
+            "teamLink": "11"
+           }
+          },
+          "row": {
+           "team_code": "xy - Rou",
+           "wins": "40",
+           "losses": "17",
+           "ot_losses": "5",
+           "ot_wins": "3",
+           "shootout_wins": "2",
+           "shootout_losses": "2",
+           "row": "38",
+           "points": 87,
+           "penalty_minutes": "581",
+           "streak": "5-0-0-0",
+           "goals_for": "221",
+           "goals_against": "178",
+           "goals_diff": "43",
+           "percentage": "0.680",
+           "overall_rank": "3",
+           "games_played": "64",
+           "rank": 1,
+           "past_10": "9-1-0-0",
+           "name": "xy - Rouyn-Noranda, Huskies"
+          }
+         },
+         {
+          "prop": {
+           "team_code": {
+            "teamLink": "19"
+           },
+           "name": {
+            "teamLink": "19"
+           }
+          },
+          "row": {
+           "team_code": "x - BLB",
+           "wins": "40",
+           "losses": "18",
+           "ot_losses": "5",
+           "ot_wins": "2",
+           "shootout_wins": "0",
+           "shootout_losses": "1",
+           "row": "40",
+           "points": 86,
+           "penalty_minutes": "819",
+           "streak": "2-0-0-0",
+           "goals_for": "270",
+           "goals_against": "176",
+           "goals_diff": "94",
+           "percentage": "0.672",
+           "overall_rank": "4",
+           "games_played": "64",
+           "rank": 2,
+           "past_10": "6-4-0-0",
+           "name": "x - Blainville-Boisbriand, Armada"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "expected": {
+     "team_name": "Moncton, Wildcats",
+     "team_code": "Mon",
+     "points": 104,
+     "wins": 50,
+     "losses": 10
+    }
+   }
+  },
+  "profile": {
+   "player_id": 19517,
+   "season": 211,
+   "response": {
+    "SiteKit": {
+     "info": {
+      "playerId": "19517",
+      "firstName": "Maxim",
+      "lastName": "Massé",
+      "position": "RW",
+      "jerseyNumber": "7",
+      "teamName": "Chicoutimi, Saguenéens"
+     }
+    }
+   }
+  }
+ }
+}

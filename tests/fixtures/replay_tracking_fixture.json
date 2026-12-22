@@ -1,0 +1,47 @@
+[
+  {
+    "game_id": 2023020001,
+    "event_id": 2,
+    "entity_id": "home_10",
+    "player_id": 101,
+    "team_id": 10,
+    "event_team_id": 10,
+    "time_stamp": 1000,
+    "rink_x": 75.0,
+    "rink_y": 10.0,
+    "event_xcoord": 82.0,
+    "event_ycoord": 5.0,
+    "is_home_team": 1,
+    "scoring_player_id": 101
+  },
+  {
+    "game_id": 2023020001,
+    "event_id": 2,
+    "entity_id": "home_10",
+    "player_id": 101,
+    "team_id": 10,
+    "event_team_id": 10,
+    "time_stamp": 1010,
+    "rink_x": 80.0,
+    "rink_y": 8.0,
+    "event_xcoord": 82.0,
+    "event_ycoord": 5.0,
+    "is_home_team": 1,
+    "scoring_player_id": 101
+  },
+  {
+    "game_id": 2023020001,
+    "event_id": 2,
+    "entity_id": "away_30",
+    "player_id": 202,
+    "team_id": 20,
+    "event_team_id": 10,
+    "time_stamp": 1000,
+    "rink_x": -60.0,
+    "rink_y": -3.0,
+    "event_xcoord": 82.0,
+    "event_ycoord": 5.0,
+    "is_home_team": 0,
+    "scoring_player_id": 101
+  }
+]

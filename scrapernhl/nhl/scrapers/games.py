@@ -1,6 +1,7 @@
 """NHL game and play-by-play data scrapers."""
 
 import logging
+import time
 from datetime import datetime, timezone
 from functools import lru_cache
 
@@ -9,8 +10,9 @@ import polars as pl
 import requests
 
 from scrapernhl.core.http import DEFAULT_HEADERS, DEFAULT_TIMEOUT, fetch_json
-from scrapernhl.core.progress import console, create_progress_bar
+from scrapernhl.core.progress import create_progress_bar, get_console
 from scrapernhl.core.utils import json_normalize
+from scrapernhl.exceptions import APIError
 
 LOG = logging.getLogger(__name__)
 
@@ -26,7 +28,7 @@ def convert_json_to_goal_url(json_url: str) -> str:
     return f"https://www.nhl.com/ppt-replay/goal/{game_id}/{event_id}"
 
 
-def getGoalReplayData(json_url: str) -> list[dict]:
+def getGoalReplayData(json_url: str, *, strict: bool = False) -> list[dict]:
     """
     Fetch NHL goal replay data.
 
@@ -47,12 +49,20 @@ def getGoalReplayData(json_url: str) -> list[dict]:
 
     # Make the request
     response = SESSION.get(json_url, headers={**DEFAULT_HEADERS, **headers}, timeout=DEFAULT_TIMEOUT)
-    data = response.json() if response.status_code == 200 else []
+    if response.status_code != 200:
+        message = f"Goal replay request failed for {json_url}: HTTP {response.status_code}"
+        if strict:
+            raise APIError(message, status_code=response.status_code)
+        LOG.warning(message)
+        return []
+    return response.json()
 
-    return data
 
-
-def getGameData(game: str | int, addGoalReplayData: bool = False) -> dict:
+def getGameData(
+    game: str | int,
+    addGoalReplayData: bool = False,
+    use_rich: bool | None = None,
+) -> dict:
     """
     Scrape NHL play-by-play data and enrich with metadata.
 
@@ -105,7 +115,12 @@ def getGameData(game: str | int, addGoalReplayData: bool = False) -> dict:
 
 
 @lru_cache(maxsize=1000)
-def scrapePlays(game: str | int, addGoalReplayData: bool = False, output_format: str = "pandas") -> pd.DataFrame | pl.DataFrame:
+def scrapePlays(
+    game: str | int,
+    addGoalReplayData: bool = False,
+    output_format: str = "pandas",
+    use_rich: bool | None = None,
+) -> pd.DataFrame | pl.DataFrame:
     """
     Scrapes NHL game data from API for a given game ID.
 
@@ -117,7 +132,7 @@ def scrapePlays(game: str | int, addGoalReplayData: bool = False, output_format:
     Returns:
     - pd.DataFrame or pl.DataFrame: Play-by-play data including enriched play records with metadata in the specified format.
     """
-    raw_data = getGameData(game, addGoalReplayData)
+    raw_data = getGameData(game, addGoalReplayData, use_rich=use_rich)
     plays = raw_data.get('plays', [])
     return json_normalize(plays, output_format)
 
@@ -127,6 +142,9 @@ def scrapeMultipleGames(
     addGoalReplayData: bool = False,
     output_format: str = "pandas",
     show_progress: bool = True,
+    use_rich: bool | None = None,
+    max_retries: int = 1,
+    retry_delay: float = 1.0,
 ) -> pd.DataFrame | pl.DataFrame:
     """
     Scrape multiple games with progress tracking.
@@ -146,9 +164,25 @@ def scrapeMultipleGames(
         >>> print(f"Scraped {len(df)} plays from {df['gameId'].nunique()} games")
     """
     all_plays = []
+    console = get_console(use_rich=use_rich)
+
+    def _scrape_with_retry(game_id: str | int) -> pd.DataFrame | pl.DataFrame:
+        for attempt in range(1, max_retries + 2):
+            try:
+                return scrapePlays(game_id, addGoalReplayData, output_format, use_rich=use_rich)
+            except Exception as exc:
+                if attempt > max_retries:
+                    raise
+                wait_seconds = retry_delay * attempt if retry_delay > 0 else 0
+                console.print_warning(
+                    f"Retrying game {game_id} after transient error "
+                    f"(attempt {attempt}/{max_retries + 1}): {exc}"
+                )
+                if wait_seconds > 0:
+                    time.sleep(wait_seconds)
 
     if show_progress:
-        with create_progress_bar() as progress:
+        with create_progress_bar(use_rich=use_rich) as progress:
             task = progress.add_task(
                 "[cyan]Scraping games...",
                 total=len(game_ids)
@@ -156,7 +190,7 @@ def scrapeMultipleGames(
 
             for game_id in game_ids:
                 try:
-                    plays_df = scrapePlays(game_id, addGoalReplayData, output_format)
+                    plays_df = _scrape_with_retry(game_id)
                     all_plays.append(plays_df)
                     progress.update(task, advance=1)
                 except Exception as e:
@@ -165,7 +199,7 @@ def scrapeMultipleGames(
     else:
         for game_id in game_ids:
             try:
-                plays_df = scrapePlays(game_id, addGoalReplayData, output_format)
+                plays_df = _scrape_with_retry(game_id)
                 all_plays.append(plays_df)
             except Exception as e:
                 console.print_error(f"Failed to scrape game {game_id}: {e}")
@@ -187,4 +221,3 @@ def scrapeMultipleGames(
     )
 
     return combined
-

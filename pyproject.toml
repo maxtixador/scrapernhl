@@ -1,10 +1,11 @@
 [project]
 name = "scrapernhl"
-version = "0.3.2"
-description = "A comprehensive Python package for scraping and analyzing NHL data with built-in Expected Goals (xG) modeling"
+version = "0.5.0"
+description = "A Python package for scraping and analyzing hockey data across multiple leagues"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Max Tixador", email = "maxtixador@gmail.com"}
 ]
@@ -24,7 +25,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -39,8 +39,11 @@ classifiers = [
 dependencies = [
     "beautifulsoup4>=4.12.0",
     "click>=8.0.0",
+    "hockey-rink>=1.1.4",
     "joblib>=1.3.0",
+    "msgpack>=1.0.0",
     "numpy>=2.0.0",
+    "openpyxl>=3.1.5",
     "pandas>=2.2.3",
     "polars>=1.0.0",
     "requests>=2.31.0",
@@ -59,12 +62,19 @@ notebooks = [
     "playwright>=1.57.0",
     "seaborn>=0.13.2",
 ]
+parquet = [
+    "pyarrow>=17.0.0",
+]
 test = [
     "pytest>=7.0.0",
+    "anyio>=4.0.0",
+    "pyarrow>=17.0.0",
 ]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
+    "anyio>=4.0.0",
+    "pyarrow>=17.0.0",
     "ruff>=0.4.0",
     "mypy>=1.0.0",
     "mkdocs>=1.6.1",
@@ -97,7 +107,7 @@ build-backend = "setuptools.build_meta"
 include = ["scrapernhl*"]
 
 [tool.setuptools.package-data]
-scrapernhl = ["models/*.json", "models/*.pkl"]
+"scrapernhl.nhl" = ["models/*.json", "models/*.pkl"]
 
 
 [tool.pytest.ini_options]
@@ -107,10 +117,13 @@ python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = [
     "--verbose",
+    "-m",
+    "not integration",
 ]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks tests as integration tests",
+    "integration: marks tests that call live external APIs or require network access",
+    "requires_pyarrow: marks tests that require a working pyarrow/polars parquet bridge",
 ]
 
 [tool.ruff]
@@ -136,7 +149,9 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Legacy scraper uses camelCase names (public API — cannot rename without breaking callers)
 # Matrix/linear-algebra variable names (M, S, X, TOI) are domain convention, not bugs
-"scrapernhl/nhl/scraper_legacy.py" = ["N802", "N803", "N806", "B904", "E741", "E701", "E702"]
+"scrapernhl/nhl/scraper_legacy.py" = ["N802", "N803", "N806", "B904", "E741", "E701", "E702", "E402", "F401", "F403"]
+"scrapernhl/nhl/legacy_engine.py" = ["N802", "N803", "N806", "B904", "E741", "E701", "E702", "E402", "F401"]
+"scrapernhl/nhl/legacy_metrics.py" = ["N802", "N803", "N806", "B904", "E741", "E701", "E702"]
 "scrapernhl/nhl/scrapers/*.py" = ["N802", "N803", "B904"]
 "scrapernhl/nhl/analytics.py" = ["N806", "N803", "E741", "B904"]
 # scraper.py __all__ intentionally re-exports names lazy-loaded from scraper_legacy.py
@@ -169,3 +184,20 @@ module = [
     "scrapernhl.enrichment",
 ]
 disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "requests",
+    "requests.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "scrapernhl.client",
+    "scrapernhl.nhl.scraper_legacy",
+    "scrapernhl.nhl.legacy_engine",
+    "scrapernhl.nhl.legacy_metrics",
+    "scrapernhl.nhl.scrapers.*",
+]
+ignore_errors = true

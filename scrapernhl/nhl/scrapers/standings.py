@@ -7,12 +7,12 @@ import polars as pl
 
 from scrapernhl.core.cache import cached
 from scrapernhl.core.http import fetch_json
-from scrapernhl.core.progress import console
+from scrapernhl.core.progress import get_console
 from scrapernhl.core.utils import json_normalize
 
 
-@cached(ttl=1800, cache_key_func=lambda date=None: f"standings_{date or 'default'}")
-def getStandingsData(date: str = None) -> list[dict]:
+@cached(ttl=1800, cache_key_func=lambda date=None, use_rich=None: f"standings_{date or 'default'}")
+def getStandingsData(date: str = None, use_rich: bool | None = None) -> list[dict]:
     """
     Scrapes NHL standings data for a given date.
 
@@ -26,7 +26,7 @@ def getStandingsData(date: str = None) -> list[dict]:
     if date is None:
         date = f"{datetime.now().year - 1}-01-01"
 
-    console.print_info(f"Fetching standings for {date}...")
+    get_console(use_rich=use_rich).print_info(f"Fetching standings for {date}...")
     url = f"https://api-web.nhle.com/v1/standings/{date}"
 
     try:
@@ -51,7 +51,11 @@ def getStandingsData(date: str = None) -> list[dict]:
     ]
 
 
-def scrapeStandings(date: str = None, output_format: str = "pandas") -> pd.DataFrame | pl.DataFrame:
+def scrapeStandings(
+    date: str = None,
+    output_format: str = "pandas",
+    use_rich: bool | None = None,
+) -> pd.DataFrame | pl.DataFrame:
     """
     Scrapes NHL standings data for a given date.
 
@@ -62,5 +66,5 @@ def scrapeStandings(date: str = None, output_format: str = "pandas") -> pd.DataF
     Returns:
     - pd.DataFrame or pl.DataFrame: Standings data with metadata in the specified format.
     """
-    raw_data = getStandingsData(date)
+    raw_data = getStandingsData(date, use_rich=use_rich)
     return json_normalize(raw_data, output_format)

@@ -294,7 +294,7 @@ All silver-layer DataFrames now carry `scraped_at` (ISO-8601 UTC) and `league` c
 automatically — no extra code needed:
 
 ```python
-df = HockeyScraper('nhl').standings(season=20252026)
+df = HockeyScraper('nhl').standings(date='2026-04-17')
 print(df['scraped_at'].iloc[0])  # '2026-03-05T19:46:03.412001+00:00'
 print(df['league'].iloc[0])      # 'nhl'
 ```

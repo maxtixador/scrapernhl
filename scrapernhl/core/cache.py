@@ -44,12 +44,14 @@ import time
 from collections.abc import Callable
 from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, ParamSpec, Protocol, TypeVar, cast
 
 from scrapernhl.core.logging_config import get_logger
 from scrapernhl.exceptions import CacheError
 
 LOG = get_logger(__name__)
+P = ParamSpec("P")
+R_co = TypeVar("R_co", covariant=True)
 
 # Default cache directory
 DEFAULT_CACHE_DIR = Path.home() / ".scrapernhl" / "cache"
@@ -400,6 +402,14 @@ class Cache:
 _global_cache: Cache | None = None
 
 
+class CachedCallable(Protocol[P, R_co]):
+    cache: Cache
+    invalidate_cache: Callable[..., bool]
+
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R_co:
+        ...
+
+
 def get_cache() -> Cache:
     """Get global cache instance.
 
@@ -416,7 +426,7 @@ def cached(
     ttl: int | None = None,
     cache_key_func: Callable[..., str] | None = None,
     cache_instance: Cache | None = None,
-):
+) -> Callable[[Callable[P, R_co]], CachedCallable[P, R_co]]:
     """Decorator to cache function results.
 
     Args:
@@ -436,11 +446,11 @@ def cached(
         ... def getSchedule(season: int):
         ...     return fetch_schedule_from_api(season)
     """
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[P, R_co]) -> CachedCallable[P, R_co]:
         cache = cache_instance or get_cache()
 
         @wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R_co:
             # Generate cache key
             if cache_key_func:
                 cache_key = cache_key_func(*args, **kwargs)
@@ -454,21 +464,28 @@ def cached(
             result = cache.get(cache_key)
             if result is not None:
                 LOG.debug(f"Cache hit for {func.__name__}: {cache_key}")
-                return result
+                return cast(R_co, result)
 
             # Call function and cache result
             LOG.debug(f"Cache miss for {func.__name__}: {cache_key}")
-            result = func(*args, **kwargs)
-            cache.set(cache_key, result, ttl=ttl)
+            computed = func(*args, **kwargs)
+            cache.set(cache_key, computed, ttl=ttl)
 
-            return result
+            return computed
 
         # Add cache management methods to wrapper
-        wrapper.cache = cache
-        wrapper.invalidate_cache = lambda *args, **kwargs: cache.invalidate(
-            cache_key_func(*args, **kwargs) if cache_key_func else f"{func.__name__}"
-        )
+        cached_wrapper = cast(CachedCallable[P, R_co], wrapper)
+        cached_wrapper.cache = cache
 
-        return wrapper
+        def invalidate_cache(*args: P.args, **kwargs: P.kwargs) -> bool:
+            cache_key = (
+                cache_key_func(*args, **kwargs)
+                if cache_key_func
+                else f"{func.__name__}"
+            )
+            return cache.invalidate(cache_key)
+
+        cached_wrapper.invalidate_cache = invalidate_cache
+        return cached_wrapper
 
     return decorator

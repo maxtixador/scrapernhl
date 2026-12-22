@@ -12,7 +12,10 @@ test_env/
 
 # Testing
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 .tox/
 
@@ -33,6 +36,10 @@ docs/examples/cloud-pipeline.md
 
 # VSCode settings
 .vscode/
+
+# Local environment files
+.env
+.env.*
 
 # MacOS files
 .DS_Store
@@ -58,6 +65,11 @@ notebooks/testing_nb.ipynb
 notebooks/bootstrap_data.json
 notebooks/qmjhl_rapm.ipynb
 notebooks/qmjhl_score_effects.ipynb
+notebooks/cole.ipynb
+notebooks/artifacts/
+notebooks/artifacts/**
+notebooks/*scratch*.ipynb
+notebooks/*Scratch*.ipynb
 notebooks/*.csv
 notebooks/*.json
 notebooks/*.parquet

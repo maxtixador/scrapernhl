@@ -15,6 +15,7 @@ Example:
 import logging
 import sys
 from pathlib import Path
+from typing import Any
 
 # Default log format with timestamp, level, module, and message
 DEFAULT_FORMAT = "[%(asctime)s] %(levelname)-8s [%(name)s] %(message)s"
@@ -112,7 +113,7 @@ def setup_logging(
 
     if colored and sys.stdout.isatty():
         # Use colored formatter for terminal
-        console_formatter = ColoredFormatter(log_format, datefmt=DATE_FORMAT)
+        console_formatter: logging.Formatter = ColoredFormatter(log_format, datefmt=DATE_FORMAT)
     else:
         # Use plain formatter for non-terminal or when colors disabled
         console_formatter = logging.Formatter(log_format, datefmt=DATE_FORMAT)
@@ -166,7 +167,7 @@ def get_logger(name: str) -> logging.Logger:
     return logging.getLogger(name)
 
 
-def log_function_call(func_name: str, **kwargs) -> None:
+def log_function_call(func_name: str, **kwargs: Any) -> None:
     """
     Log a function call with parameters (for debugging).
 

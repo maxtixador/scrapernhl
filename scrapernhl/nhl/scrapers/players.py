@@ -18,18 +18,18 @@ import polars as pl
 
 from scrapernhl.core.cache import cached
 from scrapernhl.core.http import fetch_json
-from scrapernhl.core.progress import console
+from scrapernhl.core.progress import get_console
 from scrapernhl.core.utils import json_normalize
 from scrapernhl.exceptions import APIError
 
 
-@cached(ttl=86400, cache_key_func=lambda player_id: f"player_profile_{player_id}")
-def getPlayerProfile(player_id: str | int) -> dict:
+@cached(ttl=86400, cache_key_func=lambda player_id, use_rich=None: f"player_profile_{player_id}")
+def getPlayerProfile(player_id: str | int, use_rich: bool | None = None) -> dict:
     """
     Get detailed player profile information.
 
     Parameters:
-    - player_id: NHL player ID (e.g., 8478402 for Auston Matthews)
+    - player_id: NHL player ID (e.g., 8478402 for Connor McDavid)
 
     Returns:
     - Dict: Player profile including biographical data, current team, etc.
@@ -39,13 +39,13 @@ def getPlayerProfile(player_id: str | int) -> dict:
 
     Examples:
         >>> profile = getPlayerProfile(8478402)
-        >>> print(f"{profile['firstName']} {profile['lastName']}")
-        Auston Matthews
+        >>> print(f"{profile['firstName']['default']} {profile['lastName']['default']}")
+        Connor McDavid
     """
     player_id = str(player_id)
     url = f"https://api-web.nhle.com/v1/player/{player_id}/landing"
 
-    console.print_info(f"Fetching profile for player {player_id}...")
+    get_console(use_rich=use_rich).print_info(f"Fetching profile for player {player_id}...")
 
     try:
         response = fetch_json(url)
@@ -65,10 +65,11 @@ def getPlayerProfile(player_id: str | int) -> dict:
         raise APIError(f"Error fetching player profile for {player_id}: {e}")
 
 
-@cached(ttl=3600, cache_key_func=lambda player_id, season: f"player_stats_{player_id}_{season}")
+@cached(ttl=3600, cache_key_func=lambda player_id, season, use_rich=None: f"player_stats_{player_id}_{season}")
 def getPlayerSeasonStats(
     player_id: str | int,
-    season: str | int = "20232024"
+    season: str | int = "20232024",
+    use_rich: bool | None = None,
 ) -> dict:
     """
     Get player statistics for a specific season.
@@ -90,7 +91,7 @@ def getPlayerSeasonStats(
     # Use landing page which includes season stats
     url = f"https://api-web.nhle.com/v1/player/{player_id}/landing"
 
-    console.print_info(f"Fetching season stats for player {player_id} ({season})...")
+    get_console(use_rich=use_rich).print_info(f"Fetching season stats for player {player_id} ({season})...")
 
     try:
         response = fetch_json(url)
@@ -114,11 +115,12 @@ def getPlayerSeasonStats(
         raise APIError(f"Error fetching season stats for player {player_id}: {e}")
 
 
-@cached(ttl=7200, cache_key_func=lambda player_id, season, game_type: f"player_gamelog_{player_id}_{season}_{game_type}")
+@cached(ttl=7200, cache_key_func=lambda player_id, season, game_type, use_rich=None: f"player_gamelog_{player_id}_{season}_{game_type}")
 def getPlayerGameLog(
     player_id: str | int,
     season: str | int = "20232024",
-    game_type: Literal["2", "3"] = "2"
+    game_type: Literal["2", "3"] = "2",
+    use_rich: bool | None = None,
 ) -> list[dict]:
     """
     Get player game-by-game statistics for a season.
@@ -140,7 +142,7 @@ def getPlayerGameLog(
 
     url = f"https://api-web.nhle.com/v1/player/{player_id}/game-log/{season}/{game_type}"
 
-    console.print_info(f"Fetching game log for player {player_id} ({season})...")
+    get_console(use_rich=use_rich).print_info(f"Fetching game log for player {player_id} ({season})...")
 
     try:
         response = fetch_json(url)
@@ -238,7 +240,8 @@ def scrapeMultiplePlayerStats(
     player_ids: list[str | int],
     season: str | int = "20232024",
     output_format: str = "pandas",
-    show_progress: bool = True
+    show_progress: bool = True,
+    use_rich: bool | None = None,
 ) -> pd.DataFrame | pl.DataFrame:
     """
     Scrape statistics for multiple players with progress tracking.
@@ -261,9 +264,10 @@ def scrapeMultiplePlayerStats(
 
     all_stats = []
     failed_players = []
+    console = get_console(use_rich=use_rich)
 
     if show_progress:
-        with create_progress_bar() as progress:
+        with create_progress_bar(use_rich=use_rich) as progress:
             task = progress.add_task(
                 "[cyan]Scraping player stats...",
                 total=len(player_ids)
@@ -310,10 +314,11 @@ def scrapeMultiplePlayerStats(
     return combined
 
 
-@cached(ttl=3600, cache_key_func=lambda team_abbr, season: f"team_roster_{team_abbr}_{season}")
+@cached(ttl=3600, cache_key_func=lambda team_abbr, season, use_rich=None: f"team_roster_{team_abbr}_{season}")
 def getTeamRoster(
     team_abbr: str,
-    season: str | int = "20232024"
+    season: str | int = "20232024",
+    use_rich: bool | None = None,
 ) -> list[dict]:
     """
     Get full roster for a team in a given season.
@@ -334,7 +339,7 @@ def getTeamRoster(
 
     url = f"https://api-web.nhle.com/v1/roster/{team_abbr}/{season}"
 
-    console.print_info(f"Fetching roster for {team_abbr} ({season})...")
+    get_console(use_rich=use_rich).print_info(f"Fetching roster for {team_abbr} ({season})...")
 
     try:
         response = fetch_json(url)
@@ -394,7 +399,8 @@ def scrapeTeamPlayerStats(
     team_abbr: str,
     season: str | int = "20232024",
     output_format: str = "pandas",
-    show_progress: bool = True
+    show_progress: bool = True,
+    use_rich: bool | None = None,
 ) -> pd.DataFrame | pl.DataFrame:
     """
     Scrape statistics for all players on a team.
@@ -418,7 +424,8 @@ def scrapeTeamPlayerStats(
         >>> print(f"Total players: {len(stats)}")
     """
     # Get roster first
-    roster = getTeamRoster(team_abbr, season)
+    console = get_console(use_rich=use_rich)
+    roster = getTeamRoster(team_abbr, season, use_rich=use_rich)
 
     # Extract player IDs
     player_ids = [p.get('id') for p in roster if p.get('id')]
@@ -432,4 +439,10 @@ def scrapeTeamPlayerStats(
     console.print_info(f"Found {len(player_ids)} players for {team_abbr}")
 
     # Scrape stats for all players
-    return scrapeMultiplePlayerStats(player_ids, season, output_format, show_progress)
+    return scrapeMultiplePlayerStats(
+        player_ids,
+        season,
+        output_format,
+        show_progress,
+        use_rich=use_rich,
+    )

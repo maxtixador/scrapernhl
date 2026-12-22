@@ -130,7 +130,7 @@ print(opponents.head(10))
 
 ```python
 import pandas as pd
-from scrapernhl import HockeyScraper
+from scrapernhl import HockeyScraper, benchmark_feature_engines, build_training_dataset
 
 nhl = HockeyScraper('nhl')
 
@@ -165,6 +165,80 @@ print(summary.sort_values('CF%', ascending=False))
 
 ---
 
+## Dataset Contracts And ML Workflow
+
+```python
+from scrapernhl import HockeyScraper, TrainingDataset, build_training_dataset, list_feature_sets, list_targets
+
+nhl = HockeyScraper('nhl')
+bundles = nhl.scrape_game_bundles([2024020001, 2024020002], include_replay_features=True)
+
+# Strict schema check when you want to validate artifact contracts
+for bundle in bundles:
+    bundle.validate_tables()
+
+print([spec.name for spec in list_feature_sets()])
+print([spec.name for spec in list_targets()])
+
+training = build_training_dataset(
+    bundles,
+    feature_sets=['event', 'score_state', 'replay'],
+    target='next_event_is_goal',
+    include_replay=True,
+)
+
+print(training.features.head())
+print(training.manifest)
+training.to_parquet("artifacts/training_dataset")
+
+loaded = TrainingDataset.from_parquet("artifacts/training_dataset")
+print(loaded.target.head())
+```
+
+```python
+# Benchmark engines before choosing a batch backend
+print(benchmark_feature_engines(bundles, include_replay=True))
+```
+
+```python
+# Or let the client build the training artifact directly from game IDs
+training = nhl.scrape_training_dataset(
+    [2024020001, 2024020002],
+    feature_sets=['event', 'score_state'],
+    target='score_state_change',
+)
+print(training.manifest["feature_sets"])
+
+# Other sequence targets use the same persisted workflow
+next_goal = nhl.scrape_training_dataset(
+    [2024020001, 2024020002],
+    feature_sets=['event', 'score_state'],
+    target='next_event_is_goal',
+)
+print(next_goal.manifest["target"])
+```
+
+The current package still favors `pandas` for NHL event assembly and historical
+feature generation. Use the benchmark helpers to confirm that on your own
+workload before moving a notebook or batch job to a Polars-backed path.
+
+```python
+# Historical NHL on-ice / TOI tables built from game_pbp() under the hood
+historical_analytics = nhl.historical_pbp_analytics(
+    [2024020001, 2024020002, 2024020003],
+    combo_n_team=2,
+    combo_min_toi=30,
+)
+
+print(historical_analytics.toi_by_player_and_strength.head())
+print(historical_analytics.toi_by_player_and_score_state.head())
+print(historical_analytics.team_strength_aggregates.head())
+print(historical_analytics.team_strength_score_state_aggregates.head())
+print(historical_analytics.score_adjusted_team_strength_aggregates.head())
+```
+
+---
+
 ## On-Ice Format Helpers
 
 ```python
@@ -187,20 +261,41 @@ shift_evts = nhl.build_shifts_events(shifts)
 ## Goal Replay Tracking Data
 
 ```python
-from scrapernhl import HockeyScraper, tracking_dict_to_df
+from scrapernhl import (
+    GameBundle,
+    HockeyScraper,
+    build_event_feature_frame,
+    build_historical_feature_frame,
+    build_replay_feature_frame,
+    join_tracking_with_pbp,
+    summarize_tracking_df,
+    tracking_dict_to_df,
+)
 
 nhl = HockeyScraper('nhl')
 
 # Get raw play data with replay URLs attached
-pbp_raw = nhl.scrape_plays(2024020001, add_goal_replay=True)
+pbp = nhl.play_by_play(2024020001)
 
 # Pick the first goal that has a replay URL
-goals = pbp_raw[pbp_raw.get('pptReplayUrl', pd.Series()).notna()]
+goals = pbp[pbp.get('pptReplayUrl', pd.Series()).notna()]
 if not goals.empty:
     replay_url = goals.iloc[0]['pptReplayUrl']
-    replay     = nhl.goal_replay(replay_url)
-    tracking   = tracking_dict_to_df(replay)
-    print(tracking.head())
+    replay = nhl.goal_replay(replay_url)
+    tracking = tracking_dict_to_df(replay)
+    tracking_ready = nhl.goal_replay_df(replay_url)
+    tracking_joined = join_tracking_with_pbp(tracking_ready, pbp, columns=['event', 'period', 'timeInPeriod'])
+    tracking_features = build_replay_feature_frame(tracking_ready)
+    event_features = build_event_feature_frame(pbp)
+    summary = summarize_tracking_df(tracking_ready)
+    bundle = nhl.scrape_game_bundle(2024020001, include_replay_features=True)
+    historical = build_historical_feature_frame([bundle], include_replay=True)
+    print(tracking_joined.head())
+    print(tracking_features.head())
+    print(event_features.head())
+    print(summary.head())
+    print(bundle.table_names)
+    print(historical.head())
 ```
 
 ---

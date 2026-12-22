@@ -68,7 +68,7 @@ These endpoints return **raw HTML** pages (not JSON).  The response body is an H
 | AHL | `https://lscluster.hockeytech.com/feed/index.php` | `ahl` | `ccb91f29d6744675` | `4` | `3` | `hockeytech_a` |
 | PWHL | `https://lscluster.hockeytech.com/feed/index.php` | `pwhl` | `446521baf8c38984` | `1` | `0` | `hockeytech_a` |
 | OHL | `https://lscluster.hockeytech.com/feed/index.php` | `ohl` | `f1aa699db3d81487` | `1` | `1` | `hockeytech_b` |
-| WHL | `https://lscluster.hockeytech.com/feed/index.php` | `whl` | `f1aa699db3d81487` | `7` | `0` | `hockeytech_b` |
+| WHL | `https://lscluster.hockeytech.com/feed/index.php` | `whl` | `f1aa699db3d81487` | `26` | `0` | `hockeytech_b` |
 | QMJHL | `https://cluster.leaguestat.com/feed/index.php` | `lhjmq` | `f322673b6bcae299` | `6` | `0` | `hockeytech_b` |
 
 > **PBP style note:** `hockeytech_a` (AHL/PWHL) uses `feed=statviewfeed&view=gameCenterPlayByPlay`. `hockeytech_b` (OHL/WHL/QMJHL) uses `feed=gc&tab=pxpverbose`.
@@ -102,7 +102,7 @@ Get all season IDs for a league. Season IDs are required for most other non-NHL 
 | AHL | [lscluster…bootstrap…ahl](https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=bootstrap&season=latest&pageName=scorebar&key=ccb91f29d6744675&client_code=ahl&league_id=4&site_id=3) | JSONP | `regularSeasons` / `playoffSeasons` (after JSONP strip) | Default season ID: `90` |
 | PWHL | [lscluster…bootstrap…pwhl](https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=bootstrap&season=latest&pageName=scorebar&key=446521baf8c38984&client_code=pwhl&league_id=1&site_id=0) | JSONP | `regularSeasons` / `playoffSeasons` | Default season ID: `8` |
 | OHL | [lscluster…bootstrap…ohl](https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=bootstrap&season=latest&pageName=scorebar&key=f1aa699db3d81487&client_code=ohl&league_id=1&site_id=1) | JSONP | `regularSeasons` / `playoffSeasons` | Default season ID: `83` |
-| WHL | [lscluster…bootstrap…whl](https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=bootstrap&season=latest&pageName=scorebar&key=f1aa699db3d81487&client_code=whl&league_id=7&site_id=0) | JSONP | `regularSeasons` / `playoffSeasons` | Default season ID: `289` |
+| WHL | [lscluster…bootstrap…whl](https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=bootstrap&season=latest&pageName=scorebar&key=f1aa699db3d81487&client_code=whl&league_id=26&site_id=0) | JSONP | `regularSeasons` / `playoffSeasons` | Default season ID: `289` |
 | QMJHL | [cluster.leaguestat…bootstrap…lhjmq](https://cluster.leaguestat.com/feed/index.php?feed=statviewfeed&view=bootstrap&season=latest&pageName=scorebar&key=f322673b6bcae299&client_code=lhjmq&league_id=6&site_id=0) | JSONP | `regularSeasons` / `playoffSeasons` | Default season ID: `211`. QMJHL bootstrap **never** populates `playoffSeasons` — see gap-scan logic in the library. |
 
 ---

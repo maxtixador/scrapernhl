@@ -141,16 +141,17 @@ LEAGUES: dict[LeagueType, LeagueConfig] = {
         name='WHL',
         client_code='whl',
         api_key=_api_key('SCRAPERNHL_WHL_API_KEY', 'f1aa699db3d81487'),
-        league_id=7,
+        league_id=26,
         site_id=0,
         default_season=289,
         base_url='https://lscluster.hockeytech.com/feed/index.php',
         pbp_style='hockeytech_b',
         canvas_size=(600, 300),
         ot_period_length=300,   # 5-min 3-on-3 OT (regular season)
-        # TODO: WHL used 10-min OT before ~2019; exact first season_id for
-        # the 5-min change is unverified.  Add entry like (266, 300) once
-        # the cutoff season is confirmed.
+        # Verified: CHL moved WHL regular-season OT to 3-on-3 for 2015-16
+        # (WHL season_id 251), but the clock remained 5 minutes.  Older
+        # regular-season data also uses 5-minute OT, so no length history is
+        # needed for game_seconds.
     ),
     'qmjhl': LeagueConfig(
         name='QMJHL',
@@ -163,9 +164,10 @@ LEAGUES: dict[LeagueType, LeagueConfig] = {
         pbp_style='hockeytech_b',
         canvas_size=(600, 300),
         ot_period_length=300,   # 5-min 3-on-3 OT (regular season)
-        # TODO: QMJHL used 10-min OT before ~2019; exact first season_id for
-        # the 5-min change is unverified.  Add entry like (190, 300) once
-        # the cutoff season is confirmed.
+        # Verified: CHL moved QMJHL regular-season OT to 3-on-3 for 2015-16
+        # (QMJHL season_id 181), but the clock remained 5 minutes.  Older
+        # regular-season data also uses 5-minute OT, so no length history is
+        # needed for game_seconds.
     ),
 }
 

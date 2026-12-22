@@ -1,0 +1,56 @@
+{
+  "bundles": [
+    {
+      "league": "nhl",
+      "game_id": "2023020001",
+      "tables": {
+        "pbp": [
+          {
+            "gameId": 2023020001,
+            "eventId": 101,
+            "period": 1,
+            "timeInPeriod": "10:00",
+            "timeRemaining": "10:00",
+            "homeScore": 0,
+            "awayScore": 0,
+            "eventTeam": "MTL",
+            "homeTeam": "MTL",
+            "awayTeam": "TOR",
+            "eventType": "shot-on-goal"
+          },
+          {
+            "gameId": 2023020001,
+            "eventId": 102,
+            "period": 1,
+            "timeInPeriod": "09:56",
+            "timeRemaining": "09:56",
+            "homeScore": 1,
+            "awayScore": 0,
+            "eventTeam": "MTL",
+            "homeTeam": "MTL",
+            "awayTeam": "TOR",
+            "eventType": "goal"
+          },
+          {
+            "gameId": 2023020001,
+            "eventId": 103,
+            "period": 1,
+            "timeInPeriod": "09:40",
+            "timeRemaining": "09:40",
+            "homeScore": 1,
+            "awayScore": 0,
+            "eventTeam": "TOR",
+            "homeTeam": "MTL",
+            "awayTeam": "TOR",
+            "eventType": "takeaway"
+          }
+        ]
+      }
+    }
+  ],
+  "feature_sets": [
+    "event",
+    "score_state"
+  ],
+  "target": "next_event_is_goal"
+}

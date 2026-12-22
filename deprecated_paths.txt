@@ -1,0 +1,8 @@
+# Files that are temporarily allowed to import deprecated NHL compatibility
+# modules. Keep this list shrinking; new imports of scrapernhl.nhl.compat or
+# scrapernhl.nhl.scraper_legacy should fail the CI guard.
+scrapernhl/nhl/__init__.py
+scrapernhl/nhl/legacy_metrics.py
+scrapernhl/nhl/scraper.py
+scrapernhl/nhl/scraper_legacy.py
+scrapernhl/nhl/stages.py

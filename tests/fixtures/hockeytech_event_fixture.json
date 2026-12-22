@@ -1,0 +1,24 @@
+[
+  {
+    "event": "shot",
+    "period": "1",
+    "time": "05:00",
+    "home": true,
+    "x_location": 100,
+    "y_location": 50,
+    "shot_type": "wrist",
+    "shot_quality": "high",
+    "goal_type": "EV"
+  },
+  {
+    "event": "goal",
+    "period": "1",
+    "time": "06:00",
+    "home": true,
+    "x_location": 85,
+    "y_location": 10,
+    "shot_type": "snap",
+    "shot_quality": "high",
+    "goal_type": "EV"
+  }
+]

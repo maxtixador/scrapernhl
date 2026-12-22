@@ -44,6 +44,18 @@ def _make_response(
 # fetch_json
 # ---------------------------------------------------------------------------
 
+def test_goal_replay_http_failure_warns_or_raises(scrapernhl_caplog):
+    from scrapernhl.nhl.scrapers.games import getGoalReplayData
+
+    url = "https://example.com/2023020001/ev1.json"
+    with patch("scrapernhl.nhl.scrapers.games.SESSION.get", return_value=_make_response(503)):
+        assert getGoalReplayData(url) == []
+        assert "HTTP 503" in scrapernhl_caplog.text
+        with pytest.raises(APIError) as exc_info:
+            getGoalReplayData(url, strict=True)
+    assert exc_info.value.status_code == 503
+
+
 class TestFetchJson:
     def test_returns_parsed_dict_on_200(self):
         payload = {"plays": [{"event": "goal"}], "homeTeam": {}}
@@ -181,3 +193,30 @@ class TestFetchHtml:
                 fetch_html("https://example.com/page")
             except APIError as e:
                 assert e.status_code == 503
+
+    def test_retries_transient_request_exception_then_succeeds(self):
+        with patch(
+            "scrapernhl.core.http.SESSION.get",
+            side_effect=[
+                requests.exceptions.RequestException("Response ended prematurely"),
+                _make_response(200, "<html>ok</html>"),
+            ],
+        ) as mock_get:
+            with patch("scrapernhl.core.http.time.sleep") as mock_sleep:
+                result = fetch_html("https://example.com/page", retries=1, retry_delay=0)
+
+        assert result == "<html>ok</html>"
+        assert mock_get.call_count == 2
+        mock_sleep.assert_not_called()
+
+    def test_raises_after_retry_budget_exhausted(self):
+        with patch(
+            "scrapernhl.core.http.SESSION.get",
+            side_effect=requests.exceptions.RequestException("Response ended prematurely"),
+        ) as mock_get:
+            with patch("scrapernhl.core.http.time.sleep") as mock_sleep:
+                with pytest.raises(APIError):
+                    fetch_html("https://example.com/page", retries=2, retry_delay=0)
+
+        assert mock_get.call_count == 3
+        mock_sleep.assert_not_called()

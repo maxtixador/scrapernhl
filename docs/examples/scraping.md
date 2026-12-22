@@ -192,7 +192,7 @@ team_by_code = ahl.get_team_by_code('MIL')
 nhl = HockeyScraper('nhl')
 
 game_ids = [2024020001, 2024020002, 2024020003]
-pbp_all = nhl.scrape_multiple_games(game_ids)
+pbp_all = nhl.scrape_multiple_games(game_ids, max_retries=2, retry_delay=1.0)
 print(f"Total events across {len(game_ids)} games: {len(pbp_all)}")
 print(pbp_all['game_id'].value_counts())
 ```

@@ -17,12 +17,23 @@ Example:
 """
 
 from dataclasses import dataclass, field
+from typing import TypedDict
 
 import pandas as pd
 
 from scrapernhl.core.logging_config import get_logger
 
 LOG = get_logger(__name__)
+
+
+class DataQualityMetrics(TypedDict):
+    schema: str
+    total_rows: int
+    total_columns: int
+    missing_values: dict[str, int]
+    duplicate_rows: int
+    completeness: float
+    empty_strings: list[str]
 
 
 @dataclass
@@ -238,7 +249,7 @@ def standardize_columns(
 def validate_data_quality(
     df: pd.DataFrame,
     schema_name: str
-) -> dict[str, int | float | list[str] | dict[str, int]]:
+) -> DataQualityMetrics:
     """
     Analyze data quality metrics for a DataFrame.
 
@@ -263,7 +274,7 @@ def validate_data_quality(
         >>> if metrics['duplicate_rows'] > 0:
         ...     print(f"Warning: {metrics['duplicate_rows']} duplicate rows")
     """
-    metrics = {
+    metrics: DataQualityMetrics = {
         "schema": schema_name,
         "total_rows": len(df),
         "total_columns": len(df.columns),

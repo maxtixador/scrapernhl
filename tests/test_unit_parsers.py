@@ -1,5 +1,4 @@
 """Unit tests for scrapernhl.parsers — pure functions, no I/O."""
-import pytest
 
 from scrapernhl.parsers import (
     _unpack_hockeytech_a_event,
@@ -10,7 +9,6 @@ from scrapernhl.parsers import (
     parse_standings,
     parse_stats,
 )
-
 
 # ---------------------------------------------------------------------------
 # parse_pbp

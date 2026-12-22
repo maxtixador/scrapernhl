@@ -1,0 +1,47 @@
+{
+  "league": "nhl",
+  "game_id": "2023020001",
+  "tables": {
+    "pbp": [
+      {
+        "gameId": 2023020001,
+        "eventId": 1,
+        "eventType": "faceoff",
+        "event": "FAC",
+        "period": 1,
+        "time_seconds": 30,
+        "game_seconds": 30,
+        "homeScore": 0,
+        "awayScore": 0
+      },
+      {
+        "gameId": 2023020001,
+        "eventId": 2,
+        "eventType": "goal",
+        "event": "GOAL",
+        "period": 1,
+        "time_seconds": 60,
+        "game_seconds": 60,
+        "homeScore": 1,
+        "awayScore": 0
+      }
+    ],
+    "shifts": [
+      {
+        "gameId": 2023020001,
+        "playerId": 101,
+        "period": 1,
+        "teamId": 10
+      }
+    ],
+    "rosters": [
+      {
+        "playerId": 101,
+        "fullName": "Ada Lovelace",
+        "positionCode": "C",
+        "sweaterNumber": "10",
+        "teamId": 10
+      }
+    ]
+  }
+}

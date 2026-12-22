@@ -5,10 +5,18 @@ site_url: https://maxtixador.github.io/scrapernhl/
 repo_url: https://github.com/maxtixador/scrapernhl
 repo_name: maxtixador/scrapernhl
 
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+
 nav:
   - Home: index.md
   - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - Notebook Workflows: notebook-workflows.md
   - API Reference: api.md
+  - Release Checklist: release-checklist.md
   - Examples:
       - CLI Usage: examples/cli.md
       - Scraping Data: examples/scraping.md
@@ -17,10 +25,14 @@ nav:
       - Cloud Pipeline: examples/cloud-pipeline.md
   - About: about.md
   - Announcements:
+      - Version 0.5.0 (pending release): announcements/version-050.md
+      - Version 0.4.0: announcements/version-040.md
+      - Version 0.4.x Roadmap: announcements/version-040-roadmap.md
       - Version 0.3.x: announcements/version-030.md
       - Version 0.1.5: announcements/version-015.md
       - Version 0.1.4: announcements/version-014.md
-      
+extra_css:
+  - stylesheets/extra.css
 
 theme:
   name: material
@@ -60,7 +72,11 @@ markdown_extensions:
   - admonition
   - toc:
       permalink: true
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.details
@@ -85,5 +101,3 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/maxtixador/scrapernhl
-  
-        

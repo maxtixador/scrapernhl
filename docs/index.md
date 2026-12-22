@@ -11,11 +11,24 @@ Hockey (*not only NHL anymore 😀*) data scraping package with advanced analyti
 ScraperNHL is a Python package designed for scraping and analyzing hockey data. This documentation will guide you through the installation, usage, and features of the package.
 
 **Python Version:** 3.10+ (tested on 3.10–3.13)  
-**Current Version:** 0.3.1
+**Prepared Version:** 0.5.0 (pending release)
 
 > **New in 0.3.0:** Complete rewrite — all six leagues now share a single `HockeyScraper` client with a consistent API. League-specific modules are removed. Install footprint reduced from ~650 MB to ~50 MB. See the [migration guide](https://github.com/maxtixador/scrapernhl/blob/master/CHANGELOG.md#migration-guide) for details.
 >
-> **New in 0.3.1:** Bug-fix release — corrects `gameStrength` perspective for away-team shift events, fixes swapped `home_strength`/`away_strength` columns, fixes `parse_schedule` `IndexError` on empty API responses, and resolves a zone-start pandas length-mismatch crash.
+> **New in 0.4.0:** NHL replay tracking is now much more analysis-ready. `goal_replay_df()` enriches replay rows with roster, event, team-side, attacking-direction, and zone context; `goal_replay_with_pbp()` joins replay rows back to PBP by `event_id`; and `goal_replay_summary()` gives one-row-per-entity summaries for notebook exploration.
+>
+> **Prepared for 0.5.0:** Stronger validation, more consistent public columns, replay and dataset fixes, and updated notebooks. See the [release announcement](announcements/version-050.md).
+
+## Structure At A Glance
+
+If you are contributing or planning larger workflows, read [Architecture](architecture.md) early. It documents:
+
+- which modules are canonical
+- how `HockeyScraper`, bundles, replay helpers, and the NHL pipeline interact
+- where dataframe contracts and schema versions are defined
+- which legacy paths are compatibility-only and should not gain new behavior
+
+If you are using the package interactively, read [Notebook Workflows](notebook-workflows.md) next. It explains which public function to start with, when to switch to bundles or replay helpers, and what naming contract to expect from public DataFrames.
 
 ## Installation
 
@@ -58,7 +71,7 @@ Or with the functional one-liner API:
 from scrapernhl import scrape
 
 pbp      = scrape('ahl', 'pbp', game_id=1027781)
-standings = scrape('nhl', 'standings', season=20232024)
+standings = scrape('nhl', 'standings', date='2024-04-18')
 ```
 
 ## Features
@@ -104,6 +117,8 @@ standings = scrape('nhl', 'standings', season=20232024)
 ### Getting Started
 - [Getting Started](getting-started.md) - Installation and setup
 - [API Reference](api.md) - Complete API documentation for all leagues
+- [Notebook Workflows](notebook-workflows.md) - Canonical interactive analysis paths
+- [Release Checklist](release-checklist.md) - Final gate before tagging and publishing
 
 ### Examples
 - [CLI Examples](examples/cli.md) - Command-line usage
@@ -115,6 +130,4 @@ standings = scrape('nhl', 'standings', season=20232024)
 - [GitHub Repository](https://github.com/maxtixador/scrapernhl)
 - [PyPI Package](https://pypi.org/project/scrapernhl/)
 - [Changelog](https://github.com/maxtixador/scrapernhl/blob/master/CHANGELOG.md)
-- [Announcements](announcements/version-030.md) - Latest news and updates
-
-
+- [Announcements](announcements/version-040.md) - Latest news and updates

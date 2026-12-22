@@ -1,7 +1,9 @@
 """http.py : HTTP utilities for fetching NHL data with retry logic and session management."""
 
 import asyncio
+import time
 from datetime import datetime, timezone
+from typing import Any, cast
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -46,7 +48,40 @@ def _get_session() -> requests.Session:
 SESSION = _get_session()
 
 
-def fetch_json(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict:
+def _sleep_before_retry(attempt: int, retry_delay: float) -> None:
+    """Sleep before the next request attempt using linear backoff."""
+    if retry_delay <= 0:
+        return
+    time.sleep(retry_delay * attempt)
+
+
+def _should_retry_request_error(error: requests.exceptions.RequestException) -> bool:
+    """Return True when the error is likely transient and worth retrying."""
+    if isinstance(
+        error,
+        requests.exceptions.Timeout
+        | requests.exceptions.ConnectionError
+        | requests.exceptions.ChunkedEncodingError,
+    ):
+        return True
+
+    message = str(error).lower()
+    transient_markers = (
+        "response ended prematurely",
+        "remote end closed connection",
+        "connection reset",
+        "temporarily unavailable",
+        "incomplete read",
+    )
+    return any(marker in message for marker in transient_markers)
+
+
+def fetch_json(
+    url: str,
+    timeout: int = DEFAULT_TIMEOUT,
+    retries: int = 0,
+    retry_delay: float = 0.5,
+) -> dict[str, Any]:
     """
     Fetch JSON data from a URL with retry logic.
 
@@ -61,44 +96,62 @@ def fetch_json(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict:
         APIError: If request fails
         RateLimitError: If rate limit is exceeded
     """
-    try:
-        log_api_request(url, "GET")
-        resp = SESSION.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
+    for attempt in range(1, retries + 2):
+        try:
+            log_api_request(url, "GET")
+            resp = SESSION.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
 
-        # Check for rate limiting
-        if resp.status_code == 429:
-            retry_after = resp.headers.get("Retry-After")
-            retry_seconds = int(retry_after) if retry_after else None
+            # Check for rate limiting
+            if resp.status_code == 429:
+                retry_after = resp.headers.get("Retry-After")
+                retry_seconds = int(retry_after) if retry_after else None
+                log_api_request(url, "GET", resp.status_code)
+                raise RateLimitError(
+                    f"Rate limit exceeded for {url}",
+                    retry_after=retry_seconds
+                )
+
+            resp.raise_for_status()
             log_api_request(url, "GET", resp.status_code)
-            raise RateLimitError(
-                f"Rate limit exceeded for {url}",
-                retry_after=retry_seconds
-            )
+            return cast(dict[str, Any], resp.json())
 
-        resp.raise_for_status()
-        log_api_request(url, "GET", resp.status_code)
-        return resp.json()
+        except RateLimitError:
+            raise
 
-    except RateLimitError:
-        raise  # Re-raise rate limit errors
+        except requests.exceptions.HTTPError as e:
+            LOG.error(f"HTTP error fetching {url}: {e}")
+            raise APIError(
+                f"HTTP error: {e}",
+                status_code=e.response.status_code if e.response else None
+            ) from e
 
-    except requests.exceptions.HTTPError as e:
-        LOG.error(f"HTTP error fetching {url}: {e}")
-        raise APIError(
-            f"HTTP error: {e}",
-            status_code=e.response.status_code if e.response else None
-        ) from e
+        except requests.exceptions.RequestException as e:
+            if attempt <= retries and _should_retry_request_error(e):
+                LOG.warning(
+                    "Retrying JSON fetch for %s after transient error (attempt %d/%d): %s",
+                    url,
+                    attempt,
+                    retries + 1,
+                    e,
+                )
+                _sleep_before_retry(attempt, retry_delay)
+                continue
+            LOG.error(f"Request failed for {url}: {e}")
+            raise APIError(f"Request failed: {e}") from e
 
-    except requests.exceptions.RequestException as e:
-        LOG.error(f"Request failed for {url}: {e}")
-        raise APIError(f"Request failed: {e}") from e
+        except Exception as e:
+            LOG.error(f"Unexpected error fetching {url}: {e}")
+            raise APIError(f"Unexpected error: {e}") from e
 
-    except Exception as e:
-        LOG.error(f"Unexpected error fetching {url}: {e}")
-        raise APIError(f"Unexpected error: {e}") from e
+    raise APIError(f"Request failed: exhausted retries for {url}")
 
 
-def fetch_raw(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict:
+def fetch_raw(
+    url: str,
+    timeout: int = DEFAULT_TIMEOUT,
+    retries: int = 0,
+    retry_delay: float = 0.5,
+) -> dict[str, Any]:
     """Fetch the raw HTTP response body from a URL with the same retry logic as fetch_json.
 
     Returns a bronze-layer record containing the unmodified wire payload and
@@ -121,50 +174,68 @@ def fetch_raw(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict:
         APIError: If the request fails
         RateLimitError: If rate limit is exceeded
     """
-    try:
-        log_api_request(url, "GET")
-        resp = SESSION.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
+    for attempt in range(1, retries + 2):
+        try:
+            log_api_request(url, "GET")
+            resp = SESSION.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
 
-        if resp.status_code == 429:
-            retry_after = resp.headers.get("Retry-After")
-            retry_seconds = int(retry_after) if retry_after else None
+            if resp.status_code == 429:
+                retry_after = resp.headers.get("Retry-After")
+                retry_seconds = int(retry_after) if retry_after else None
+                log_api_request(url, "GET", resp.status_code)
+                raise RateLimitError(
+                    f"Rate limit exceeded for {url}",
+                    retry_after=retry_seconds,
+                )
+
+            resp.raise_for_status()
             log_api_request(url, "GET", resp.status_code)
-            raise RateLimitError(
-                f"Rate limit exceeded for {url}",
-                retry_after=retry_seconds,
-            )
 
-        resp.raise_for_status()
-        log_api_request(url, "GET", resp.status_code)
+            return {
+                "url": url,
+                "raw_text": resp.text,
+                "scraped_at": datetime.now(timezone.utc).isoformat(),
+                "content_type": resp.headers.get("Content-Type", ""),
+                "status_code": resp.status_code,
+            }
 
-        return {
-            "url": url,
-            "raw_text": resp.text,
-            "scraped_at": datetime.now(timezone.utc).isoformat(),
-            "content_type": resp.headers.get("Content-Type", ""),
-            "status_code": resp.status_code,
-        }
+        except RateLimitError:
+            raise
 
-    except RateLimitError:
-        raise
+        except requests.exceptions.HTTPError as e:
+            LOG.error(f"HTTP error fetching {url}: {e}")
+            raise APIError(
+                f"HTTP error: {e}",
+                status_code=e.response.status_code if e.response else None,
+            ) from e
 
-    except requests.exceptions.HTTPError as e:
-        LOG.error(f"HTTP error fetching {url}: {e}")
-        raise APIError(
-            f"HTTP error: {e}",
-            status_code=e.response.status_code if e.response else None,
-        ) from e
+        except requests.exceptions.RequestException as e:
+            if attempt <= retries and _should_retry_request_error(e):
+                LOG.warning(
+                    "Retrying raw fetch for %s after transient error (attempt %d/%d): %s",
+                    url,
+                    attempt,
+                    retries + 1,
+                    e,
+                )
+                _sleep_before_retry(attempt, retry_delay)
+                continue
+            LOG.error(f"Request failed for {url}: {e}")
+            raise APIError(f"Request failed: {e}") from e
 
-    except requests.exceptions.RequestException as e:
-        LOG.error(f"Request failed for {url}: {e}")
-        raise APIError(f"Request failed: {e}") from e
+        except Exception as e:
+            LOG.error(f"Unexpected error fetching {url}: {e}")
+            raise APIError(f"Unexpected error: {e}") from e
 
-    except Exception as e:
-        LOG.error(f"Unexpected error fetching {url}: {e}")
-        raise APIError(f"Unexpected error: {e}") from e
+    raise APIError(f"Request failed: exhausted retries for {url}")
 
 
-def fetch_html(url: str, timeout: int = DEFAULT_TIMEOUT) -> str:
+def fetch_html(
+    url: str,
+    timeout: int = DEFAULT_TIMEOUT,
+    retries: int = 1,
+    retry_delay: float = 0.5,
+) -> str:
     """
     Fetch HTML content from a URL with retry logic.
 
@@ -178,22 +249,35 @@ def fetch_html(url: str, timeout: int = DEFAULT_TIMEOUT) -> str:
     Raises:
         APIError: If the request fails
     """
-    try:
-        resp = SESSION.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
-        resp.raise_for_status()
-        return resp.text
-    except requests.exceptions.HTTPError as e:
-        LOG.error(f"HTTP error fetching HTML from {url}: {e}")
-        raise APIError(
-            f"HTTP error: {e}",
-            status_code=e.response.status_code if e.response else None,
-        ) from e
-    except requests.exceptions.RequestException as e:
-        LOG.error(f"Failed to fetch HTML from {url}: {e}")
-        raise APIError(f"Request failed: {e}") from e
-    except Exception as e:
-        LOG.error(f"Unexpected error fetching HTML from {url}: {e}")
-        raise APIError(f"Unexpected error: {e}") from e
+    for attempt in range(1, retries + 2):
+        try:
+            resp = SESSION.get(url, headers=DEFAULT_HEADERS, timeout=timeout)
+            resp.raise_for_status()
+            return cast(str, resp.text)
+        except requests.exceptions.HTTPError as e:
+            LOG.error(f"HTTP error fetching HTML from {url}: {e}")
+            raise APIError(
+                f"HTTP error: {e}",
+                status_code=e.response.status_code if e.response else None,
+            ) from e
+        except requests.exceptions.RequestException as e:
+            if attempt <= retries and _should_retry_request_error(e):
+                LOG.warning(
+                    "Retrying HTML fetch for %s after transient error (attempt %d/%d): %s",
+                    url,
+                    attempt,
+                    retries + 1,
+                    e,
+                )
+                _sleep_before_retry(attempt, retry_delay)
+                continue
+            LOG.error(f"Failed to fetch HTML from {url}: {e}")
+            raise APIError(f"Request failed: {e}") from e
+        except Exception as e:
+            LOG.error(f"Unexpected error fetching HTML from {url}: {e}")
+            raise APIError(f"Unexpected error: {e}") from e
+
+    raise APIError(f"Request failed: exhausted retries for {url}")
 
 
 async def fetch_html_async(url: str, timeout: int = DEFAULT_TIMEOUT) -> str:
@@ -213,7 +297,7 @@ async def fetch_html_async(url: str, timeout: int = DEFAULT_TIMEOUT) -> str:
     return await asyncio.to_thread(fetch_html, url, timeout)
 
 
-async def fetch_json_async(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict:
+async def fetch_json_async(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict[str, Any]:
     """
     Async wrapper around fetch_json using a background thread.
 

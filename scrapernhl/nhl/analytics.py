@@ -11,16 +11,60 @@ This module provides high-level analytics functions for:
 All functions work with pandas or polars DataFrames.
 """
 
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import polars as pl
 
 from scrapernhl.core.logging_config import get_logger
-from scrapernhl.core.progress import console
+from scrapernhl.core.progress import get_console
 from scrapernhl.exceptions import DataValidationError
 
 LOG = get_logger(__name__)
+
+_CANONICAL_SCORE_EFFECT_LABELS: dict[str, str] = {
+    "shot": "shot-on-goal",
+    "miss": "missed-shot",
+    "block": "blocked-shot",
+    "fac": "faceoff",
+    "penl": "penalty",
+    "give": "giveaway",
+    "take": "takeaway",
+}
+
+
+def _resolve_event_col(df: pd.DataFrame) -> str:
+    """Return the best public event column available on a play-by-play frame."""
+    for column in ("event", "eventType", "Event", "typeDescKey", "type_desc_key"):
+        if column in df.columns:
+            return column
+    raise DataValidationError(
+        "Required columns missing",
+        missing_columns=["eventType"],
+    )
+
+
+def _resolve_team_col(df: pd.DataFrame) -> str:
+    """Return the best public event-team column available on a play-by-play frame."""
+    for column in ("eventTeam", "eventOwnerTeam"):
+        if column in df.columns:
+            return column
+    raise DataValidationError(
+        "Required columns missing",
+        missing_columns=["eventTeam"],
+    )
+
+
+def _resolve_score_diff_col(df: pd.DataFrame, preferred: str = "scoreDiff") -> str:
+    """Return the score differential column, preferring canonical names."""
+    for column in (preferred, "score_diff_for", "scoreDiff"):
+        if column in df.columns:
+            return column
+    raise DataValidationError(
+        "Required columns missing",
+        missing_columns=["score_diff_for"],
+    )
 
 
 def _normalize_event_type(event: str) -> str:
@@ -68,7 +112,7 @@ def _normalize_event_type(event: str) -> str:
         'faceoff win': 'faceoff',
     }
 
-    return event_map.get(event_lower, event_lower)
+    return event_map.get(event_lower, _CANONICAL_SCORE_EFFECT_LABELS.get(event_lower, event_lower))
 
 
 def calculate_shot_distance(x: float, y: float, goal_x: float = 89.0) -> float:
@@ -82,7 +126,7 @@ def calculate_shot_distance(x: float, y: float, goal_x: float = 89.0) -> float:
     Returns:
         Distance in feet
     """
-    return np.sqrt((x - goal_x)**2 + y**2)
+    return float(np.sqrt((x - goal_x)**2 + y**2))
 
 
 def calculate_shot_angle(x: float, y: float, goal_x: float = 89.0) -> float:
@@ -98,7 +142,7 @@ def calculate_shot_angle(x: float, y: float, goal_x: float = 89.0) -> float:
     """
     dx = goal_x - x
     angle = np.degrees(np.arctan2(y, dx))
-    return angle
+    return float(angle)
 
 
 def identify_scoring_chances(
@@ -133,7 +177,7 @@ def identify_scoring_chances(
         # Convert to pandas for processing
         df_pd = df.to_pandas()
     else:
-        df_pd = df.copy()
+        df_pd = df.copy() if isinstance(df, pd.DataFrame) else pd.DataFrame(df)
 
     # Validate required columns
     if distance_col not in df_pd.columns or angle_col not in df_pd.columns:
@@ -143,13 +187,11 @@ def identify_scoring_chances(
         )
 
     # Determine event type column
-    event_col = 'Event' if 'Event' in df_pd.columns else 'typeDescKey'
+    event_col = _resolve_event_col(df_pd)
 
     # Only classify shots/goals/misses
-    if event_col == 'Event':
-        shot_mask = df_pd['Event'].isin(['SHOT', 'GOAL', 'MISS'])
-    else:
-        shot_mask = df_pd['typeDescKey'].isin(['shot-on-goal', 'goal', 'missed-shot'])
+    normalized_event = df_pd[event_col].apply(_normalize_event_type)
+    shot_mask = normalized_event.isin(['shot-on-goal', 'goal', 'missed-shot'])
 
     # Calculate scoring chance only for shots
     def classify_shot(row):
@@ -176,9 +218,9 @@ def identify_scoring_chances(
 def calculate_corsi(
     df: pd.DataFrame | pl.DataFrame,
     team: str,
-    event_col: str = "Event",
+    event_col: str = "eventType",
     team_col: str = "eventTeam"
-) -> dict[str, int]:
+) -> dict[str, float]:
     """Calculate Corsi (shot attempts) for a team.
 
     Corsi = Shots + Missed Shots + Blocked Shots
@@ -186,8 +228,8 @@ def calculate_corsi(
     Args:
         df: DataFrame with event data
         team: Team abbreviation
-        event_col: Column with event types (default "Event" from scrape_game)
-        team_col: Column with team that generated event (default "eventTeam" from scrape_game)
+        event_col: Column with event types (canonical default: "eventType")
+        team_col: Column with team that generated event (canonical default: "eventTeam")
 
     Returns:
         Dictionary with corsi_for, corsi_against, corsi_differential
@@ -197,15 +239,13 @@ def calculate_corsi(
     if is_polars:
         df_pd = df.to_pandas()
     else:
-        df_pd = df
+        df_pd = df.copy() if isinstance(df, pd.DataFrame) else pd.DataFrame(df)
 
     # Check which column names exist
     if event_col not in df_pd.columns:
-        # Try alternative column name
-        event_col = 'typeDescKey' if 'typeDescKey' in df_pd.columns else event_col
+        event_col = _resolve_event_col(df_pd)
     if team_col not in df_pd.columns:
-        # Try alternative column name
-        team_col = 'eventOwnerTeam' if 'eventOwnerTeam' in df_pd.columns else team_col
+        team_col = _resolve_team_col(df_pd)
 
     # Normalize event types
     df_pd = df_pd.copy()
@@ -230,9 +270,9 @@ def calculate_corsi(
 def calculate_fenwick(
     df: pd.DataFrame | pl.DataFrame,
     team: str,
-    event_col: str = "Event",
+    event_col: str = "eventType",
     team_col: str = "eventTeam"
-) -> dict[str, int]:
+) -> dict[str, float]:
     """Calculate Fenwick (unblocked shot attempts) for a team.
 
     Fenwick = Shots + Missed Shots (excludes blocked shots)
@@ -240,8 +280,8 @@ def calculate_fenwick(
     Args:
         df: DataFrame with event data
         team: Team abbreviation
-        event_col: Column with event types (default "Event" from scrape_game)
-        team_col: Column with team that generated event (default "eventTeam" from scrape_game)
+        event_col: Column with event types (canonical default: "eventType")
+        team_col: Column with team that generated event (canonical default: "eventTeam")
 
     Returns:
         Dictionary with fenwick_for, fenwick_against, fenwick_differential
@@ -251,15 +291,13 @@ def calculate_fenwick(
     if is_polars:
         df_pd = df.to_pandas()
     else:
-        df_pd = df
+        df_pd = df.copy() if isinstance(df, pd.DataFrame) else pd.DataFrame(df)
 
     # Check which column names exist
     if event_col not in df_pd.columns:
-        # Try alternative column name
-        event_col = 'typeDescKey' if 'typeDescKey' in df_pd.columns else event_col
+        event_col = _resolve_event_col(df_pd)
     if team_col not in df_pd.columns:
-        # Try alternative column name
-        team_col = 'eventOwnerTeam' if 'eventOwnerTeam' in df_pd.columns else team_col
+        team_col = _resolve_team_col(df_pd)
 
     # Normalize event types
     df_pd = df_pd.copy()
@@ -383,7 +421,7 @@ def calculate_team_stats_summary(
     plays_df: pd.DataFrame | pl.DataFrame,
     team: str,
     include_advanced: bool = True
-) -> dict[str, any]:
+) -> dict[str, Any]:
     """Calculate comprehensive team statistics summary.
 
     Args:
@@ -399,13 +437,13 @@ def calculate_team_stats_summary(
     if is_polars:
         df_pd = plays_df.to_pandas()
     else:
-        df_pd = plays_df
+        df_pd = plays_df.copy() if isinstance(plays_df, pd.DataFrame) else pd.DataFrame(plays_df)
 
-    stats = {}
+    stats: dict[str, Any] = {}
 
     # Determine which column names to use
-    event_col = 'Event' if 'Event' in df_pd.columns else 'typeDescKey'
-    team_col = 'eventTeam' if 'eventTeam' in df_pd.columns else 'eventOwnerTeam'
+    event_col = _resolve_event_col(df_pd)
+    team_col = _resolve_team_col(df_pd)
 
     # Normalize event types
     df_pd = df_pd.copy()
@@ -442,7 +480,7 @@ def calculate_player_stats_summary(
     plays_df: pd.DataFrame | pl.DataFrame,
     shifts_df: pd.DataFrame | pl.DataFrame | None,
     player_id: str | int
-) -> dict[str, any]:
+) -> dict[str, Any]:
     """Calculate comprehensive player statistics summary.
 
     Args:
@@ -458,20 +496,26 @@ def calculate_player_stats_summary(
     if is_polars:
         df_pd = plays_df.to_pandas()
     else:
-        df_pd = plays_df
+        df_pd = plays_df.copy() if isinstance(plays_df, pd.DataFrame) else pd.DataFrame(plays_df)
 
-    stats = {'player_id': str(player_id)}
+    stats: dict[str, Any] = {'player_id': str(player_id)}
 
     # Basic event stats
     if 'details.eventOwnerPlayerId' in df_pd.columns:
         player_events = df_pd[df_pd['details.eventOwnerPlayerId'] == str(player_id)]
+    elif "player1Id" in df_pd.columns:
+        player_events = df_pd[pd.to_numeric(df_pd["player1Id"], errors="coerce") == int(player_id)]
+    else:
+        player_events = pd.DataFrame()
 
-        if 'typeDescKey' in player_events.columns:
-            stats['goals'] = len(player_events[player_events['typeDescKey'] == 'goal'])
-            stats['shots'] = len(player_events[player_events['typeDescKey'] == 'shot-on-goal'])
-            stats['hits'] = len(player_events[player_events['typeDescKey'] == 'hit'])
-            stats['takeaways'] = len(player_events[player_events['typeDescKey'] == 'takeaway'])
-            stats['giveaways'] = len(player_events[player_events['typeDescKey'] == 'giveaway'])
+    if not player_events.empty:
+        event_col = _resolve_event_col(player_events)
+        normalized_event = player_events[event_col].apply(_normalize_event_type)
+        stats['goals'] = int(normalized_event.eq('goal').sum())
+        stats['shots'] = int(normalized_event.eq('shot-on-goal').sum())
+        stats['hits'] = int(normalized_event.eq('hit').sum())
+        stats['takeaways'] = int(normalized_event.eq('takeaway').sum())
+        stats['giveaways'] = int(normalized_event.eq('giveaway').sum())
 
     # Shift stats
     if shifts_df is not None:
@@ -487,8 +531,8 @@ def calculate_player_stats_summary(
 def calculate_score_effects(
     df: pd.DataFrame | pl.DataFrame,
     team: str,
-    score_diff_col: str = "scoreDiff"
-) -> dict[str, dict]:
+    score_diff_col: str = "score_diff_for"
+) -> dict[str, dict[str, Any]]:
     """Analyze team performance by score differential.
 
     Args:
@@ -504,11 +548,13 @@ def calculate_score_effects(
     if is_polars:
         df_pd = df.to_pandas()
     else:
-        df_pd = df
+        df_pd = df.copy() if isinstance(df, pd.DataFrame) else pd.DataFrame(df)
 
-    results = {}
+    results: dict[str, dict[str, Any]] = {}
 
     # Define score situations
+    score_diff_col = _resolve_score_diff_col(df_pd, preferred=score_diff_col)
+
     situations = {
         'trailing': df_pd[score_diff_col] < -1,
         'down_one': df_pd[score_diff_col] == -1,
@@ -530,7 +576,7 @@ def calculate_score_effects(
 
 def analyze_shooting_patterns(
     df: pd.DataFrame | pl.DataFrame,
-    distance_bins: list[tuple[float, float]] = None,
+    distance_bins: list[tuple[float, float]] | None = None,
     x_col: str = "details.xCoord",
     y_col: str = "details.yCoord"
 ) -> pd.DataFrame:
@@ -552,17 +598,12 @@ def analyze_shooting_patterns(
     if is_polars:
         df_pd = df.to_pandas()
     else:
-        df_pd = df.copy()
+        df_pd = df.copy() if isinstance(df, pd.DataFrame) else pd.DataFrame(df)
 
     # Filter to shots only - handle both event type formats
-    event_type_col = 'Event' if 'Event' in df_pd.columns else 'typeDescKey'
-
-    if event_type_col == 'Event':
-        # scrape_game format: uppercase SHOT, GOAL, MISS
-        shots = df_pd[df_pd['Event'].isin(['SHOT', 'GOAL', 'MISS'])].copy()
-    else:
-        # Legacy format: lowercase hyphenated
-        shots = df_pd[df_pd['typeDescKey'].isin(['shot-on-goal', 'goal', 'missed-shot'])].copy()
+    event_type_col = _resolve_event_col(df_pd)
+    normalized_event = df_pd[event_type_col].apply(_normalize_event_type)
+    shots = df_pd[normalized_event.isin(['shot-on-goal', 'goal', 'missed-shot'])].copy()
 
     # Calculate distance if not present
     if 'distanceFromGoal' not in shots.columns and x_col in shots.columns and y_col in shots.columns:
@@ -578,10 +619,7 @@ def analyze_shooting_patterns(
 
         total_shots = len(bin_shots)
         # Check for goal in the correct column
-        if event_type_col == 'Event':
-            goals = len(bin_shots[bin_shots['Event'] == 'GOAL'])
-        else:
-            goals = len(bin_shots[bin_shots['typeDescKey'] == 'goal'])
+        goals = int(bin_shots[event_type_col].apply(_normalize_event_type).eq('goal').sum())
 
         results.append({
             'distance_range': f"{min_dist}-{max_dist}ft",
@@ -597,7 +635,8 @@ def create_analytics_report(
     plays_df: pd.DataFrame | pl.DataFrame,
     shifts_df: pd.DataFrame | pl.DataFrame | None,
     team: str,
-    output_format: str = "dict"
+    output_format: str = "dict",
+    use_rich: bool | None = None,
 ) -> dict | pd.DataFrame:
     """Create comprehensive analytics report for a team.
 
@@ -610,6 +649,12 @@ def create_analytics_report(
     Returns:
         Comprehensive analytics report
     """
+    if isinstance(plays_df, pl.DataFrame):
+        plays_pd = plays_df.to_pandas()
+    else:
+        plays_pd = plays_df.copy() if isinstance(plays_df, pd.DataFrame) else pd.DataFrame(plays_df)
+
+    console = get_console(use_rich=use_rich)
     console.print_info(f"Generating analytics report for {team}...")
 
     report = {
@@ -618,16 +663,15 @@ def create_analytics_report(
     }
 
     # Team stats
-    report['team_stats'] = calculate_team_stats_summary(plays_df, team, include_advanced=True)
+    report['team_stats'] = calculate_team_stats_summary(plays_pd, team, include_advanced=True)
 
     # Score effects
-    if 'scoreDiff' in plays_df.columns:
-        report['score_effects'] = calculate_score_effects(plays_df, team)
+    if "score_diff_for" in plays_pd.columns or "scoreDiff" in plays_pd.columns:
+        report['score_effects'] = calculate_score_effects(plays_pd, team)
 
     # Shooting patterns - filter to team's events only
-    # Determine event team column
-    event_team_col = 'eventTeam' if 'eventTeam' in plays_df.columns else 'eventOwnerTeam'
-    team_plays = plays_df[plays_df[event_team_col] == team]
+    event_team_col = _resolve_team_col(plays_pd)
+    team_plays = plays_pd[plays_pd[event_team_col] == team]
     report['shooting_patterns'] = analyze_shooting_patterns(team_plays).to_dict('records')
 
     console.print_success("Analytics report generated")

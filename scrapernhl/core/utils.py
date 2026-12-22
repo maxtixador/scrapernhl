@@ -1,6 +1,7 @@
 """utils.py : Utility functions for NHL data scraping."""
 
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -222,6 +223,17 @@ def add_on_event_shift_start_qualifiers(
     # to multiple rows, making .values assignment in the caller length-mismatch.
     f = f.drop_duplicates(subset=[game_col, period_col, pbp_time_col], keep="first")
 
+    # Align game_col dtype between on_events and f to avoid pandas merge errors
+    # when one side has int64 and the other has object (e.g. str game IDs).
+    if game_col in on_events.columns and game_col in f.columns:
+        if on_events[game_col].dtype != f[game_col].dtype:
+            try:
+                f[game_col] = f[game_col].astype(on_events[game_col].dtype)
+            except (ValueError, TypeError):
+                f[game_col] = f[game_col].astype(str)
+                on_events = on_events.copy()
+                on_events[game_col] = on_events[game_col].astype(str)
+
     # Check if on_events already has coordinate columns
     # If so, we need to handle suffix collision
     has_coords = pbp_x_col in on_events.columns or pbp_y_col in on_events.columns
@@ -353,7 +365,8 @@ def add_on_event_shift_start_qualifiers_simplified(
         is_zs & ~(oz | dz)
     ]
     choices = ['OZS', 'DZS', 'NZS']
-    out['start_zone'] = np.select(conditions, choices, default=None)
+    start_zone = np.select(conditions, choices, default="")
+    out['start_zone'] = pd.Series(start_zone, index=out.index).replace("", np.nan)
 
     # Clean up merge column
     if pbp_time_col in out.columns and pbp_time_col != start_time_col:
@@ -366,8 +379,8 @@ def add_on_event_shift_start_qualifiers_simplified(
 def process_multiple_games(
     on_events: pd.DataFrame,
     pbp: pd.DataFrame,
-    game_ids: list | None = None,
-    **kwargs
+    game_ids: list[Any] | None = None,
+    **kwargs: Any,
 ) -> pd.DataFrame:
     """
     Process multiple games efficiently.

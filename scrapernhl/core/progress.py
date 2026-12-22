@@ -33,6 +33,7 @@ Version: 0.1.4
 """
 
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any, Union
 
@@ -80,20 +81,26 @@ class ConsoleWrapper:
         >>> console.print_error("Something went wrong")
     """
 
-    def __init__(self, force_terminal: bool | None = None):
+    def __init__(
+        self,
+        force_terminal: bool | None = None,
+        use_rich: bool | None = None,
+    ):
         """Initialize console wrapper.
 
         Args:
             force_terminal: Force terminal mode. If None, auto-detect.
+            use_rich: Explicitly enable/disable Rich. If None, auto-detect.
         """
-        self.use_rich = RICH_AVAILABLE
+        self.use_rich = RICH_AVAILABLE if use_rich is None else (bool(use_rich) and RICH_AVAILABLE)
+        self.console: Any
         if self.use_rich:
             self.console = Console(force_terminal=force_terminal)
         else:
             self.console = None
             LOG.debug("Rich not available, using fallback print")
 
-    def print(self, *args, **kwargs) -> None:
+    def print(self, *args: Any, **kwargs: Any) -> None:
         """Print with Rich styling if available, fallback to standard print.
 
         Args:
@@ -154,7 +161,7 @@ class ConsoleWrapper:
         else:
             print(f"ℹ {message}")
 
-    def rule(self, title: str = "", **kwargs) -> None:
+    def rule(self, title: str = "", **kwargs: Any) -> None:
         """Print a horizontal rule with optional title.
 
         Args:
@@ -169,7 +176,7 @@ class ConsoleWrapper:
                 print(f" {title} ".center(80, '='))
             print(f"{'=' * 80}\n")
 
-    def status(self, message: str):
+    def status(self, message: str) -> Any:
         """Create a status context manager (spinner).
 
         Args:
@@ -183,7 +190,7 @@ class ConsoleWrapper:
         else:
             # Simple fallback
             @contextmanager
-            def _fallback_status():
+            def _fallback_status() -> Iterator[None]:
                 print(f"{message}...")
                 yield
                 print(f"{message}... done")
@@ -194,10 +201,22 @@ class ConsoleWrapper:
 console = ConsoleWrapper()
 
 
+def get_console(
+    *,
+    force_terminal: bool | None = None,
+    use_rich: bool | None = None,
+) -> ConsoleWrapper:
+    """Return a console wrapper with an explicit Rich policy."""
+    if use_rich is None and force_terminal is None:
+        return console
+    return ConsoleWrapper(force_terminal=force_terminal, use_rich=use_rich)
+
+
 def create_progress_bar(
     transient: bool = False,
     show_percentage: bool = True,
     show_time: bool = True,
+    use_rich: bool | None = None,
 ) -> Union['Progress', '_DummyProgress']:
     """Create a Rich progress bar with standard configuration.
 
@@ -215,8 +234,10 @@ def create_progress_bar(
         ...     for i in range(100):
         ...         progress.update(task, advance=1)
     """
-    if not RICH_AVAILABLE:
-        LOG.warning("Rich not available, progress bars disabled")
+    rich_enabled = RICH_AVAILABLE if use_rich is None else (bool(use_rich) and RICH_AVAILABLE)
+    if not rich_enabled:
+        if use_rich:
+            LOG.warning("Rich requested but not available, progress bars disabled")
         return _DummyProgress()
 
     columns = [
@@ -246,6 +267,7 @@ def create_table(
     show_header: bool = True,
     show_lines: bool = False,
     box_style: Any = None,
+    use_rich: bool | None = None,
 ) -> Any:
     """Create a formatted table from data or column headers.
 
@@ -273,8 +295,8 @@ def create_table(
         >>> table.add_row("Bob", "87")
         >>> console.print(table)
     """
-    if not RICH_AVAILABLE:
-        LOG.warning("Rich not available, tables not supported")
+    rich_enabled = RICH_AVAILABLE if use_rich is None else (bool(use_rich) and RICH_AVAILABLE)
+    if not rich_enabled:
         return None
 
     if box_style is None:
@@ -328,6 +350,7 @@ def create_panel(
     content: str,
     title: str = "",
     border_style: str = "blue",
+    use_rich: bool | None = None,
 ) -> Any:
     """Create a styled panel.
 
@@ -343,14 +366,14 @@ def create_panel(
         >>> panel = create_panel("Important info", title="Notice")
         >>> console.print(panel)
     """
-    if not RICH_AVAILABLE:
-        LOG.warning("Rich not available, panels not supported")
+    rich_enabled = RICH_AVAILABLE if use_rich is None else (bool(use_rich) and RICH_AVAILABLE)
+    if not rich_enabled:
         return None
 
     return Panel(content, title=title, border_style=border_style)
 
 
-def create_tree(label: str) -> Any:
+def create_tree(label: str, use_rich: bool | None = None) -> Any:
     """Create a tree structure for hierarchical data.
 
     Args:
@@ -366,8 +389,8 @@ def create_tree(label: str) -> Any:
         >>> atlantic.add("Boston Bruins")
         >>> console.print(tree)
     """
-    if not RICH_AVAILABLE:
-        LOG.warning("Rich not available, trees not supported")
+    rich_enabled = RICH_AVAILABLE if use_rich is None else (bool(use_rich) and RICH_AVAILABLE)
+    if not rich_enabled:
         return None
 
     return Tree(label)
@@ -380,17 +403,17 @@ class _DummyProgress:
     allowing code to work without modification when Rich is not installed.
     """
 
-    def __enter__(self):
+    def __enter__(self) -> "_DummyProgress":
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        pass
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        return None
 
-    def add_task(self, description: str, total: float | None = None, **kwargs) -> int:
+    def add_task(self, description: str, total: float | None = None, **kwargs: Any) -> int:
         """Add a dummy task."""
         return 0
 
-    def update(self, task_id: int, **kwargs) -> None:
+    def update(self, task_id: int, **kwargs: Any) -> None:
         """Update dummy task (no-op)."""
         pass
 
@@ -435,6 +458,7 @@ def print_summary(
     title: str,
     data: dict[str, Any],
     style: str = "blue",
+    use_rich: bool | None = None,
 ) -> None:
     """Print a formatted summary of key-value pairs.
 
@@ -450,7 +474,8 @@ def print_summary(
         ...     "Success rate": "100%"
         ... })
     """
-    if not RICH_AVAILABLE:
+    rich_enabled = RICH_AVAILABLE if use_rich is None else (bool(use_rich) and RICH_AVAILABLE)
+    if not rich_enabled:
         print(f"\n{title}")
         print("=" * len(title))
         for key, value in data.items():
@@ -461,4 +486,4 @@ def print_summary(
     lines = [f"[bold]{key}:[/bold] {value}" for key, value in data.items()]
     content = "\n".join(lines)
     panel = Panel(content, title=title, border_style=style)
-    console.print(panel)
+    get_console(use_rich=use_rich).print(panel)

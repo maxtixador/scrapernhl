@@ -76,6 +76,26 @@ stats    = scrape('ahl', 'stats', season=90, position='skaters')
 schedule = scrape('nhl', 'schedule', team='MTL', season=20232024)
 ```
 
+If you are deciding between `play_by_play()`, `scrape_game()`, `scrape_game_bundle()`, replay helpers, or training-dataset helpers, see [Architecture](architecture.md) for the capability map and workflow diagrams.
+
+If you are working in Jupyter or marimo, also read [Notebook Workflows](notebook-workflows.md). That page is the shortest explanation of which function to call first and which return shape to expect.
+
+---
+
+## Testing a Checkout
+
+The default test command runs deterministic coverage only:
+
+```bash
+python -m pytest -q
+```
+
+Live API checks are separated behind the `integration` marker and should be run from a stable network:
+
+```bash
+python -m pytest -m integration -q
+```
+
 ---
 
 ## Quick Examples by League
@@ -117,7 +137,7 @@ from scrapernhl import HockeyScraper
 ahl = HockeyScraper('ahl')
 
 # Current standings
-standings = ahl.standings()                   # default_season=90
+standings = ahl.standings()                   # latest regular season from metadata
 
 # Skater stats for all teams
 skaters = ahl.player_stats(season=90, position='skaters')  # 1089 players

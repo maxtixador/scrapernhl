@@ -7,7 +7,8 @@ league/season metadata and human-readable columns, and returns the
 enriched DataFrame.
 """
 
-import numpy as np
+from typing import Any, cast
+
 import pandas as pd
 
 from .config import month_mapping, month_start_end_mapping
@@ -33,13 +34,21 @@ def _season_meta(season_bootstrap: dict, season: int) -> tuple[str | None, int |
     return season_name, season_start_year, season_end_year
 
 
-def _teams_dict(season_bootstrap: dict, index_by: str = "team_code") -> dict:
+def _teams_dict(
+    season_bootstrap: dict[str, Any],
+    index_by: str = "team_code",
+) -> dict[str, dict[str, Any]]:
     """Return a dict keyed by *index_by* from the bootstrap teams list."""
     teams = season_bootstrap.get("teamsNoAll", season_bootstrap.get("teams", []))
     if not teams:
         return {}
     teams_df = pd.json_normalize(teams)
-    return teams_df.set_index(index_by).to_dict(orient="index")
+    if index_by not in teams_df.columns:
+        fallback = "id" if "id" in teams_df.columns else None
+        if fallback is None:
+            return {}
+        index_by = fallback
+    return cast(dict[str, dict[str, Any]], teams_df.set_index(index_by).to_dict(orient="index"))
 
 
 def _split_name(df: pd.DataFrame) -> pd.DataFrame:
@@ -49,6 +58,9 @@ def _split_name(df: pd.DataFrame) -> pd.DataFrame:
     Handles both "LastName, FirstName" (HockeyTech) and
     "FirstName LastName" (PWHL) formats.
     """
+    if "name" not in df.columns:
+        return df
+
     name_parts = df["name"].str.split(", ", n=1, expand=True)
     if len(name_parts.columns) == 2:
         df[["lastName", "firstName"]] = name_parts
@@ -66,16 +78,28 @@ def _split_name(df: pd.DataFrame) -> pd.DataFrame:
 # Public enrichment functions
 # ---------------------------------------------------------------------------
 
-def enrich_stats(df: pd.DataFrame, season_bootstrap: dict, season: int, league: str) -> pd.DataFrame:
+def enrich_stats(df: pd.DataFrame, league: str, season_bootstrap: dict, season: int) -> pd.DataFrame:
     """Enrich a HockeyTech player-stats DataFrame."""
     teams_dict = _teams_dict(season_bootstrap, index_by="team_code")
     season_name, season_start_year, season_end_year = _season_meta(season_bootstrap, season)
+
+    # Rename the empty-key or "+/-" column that pd.json_normalize produces from
+    # the HockeyTech API before any other processing, so downstream code never
+    # sees it as an unnamed column.
+    for raw_pm_col in ("", "+/-"):
+        if raw_pm_col in df.columns:
+            df = df.rename(columns={raw_pm_col: "plus_minus"})
+            break
 
     if "name" not in df.columns and "shortname" in df.columns:
         df["name"] = df["shortname"]
     if "name" in df.columns:
         df = _split_name(df)
         df["playerName"] = df["name"]
+        # Build full_name as "First Last" from the split parts.
+        first = df.get("firstName", pd.Series("", index=df.index)).fillna("").astype(str)
+        last = df.get("lastName", pd.Series("", index=df.index)).fillna("").astype(str)
+        df["fullName"] = (first + " " + last).str.strip()
     if "team_code" in df.columns:
         df["teamId"] = df["team_code"].map(lambda x: teams_dict.get(x, {}).get("id"))
         df["teamLogo"] = df["team_code"].map(lambda x: teams_dict.get(x, {}).get("logo"))
@@ -97,7 +121,7 @@ def enrich_stats(df: pd.DataFrame, season_bootstrap: dict, season: int, league: 
         "shooting_percentage": "Sh%",
         "assists": "A",
         "points": "PTS",
-        "plus_minus": "+/-",
+        "plus_minus": "plusMinus",
         "penalty_minutes": "PIM",
         "points_per_game": "PTS/GP",
         "penalty_minutes_per_game": "PIM/GP",
@@ -111,7 +135,7 @@ def enrich_stats(df: pd.DataFrame, season_bootstrap: dict, season: int, league: 
     df = df.rename(columns=cols_rename)
 
     num_cols = [
-        "GP", "GWG", "G", "S", "Sh%", "A", "PTS", "PPG", "+/-",
+        "GP", "GWG", "G", "S", "Sh%", "A", "PTS", "PPG", "plusMinus",
         "PIM", "PIM/GP", "PTS/GP", "PPA", "SHG", "SHA", "SG", "rank",
     ]
     for col in num_cols:
@@ -149,6 +173,8 @@ def enrich_schedule(df: pd.DataFrame, season_bootstrap: dict, season: int, leagu
         df["homeCode"] = df["homeId"].map(lambda x: teams_dict.get(x, {}).get("team_code"))
         df["homeDivision"] = df["homeId"].map(lambda x: teams_dict.get(x, {}).get("division_id"))
         df["homeLogo"] = df["homeId"].map(lambda x: teams_dict.get(x, {}).get("logo"))
+        if "homeCity" in df.columns:
+            df["homeTeam"] = df["homeTeam"].fillna(df["homeCity"])
     else:
         df["homeTeam"] = None
         df["homeCode"] = None
@@ -159,6 +185,8 @@ def enrich_schedule(df: pd.DataFrame, season_bootstrap: dict, season: int, leagu
         df["awayCode"] = df["awayId"].map(lambda x: teams_dict.get(x, {}).get("team_code"))
         df["awayDivision"] = df["awayId"].map(lambda x: teams_dict.get(x, {}).get("division_id"))
         df["awayLogo"] = df["awayId"].map(lambda x: teams_dict.get(x, {}).get("logo"))
+        if "awayCity" in df.columns:
+            df["awayTeam"] = df["awayTeam"].fillna(df["awayCity"])
     else:
         df["awayTeam"] = None
         df["awayCode"] = None
@@ -202,7 +230,13 @@ def enrich_roster(df: pd.DataFrame, season_bootstrap: dict, season: int, league:
     teams_dict = _teams_dict(season_bootstrap, index_by="id")
     season_name, season_start_year, season_end_year = _season_meta(season_bootstrap, season)
 
+    if "name" not in df.columns and "shortname" in df.columns:
+        df["name"] = df["shortname"]
+
     df = _split_name(df)
+    first = df.get("firstName", pd.Series("", index=df.index)).fillna("").astype(str)
+    last = df.get("lastName", pd.Series("", index=df.index)).fillna("").astype(str)
+    df["fullName"] = (first + " " + last).str.strip()
     try:
         df["teamId"] = int(team)
     except (TypeError, ValueError):
@@ -254,7 +288,7 @@ def enrich_standings(df: pd.DataFrame, season_bootstrap: dict, season: int, leag
     if split.shape[1] == 2:
         df["prefixTeam"] = split[0]
         df["team_code"] = split[1].where(split[1].notna(), split[0])
-        df["prefixTeam"] = np.where(df["team_code"] == df["prefixTeam"], None, df["prefixTeam"])
+        df["prefixTeam"] = df["prefixTeam"].where(df["team_code"] != df["prefixTeam"])
     else:
         df["prefixTeam"] = None
     df["team_code"] = df["team_code"].str.replace(".", "", regex=False)

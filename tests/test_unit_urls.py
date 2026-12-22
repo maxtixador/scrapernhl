@@ -1,16 +1,22 @@
 """Unit tests for scrapernhl.urls URL builders — no I/O, no network."""
+
+from urllib.parse import parse_qs, urlparse
+
 import pytest
 
 from scrapernhl.config import LEAGUES
 from scrapernhl.urls import (
     build_nhl_club_stats_url,
     build_nhl_pbp_url,
+    build_nhl_records_draft_url,
+    build_nhl_records_team_draft_history_url,
     build_nhl_roster_url,
     build_nhl_schedule_url,
     build_nhl_standings_url,
     build_pbp_url,
     build_roster_url,
     build_schedule_url,
+    build_standings_url,
     build_stats_url,
 )
 
@@ -58,6 +64,15 @@ class TestBuildNhlStandingsUrl:
         url = build_nhl_standings_url("2023-11-01")
         assert "2023-11-01" in url
 
+    def test_generic_builder_requires_date_for_explicit_nhl_season(self):
+        config = LEAGUES["nhl"]
+        with pytest.raises(ValueError, match="explicit date"):
+            build_standings_url("nhl", config, 20232024)
+        assert build_standings_url("nhl", config, None).endswith("/standings/now")
+        assert build_standings_url("nhl", config, 20232024, date="2024-04-19").endswith(
+            "/standings/2024-04-19"
+        )
+
 
 class TestBuildNhlRosterUrl:
     def test_returns_correct_url(self):
@@ -98,7 +113,7 @@ class TestBuildPbpUrl:
         config = LEAGUES["ahl"]
         url = build_pbp_url("ahl", config, 12345)
         assert "gameCenterPlayByPlay" in url or "view=gameCenterPlayByPlay" in url
-        assert f"game_id=12345" in url
+        assert "game_id=12345" in url
         assert "key=" in url
         assert "client_code=" in url
         assert "league_id=" in url
@@ -134,6 +149,12 @@ class TestBuildScheduleUrl:
         url = build_schedule_url("qmjhl", config, "all", 70)
         assert "league_id=" in url
 
+    def test_filters_are_urlencoded(self):
+        config = LEAGUES["ahl"]
+        url = build_schedule_url("ahl", config, "all", 90, division="North Division")
+        query = parse_qs(urlparse(url).query)
+        assert query["division"] == ["North Division"]
+
 
 class TestBuildRosterUrl:
     def test_nhl_routes_to_roster_endpoint(self):
@@ -159,6 +180,11 @@ class TestBuildStatsUrl:
         url = build_stats_url("nhl", config, 20232024, "MTL", "skaters")
         assert "/v1/club-stats/MTL/20232024/2" in url
 
+    def test_nhl_respects_custom_session(self):
+        config = LEAGUES["nhl"]
+        url = build_stats_url("nhl", config, 20232024, "MTL", "skaters", session=3)
+        assert "/v1/club-stats/MTL/20232024/3" in url
+
     def test_ahl_sets_default_limit(self):
         config = LEAGUES["ahl"]
         url = build_stats_url("ahl", config, 90, "all", "skaters")
@@ -173,3 +199,16 @@ class TestBuildStatsUrl:
         config = LEAGUES["ahl"]
         url = build_stats_url("ahl", config, 90, "all", "skaters")
         assert "season=90" in url
+
+
+class TestRecordsUrlEncoding:
+    def test_records_draft_cayenne_expression_is_encoded_once(self):
+        url = build_nhl_records_draft_url(2024)
+        query = parse_qs(urlparse(url).query)
+        assert query["cayenneExp"] == [" draftYear = 2024"]
+        assert query["include"][0] == "draftProspect.id"
+
+    def test_team_draft_history_quotes_are_encoded(self):
+        url = build_nhl_records_team_draft_history_url(1)
+        query = parse_qs(urlparse(url).query)
+        assert query["cayenneExp"] == ['franchiseTeam.franchiseId="1"']

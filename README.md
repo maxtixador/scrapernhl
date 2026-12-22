@@ -15,7 +15,7 @@ NHL support goes further with an advanced analytics pipeline: time-on-ice matric
 
 ## Supported Leagues
 
-| League | Key | Season format | Current season |
+| League | Key | Season format | Example season ID |
 |--------|-----|---------------|----------------|
 | National Hockey League | `nhl` | `YYYYYYYY` | `20252026` |
 | American Hockey League | `ahl` | integer | `90` |
@@ -24,12 +24,24 @@ NHL support goes further with an advanced analytics pipeline: time-on-ice matric
 | Western Hockey League | `whl` | integer | `289` |
 | Quebec Major Junior Hockey League | `qmjhl` | integer | `211` |
 
+Season IDs change over time. When omitted, season-based methods select the latest
+regular season in league metadata (the latest started NHL season); if metadata
+is unavailable they log a warning and use the configured fallback. For a known
+historical season, pass its ID explicitly. Play-by-play accepts `season_id`
+for historical overtime rules.
+
 ---
 
 ## Installation
 
 ```bash
 pip install scrapernhl
+
+# Parquet round-trips and pandas/Polars interoperability
+pip install "scrapernhl[parquet]"
+
+# Disable Rich output in CLI workflows when you want plain terminal output
+scrapernhl --no-rich teams
 ```
 
 From source (latest dev):
@@ -69,7 +81,7 @@ schedule  = scrape('whl',  'schedule',  season=289)
 schedule  = scrape('nhl',  'schedule',  team='MTL', season=20232024)  # NHL needs a team
 roster    = scrape('nhl',  'roster',    team='MTL', season=20232024)
 standings = scrape('qmjhl','standings', season=211)
-standings = scrape('nhl',  'standings', season=20232024)
+standings = scrape('nhl',  'standings', date='2024-04-18')  # NHL standings as of this date
 
 # Teams and seasons
 teams   = scrape('nhl', 'teams')              # active NHL teams
@@ -102,14 +114,25 @@ s.scrape_roster(team='390')
 s.scrape_standings()
 
 # Scrape multiple games and get one concatenated DataFrame
-df = s.scrape_multiple_games([1027781, 1027779])
+df = s.scrape_multiple_games([1027781, 1027779], max_retries=2, retry_delay=1.0)
+
+# Or ask for a structured result envelope with failures/missing games
+result = s.scrape_multiple_games([1027781, 1027779], return_errors=True)
+print(result.errors)
+
+# Async collection is available too
+# df = await s.play_by_play_async(1027781)
+# batch = await s.scrape_multiple_games_async([1027781, 1027779], max_retries=2, retry_delay=1.0)
+
+# Older Rich-emitting helpers can be silenced explicitly in notebooks/scripts
+# stats = scrapeMultiplePlayerStats([8478402, 8479318], use_rich=False)
 ```
 
 ---
 
 ## League Metadata (non-NHL)
 
-Bootstrap data is fetched automatically when you create a non-NHL scraper. Use it to look up valid team IDs and season IDs before making other calls.
+Bootstrap data is fetched on first metadata access for a non-NHL scraper. Use it to look up valid team IDs and season IDs before making other calls.
 
 ```python
 s = HockeyScraper('ahl')
@@ -137,6 +160,150 @@ data = s.bootstrap(season='90', page_name='scorebar')
 ## NHL-Specific Methods
 
 The following are only available on `HockeyScraper('nhl')` and raise `NotImplementedError` for other leagues.
+
+```python
+from scrapernhl import HockeyScraper
+
+nhl = HockeyScraper('nhl')
+pbp = nhl.play_by_play(2023020001)
+goal_url = pbp.loc[pbp['ppt_replay_url'].notna(), 'ppt_replay_url'].iloc[0]
+
+tracking = nhl.goal_replay_df(goal_url)
+tracking_with_event = nhl.goal_replay_with_pbp(goal_url, pbp=pbp)
+summary = nhl.goal_replay_summary(goal_url)
+features = nhl.goal_replay_features(goal_url)
+bundle = nhl.scrape_game_bundle(2023020001)
+historical = nhl.scrape_historical_dataset([2023020001, 2023020002])
+analytics = nhl.game_pbp_analytics(2023020001)
+score_toi = analytics.toi_by_player_and_score_state
+```
+
+All public `HockeyScraper` DataFrame-returning methods now use `snake_case` column names. That includes NHL replay, draft, schedule, standings, `play_by_play()`, and `game_pbp()` outputs.
+
+`goal_replay_df()` now returns replay rows that are ready for notebook analysis:
+- player metadata like `full_name`, `position_code`, and `sweater_number`
+- event and game context like `event_id`, `event_type`, `goal_strength`, `game_date`, and `home_team`
+- team-side and direction context like `entity_team`, `entity_zone`, `event_team_zone`, and `event_team_attacking_side`
+- both coordinate systems: original sprite coordinates in `raw_x` / `raw_y`, and PBP-aligned feet coordinates in `x` / `y` (`rink_x` / `rink_y` remain explicit aliases)
+
+For PBP-driven NHL analysis, you can now go directly from `game_pbp()` to the older strength/on-ice tables:
+
+```python
+pbp = nhl.game_pbp(2025020004)
+tables = nhl.pbp_analytics_tables(pbp, combo_n_team=2, combo_m_opp=0)
+
+tables.toi_by_player_and_strength.head()
+tables.toi_by_player_and_score_state.head()  # includes score_diff + tied/leading/trailing
+tables.team_strength_aggregates.head()
+tables.team_strength_score_state_aggregates.head()      # raw split by score_diff + score_state
+tables.score_adjusted_team_strength_aggregates.head()   # explicit weighted tied-state view
+```
+
+For historical aggregation across many games:
+
+```python
+historical_tables = nhl.historical_pbp_analytics(
+    [2025020004, 2025020005, 2025020006],
+    combo_n_team=2,
+    combo_min_toi=30,
+)
+
+historical_tables.toi_by_player_and_strength.head()
+historical_tables.toi_by_player_and_score_state.head()
+historical_tables.score_adjusted_team_strength_aggregates.head()
+```
+
+`game_pbp()` itself is also cleaner now for notebook work. In addition to the raw event/score/on-ice fields, it now includes transparent derived context columns such as:
+- canonical public event labels like `event_type`, `event_description`, and `event_number`
+- `score_diff_for`, `score_state`
+- `previous_event`, `previous_event_team`, `previous_event_same_team`
+- `seconds_since_last_event`, `distance_from_last_event`, `event_speed_from_last_event`
+- `is_shot_attempt`, `is_unblocked_shot_attempt`, `is_shot_on_goal`, `is_rebound`
+- `shot_distance_ft`, `shot_angle_deg`, `shot_danger_tier`, `is_high_danger`
+
+Temporary assembly-only columns such as `teamId_`, `merge_idx`, `timeRemaining_api`, `typeCode_1`, and the old `event_api` label are now removed from the public `game_pbp()` output.
+
+The older `Event`, `Per`, and `Time` columns are still present as compatibility aliases for older NHL analytics helpers, but new code should target `event_type`, `period`, and `time_in_period`.
+
+These are notebook-friendly approximations inspired by common public analytics workflows, not attempts to exactly reproduce any one vendor model.
+
+For notebook workflows, the top-level helpers are also exported directly:
+
+```python
+from scrapernhl import (
+    DatasetManifest,
+    FeatureSetSpec,
+    GameBundle,
+    TrainingDataset,
+    TargetSpec,
+    benchmark_feature_engines,
+    benchmark_historical_engines,
+    build_training_dataset,
+    build_replay_feature_frame,
+    build_score_state_feature_frame,
+    join_tracking_with_pbp,
+    list_feature_sets,
+    list_targets,
+    summarize_tracking_df,
+    tracking_dict_to_df,
+)
+```
+
+For larger workflows, `scrape_game_bundle()` returns a stable multi-table artifact with
+tables like `pbp`, `shifts`, `rosters`, `matrix`, and `strengths`, and `GameBundle`
+can be written to Parquet for downstream warehouse or ML pipelines.
+
+For cross-game work, `scrape_historical_dataset()` can concatenate bundle tables into one
+historical table, and `build_event_feature_frame()` / `build_historical_feature_frame()`
+provide a starting point for ML-oriented feature generation beyond replay-only data.
+`build_training_dataset()` now adds versioned feature-set / target manifests for reproducible
+ML dataset builds.
+
+For interactive usage, the recommended reading order is:
+
+1. `notebooks/01_getting_started.ipynb`
+2. `notebooks/02_nhl_data.ipynb`
+3. `notebooks/04_advanced_features.ipynb`
+4. `notebooks/05_canonical_workflows.ipynb`
+
+The dedicated notebook workflow guide is also documented in [docs/notebook-workflows.md](docs/notebook-workflows.md).
+
+```python
+# Inspect the registered feature/target surfaces
+print([spec.name for spec in list_feature_sets()])
+print([spec.name for spec in list_targets()])
+
+# Validate required columns and opt in to core data-quality checks
+bundle.validate_tables(strict=True)
+
+# Benchmark dataset-level engines before choosing a bulk workflow
+print(benchmark_historical_engines([bundle], table="pbp"))
+print(benchmark_feature_engines([bundle], include_replay=True))
+
+# Or build directly from game IDs through the client facade
+training = nhl.scrape_training_dataset(
+    [2023020001, 2023020002],
+    feature_sets=["event", "score_state"],
+    target="next_event_is_goal",
+)
+training.to_parquet("artifacts/training_dataset")
+
+# Round-trip later in a notebook or marimo app
+loaded = TrainingDataset.from_parquet("artifacts/training_dataset")
+print(loaded.manifest["target"])
+
+# Other sequence-style baseline targets are available too
+# target="is_rush_attempt"
+# target="score_state_change"
+```
+
+Strict quality validation rejects empty tables, missing required values, invalid
+numeric values, invalid core identifiers, negative scores/times, and inconsistent
+score differences when team context is available. These are core checks, not a
+complete guarantee of correctness. Schema normalization logs and preserves a
+numeric column containing malformed values, so strict validation can identify
+them after bundle construction. In NHL game PBP, strict validation allows
+missing periods for pregame-start, pregame-end, and anthem events.
 
 ### Play-by-Play Sources
 
@@ -182,7 +349,16 @@ nhl.draft(year=2024, round='all')      # all rounds
 nhl.draft(year=2023, round=1)          # single round
 nhl.draft_records(year=2024)           # records API — more player detail
 nhl.team_draft_history(franchise=1)    # all picks for one franchise (1 = NJD)
+nhl.central_scouting_rankings(2026, category=1)                        # North American skaters
+nhl.central_scouting_rankings(2026, category='international-goalie')   # same endpoint, named category
 ```
+
+`central_scouting_rankings()` now uses the real NHL API endpoint: `/v1/draft/rankings/{year}/{category}`.
+Category meanings are:
+- `1`: `north-american-skater`
+- `2`: `international-skater`
+- `3`: `north-american-goalie`
+- `4`: `international-goalie`
 
 ---
 
@@ -264,8 +440,12 @@ scrapernhl ahl --help
 The NHL API serves data per-team, not league-wide. Pass `team='MTL'`, `team='TOR'`, etc.
 Non-NHL leagues default to `team='all'` for league-wide data.
 
-**Bootstrap data is fetched on init for non-NHL leagues.**
-The first call to `HockeyScraper('ahl')` makes one network request to get teams, seasons, and configuration. Subsequent calls use the cached data.
+**Bootstrap data is lazy for non-NHL leagues.**
+The first metadata access fetches teams, seasons, and configuration. By default a failed fetch logs a warning and returns empty metadata; use `HockeyScraper('ahl', strict=True)` to raise an `APIError` instead. On an NHL scraper, strict mode also raises for failed HTTP responses fetched by `goal_replay()` and the replay-analysis methods.
+
+**Check batch completeness.** `scrape_multiple_games(..., return_errors=True)` returns data, errors, and missing game IDs. For bundle, historical dataset, and training dataset calls, pass `strict=True` to raise `BatchScrapeError` with failed game IDs instead of accepting partial results. `historical_pbp_analytics(..., strict=True)` offers the same protection. Async bundle collection fails on errors and limits concurrency to four games by default; pass `concurrency=` to change it.
+
+**Legacy xG prediction is deprecated, but remains available.** Install `scrapernhl[analytics]` to use the bundled model; its predictions should not be treated as a validated current model.
 
 **Caching is automatic and disk-based.**
 
@@ -283,14 +463,14 @@ The first call to `HockeyScraper('ahl')` makes one network request to get teams,
 
 ```bash
 # Integration tests — require a network connection
-pytest tests/test_client.py -v
+pytest -m integration tests/test_client.py -v
 
 # Run only a specific class
-pytest tests/test_client.py::TestNHLAnalytics -v
-pytest tests/test_client.py::TestPlayByPlay -v
+pytest -m integration tests/test_client.py::TestNHLAnalytics -v
+pytest -m integration tests/test_client.py::TestPlayByPlay -v
 ```
 
-717 tests cover all 6 leagues across: instantiation, bootstrap accessors, play-by-play, player stats (skaters + goalies), schedules, rosters, standings, teams, seasons, batch scraping, all NHL-specific methods, the full analytics pipeline, and the `scrape()` functional API.
+The default test run excludes live integration tests. CI also runs a small scheduled live smoke test; the full live suite remains a separate release check.
 
 ---
 
@@ -299,8 +479,13 @@ pytest tests/test_client.py::TestPlayByPlay -v
 ```text
 scrapernhl/
 ├── __init__.py         # Public API: HockeyScraper, scrape()
-├── client.py           # Unified HockeyScraper class (~900 lines)
+├── client.py           # Public HockeyScraper facade
+├── client_dataset.py   # Dataset / bundle orchestration helpers
+├── client_replay.py    # Replay-specific client helpers
 ├── config.py           # League configs, API keys, cache TTLs
+├── schema.py           # Formal table, feature, target, and manifest contracts
+├── dataset.py          # Bundle artifacts, parquet I/O, manifests
+├── features.py         # Feature / target registry and ML dataset builders
 ├── urls.py             # URL builders for every league/endpoint
 ├── parsers.py          # Extract records from raw API responses
 ├── transform.py        # Normalize coordinates, events, times
@@ -308,7 +493,15 @@ scrapernhl/
 ├── utils.py            # Rate limiter, disk cache, HTTP session
 ├── cli.py              # Click-based CLI
 └── nhl/
-    ├── scraper_legacy.py   # Full NHL pipeline: HTML PBP, shifts, TOI
+    ├── scraper_legacy.py   # Backward-compatible NHL import shim
+    ├── compat.py           # Legacy compatibility wrappers
+    ├── legacy_engine       # Import alias preserved via nhl.__init__
+    ├── html_pbp.py         # NHL HTML play-by-play report fetch/parse helpers
+    ├── html_shifts.py      # NHL HTML shifts report fetch/parse helpers
+    ├── html_rosters.py     # NHL roster-report, officials, and game-info parsers
+    ├── utils.py            # NHL utility constants and compatibility helpers
+    ├── legacy_metrics.py   # Extracted matrix/combo/xG analytics block
+    ├── replay.py           # Replay context and tracking helpers
     ├── analytics.py        # Advanced analytics (Corsi, scoring chances, zone starts)
     └── scrapers/           # Modular per-endpoint scrapers
 ```

@@ -3,10 +3,25 @@ Tests for all non-NHL league scrapers (AHL, PWHL, OHL, WHL, QMJHL)
 via the unified HockeyScraper API.
 """
 
-import pytest
+import socket
+
 import pandas as pd
+import pytest
 
 from scrapernhl import HockeyScraper
+
+pytestmark = pytest.mark.integration
+
+
+def ensure_hockeytech_network() -> None:
+    hosts = ("lscluster.hockeytech.com", "cluster.leaguestat.com")
+    for host in hosts:
+        try:
+            socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+            return
+        except OSError:
+            continue
+    pytest.skip("Live HockeyTech hosts are unreachable in this environment")
 
 
 def assert_df(df, min_rows: int = 1):
@@ -20,6 +35,7 @@ NON_NHL_LEAGUES = ["ahl", "pwhl", "ohl", "whl", "qmjhl"]
 class TestNonNHLTeams:
     @pytest.mark.parametrize("league", NON_NHL_LEAGUES)
     def test_teams(self, league):
+        ensure_hockeytech_network()
         s = HockeyScraper(league)
         teams = s.get_teams()
         assert isinstance(teams, list)
@@ -30,6 +46,7 @@ class TestNonNHLTeams:
 class TestNonNHLStandings:
     @pytest.mark.parametrize("league", NON_NHL_LEAGUES)
     def test_standings(self, league):
+        ensure_hockeytech_network()
         s = HockeyScraper(league)
         df = s.standings()
         assert_df(df)
@@ -39,6 +56,7 @@ class TestNonNHLStandings:
 class TestNonNHLSchedule:
     @pytest.mark.parametrize("league", NON_NHL_LEAGUES)
     def test_schedule(self, league):
+        ensure_hockeytech_network()
         s = HockeyScraper(league)
         df = s.schedule()
         assert_df(df)
@@ -48,6 +66,7 @@ class TestNonNHLSchedule:
 class TestNonNHLSkaterStats:
     @pytest.mark.parametrize("league", NON_NHL_LEAGUES)
     def test_skater_stats(self, league):
+        ensure_hockeytech_network()
         s = HockeyScraper(league)
         df = s.player_stats(position="skaters")
         assert_df(df, min_rows=10)
@@ -57,6 +76,7 @@ class TestNonNHLSkaterStats:
 class TestNonNHLGoalieStats:
     @pytest.mark.parametrize("league", NON_NHL_LEAGUES)
     def test_goalie_stats(self, league):
+        ensure_hockeytech_network()
         s = HockeyScraper(league)
         df = s.player_stats(position="goalies")
         assert_df(df)
@@ -66,6 +86,7 @@ class TestNonNHLGoalieStats:
 class TestNonNHLScorebar:
     @pytest.mark.parametrize("league", NON_NHL_LEAGUES)
     def test_scorebar(self, league):
+        ensure_hockeytech_network()
         s = HockeyScraper(league)
         data = s.bootstrap(page_name="scorebar")
         assert isinstance(data, dict)

@@ -7,13 +7,17 @@ import polars as pl
 
 from scrapernhl.core.cache import cached
 from scrapernhl.core.http import fetch_json
-from scrapernhl.core.progress import console
+from scrapernhl.core.progress import get_console
 from scrapernhl.core.utils import json_normalize
 from scrapernhl.exceptions import APIError, InvalidSeasonError, InvalidTeamError
 
 
-@cached(ttl=3600, cache_key_func=lambda team="MTL", season="20252026": f"schedule_{team}_{season}")
-def getScheduleData(team: str = "MTL", season: str | int = "20252026") -> list[dict]:
+@cached(ttl=3600, cache_key_func=lambda team="MTL", season="20252026", use_rich=None: f"schedule_{team}_{season}")
+def getScheduleData(
+    team: str = "MTL",
+    season: str | int = "20252026",
+    use_rich: bool | None = None,
+) -> list[dict]:
     """
     Scrapes raw NHL schedule data for a given team and season.
 
@@ -24,7 +28,7 @@ def getScheduleData(team: str = "MTL", season: str | int = "20252026") -> list[d
     Returns:
     - List[Dict]: Raw schedule records with metadata
     """
-    console.print_info(f"Fetching schedule for {team} ({season})...")
+    get_console(use_rich=use_rich).print_info(f"Fetching schedule for {team} ({season})...")
     season = str(season)
 
     # Validate season format (should be 8 digits like 20242025)
@@ -60,7 +64,12 @@ def getScheduleData(team: str = "MTL", season: str | int = "20252026") -> list[d
     ]
 
 
-def scrapeSchedule(team: str = "MTL", season: str | int = "20252026", output_format: str = "pandas") -> pd.DataFrame | pl.DataFrame:
+def scrapeSchedule(
+    team: str = "MTL",
+    season: str | int = "20252026",
+    output_format: str = "pandas",
+    use_rich: bool | None = None,
+) -> pd.DataFrame | pl.DataFrame:
     """
     Scrapes NHL schedule data for a given team and season.
 
@@ -72,5 +81,5 @@ def scrapeSchedule(team: str = "MTL", season: str | int = "20252026", output_for
     Returns:
     - pd.DataFrame or pl.DataFrame: Schedule data with metadata in the specified format.
     """
-    raw_data = getScheduleData(team, season)
+    raw_data = getScheduleData(team, season, use_rich=use_rich)
     return json_normalize(raw_data, output_format)
