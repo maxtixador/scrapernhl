@@ -359,6 +359,13 @@ class TestPlayerStats:
         df = s.scrape_goalies()
         assert_df(df, min_rows=1)
 
+    @pytest.mark.parametrize("position", ["skaters", "goalies"])
+    def test_nhl_league_wide_stats(self, position):
+        s = HockeyScraper("nhl")
+        df = s.player_stats(season=20242025, position=position)
+        assert_df(df, min_rows=32)
+        assert df["team_code"].nunique() == 32
+
 
 # ===========================================================================
 # 5. schedule() — all leagues
@@ -384,6 +391,13 @@ class TestSchedule:
         s = HockeyScraper("nhl")
         df = s.schedule(team="MTL", season=20232024)
         assert_df(df, min_rows=10)
+
+    def test_nhl_league_wide_schedule(self):
+        s = HockeyScraper("nhl")
+        df = s.scrape_schedule("all", season=20242025)
+        assert df["game_id"].is_unique
+        assert df["game_type"].eq(2).sum() == 1312
+        assert {"date", "home_team", "away_team"}.issubset(df.columns)
 
     def test_scrape_schedule_alias(self):
         s = HockeyScraper("ahl")

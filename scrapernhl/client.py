@@ -8,7 +8,7 @@ import warnings
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Literal
 
 import pandas as pd
@@ -371,11 +371,9 @@ class HockeyScraper:
             return self._bootstrap
 
     def _nhl_teams_by_season_url(self, season: int) -> str:
-        """Avoid querying future standings while rejecting an unstarted season."""
+        """Select standings on or after the season start, but never in the future."""
         today = date.today().isoformat()
         january = f"{int(str(season)[:4]) + 1}-01-01"
-        if january <= today:
-            return build_teams_by_season_url(self.config, season)
         data = self._fetch(build_nhl_seasons_url(), cache_ttl=CACHE_TTL["standings"])
         seasons = data.get("data", []) if isinstance(data, dict) else []
         if not isinstance(seasons, list):
@@ -389,7 +387,104 @@ class HockeyScraper:
             raise APIError(f"Cannot determine start date for NHL season {season}")
         if start[:10] > today:
             raise ValueError(f"NHL season {season} has not started")
-        return build_teams_by_season_url(self.config, season, as_of=today)
+        return build_teams_by_season_url(self.config, season, as_of=min(today, max(january, start[:10])))
+
+    def _nhl_schedule_weeks(self, season: int) -> tuple[list[dict], date, date]:
+        metadata = self._fetch(build_nhl_seasons_url(), cache_ttl=CACHE_TTL["standings"])
+        seasons = metadata.get("data") if isinstance(metadata, dict) else None
+        if not isinstance(seasons, list):
+            raise APIError("Invalid NHL season metadata response")
+        record = next(
+            (item for item in seasons if isinstance(item, dict) and str(item.get("id")) == str(season)),
+            None,
+        )
+        if record is None:
+            raise ValueError(f"NHL season {season} was not found in season metadata")
+        try:
+            start_value = record.get("preseasonStartdate") or record["startDate"]
+            start = date.fromisoformat(start_value[:10])
+            end = date.fromisoformat(record["endDate"][:10])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise APIError(f"Invalid date range for NHL season {season}") from exc
+        if end < start:
+            raise APIError(f"Invalid date range for NHL season {season}")
+
+        weeks = []
+        current = start
+        while current <= end:
+            url = f"{self.config.base_url}/v1/schedule/{current.isoformat()}"
+            week = self._fetch(url, cache_ttl=CACHE_TTL["schedule"])
+            if not isinstance(week, dict) or not isinstance(week.get("gameWeek"), list):
+                raise APIError(f"Invalid NHL schedule response for {current}")
+            days = week["gameWeek"]
+            if len(days) != 7 or any(
+                not isinstance(day, dict)
+                or day.get("date") != (current + timedelta(days=index)).isoformat()
+                or not isinstance(day.get("games"), list)
+                for index, day in enumerate(days)
+            ):
+                raise APIError(f"Incomplete NHL schedule week for {current}")
+            weeks.append(week)
+            current += timedelta(days=7)
+        return weeks, start, end
+
+    def _nhl_all_schedule(self, season: int, *, raw: bool) -> dict:
+        weeks, start, end = self._nhl_schedule_weeks(season)
+        if raw:
+            return {"season": season, "weeks": weeks}
+
+        games = []
+        seen: set[int] = set()
+        for week in weeks:
+            for day in week["gameWeek"]:
+                if not isinstance(day, dict) or not isinstance(day.get("games"), list):
+                    raise APIError("Invalid NHL schedule day response")
+                try:
+                    game_date = date.fromisoformat(day["date"])
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise APIError("Invalid NHL schedule date") from exc
+                if not start <= game_date <= end:
+                    continue
+                for game in day["games"]:
+                    if not isinstance(game, dict) or not isinstance(game.get("id"), int) or "season" not in game:
+                        raise APIError("Invalid NHL schedule game response")
+                    if str(game["season"]) != str(season) or game["id"] in seen:
+                        continue
+                    games.append({**game, "gameDate": game.get("gameDate", day["date"])})
+                    seen.add(game["id"])
+        if not games:
+            LOG.warning("No NHL games found for season %s", season)
+        return {"games": games}
+
+    def _nhl_all_player_stats(self, season: int, position: str, *, raw: bool, **filters) -> dict:
+        standings_url = self._nhl_teams_by_season_url(season)
+        standings = self._fetch(standings_url, cache_ttl=CACHE_TTL["standings"])
+        teams = standings.get("standings") if isinstance(standings, dict) else None
+        if not isinstance(teams, list) or not teams:
+            raise APIError(f"Could not determine NHL teams for season {season}")
+        responses = []
+        seen: set[str] = set()
+        for team in teams:
+            abbrev = team.get("teamAbbrev") if isinstance(team, dict) else None
+            code = abbrev.get("default") if isinstance(abbrev, dict) else None
+            if not isinstance(code, str) or not code:
+                raise APIError(f"Invalid NHL team abbreviation for season {season}")
+            if code in seen:
+                raise APIError(f"Duplicate NHL team abbreviation {code} for season {season}")
+            seen.add(code)
+            url = build_stats_url("nhl", self.config, season, code, position, **filters)
+            response = self._fetch(url, cache_ttl=CACHE_TTL["stats"])
+            if (not isinstance(response, dict) or not isinstance(response.get(position), list)
+                    or not all(isinstance(player, dict) for player in response[position])):
+                raise APIError(f"Invalid NHL {position} response for team {code} season {season}")
+            responses.append({"team": code, "response": response})
+        if raw:
+            return {"season": season, "teams": responses}
+        return {position: [
+            {**player, "team_code": entry["team"]}
+            for entry in responses
+            for player in entry["response"][position]
+        ]}
 
     def _stamp(self, df: pd.DataFrame) -> pd.DataFrame:
         """Add lineage columns (scraped_at, league) to any silver-layer DataFrame.
@@ -532,18 +627,33 @@ class HockeyScraper:
         """Get player statistics.
 
         Parameters:
-        - raw: If True, return the unprocessed API response dict instead of a DataFrame.
+        - raw: Return the API response, or a team/response envelope for NHL team='all'.
         """
         season = self._resolve_season(season)
         validate_season(season, self.league)
-        url = build_stats_url(self.league, self.config, season, team, position, **filters)
-        data = self._fetch(url, cache_ttl=CACHE_TTL['stats'])
+        limit = None
+        if self.league == 'nhl':
+            limit = filters.pop("limit", None)
+            if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit < 0):
+                raise ValueError("NHL stats limit must be a nonnegative integer")
+        if self.league == 'nhl' and str(team).strip().lower() == 'all':
+            if position not in ('skaters', 'goalies'):
+                raise ValueError("NHL position must be 'skaters' or 'goalies'")
+            unsupported = set(filters) - {"session"}
+            if unsupported:
+                raise ValueError(f"Unsupported NHL stats filters: {', '.join(sorted(unsupported))}")
+            data = self._nhl_all_player_stats(int(season), position, raw=raw, **filters)
+        else:
+            url = build_stats_url(self.league, self.config, season, team, position, **filters)
+            data = self._fetch(url, cache_ttl=CACHE_TTL['stats'])
 
         if raw:
             return data
 
         players = parse_stats(self.league, data, position)
         df = pd.json_normalize(players)
+        if self.league == 'nhl' and limit is not None:
+            df = df.head(limit).copy()
 
         if self.league != 'nhl':
             season_bootstrap = self._get_season_bootstrap(season)
@@ -554,12 +664,17 @@ class HockeyScraper:
         """Get team schedule.
 
         Parameters:
-        - raw: If True, return the unprocessed API response dict instead of a DataFrame.
+        - raw: Return the API response, or a weekly-response envelope for NHL team='all'.
         """
         season = self._resolve_season(season)
         validate_season(season, self.league)
-        url = build_schedule_url(self.league, self.config, team, season, **filters)
-        data = self._fetch(url, cache_ttl=CACHE_TTL['schedule'])
+        if self.league == 'nhl' and str(team).strip().lower() == 'all':
+            if filters:
+                raise ValueError(f"Unsupported NHL schedule filters: {', '.join(sorted(filters))}")
+            data = self._nhl_all_schedule(int(season), raw=raw)
+        else:
+            url = build_schedule_url(self.league, self.config, team, season, **filters)
+            data = self._fetch(url, cache_ttl=CACHE_TTL['schedule'])
 
         if raw:
             return data
@@ -750,23 +865,23 @@ class HockeyScraper:
         )
         return self.play_by_play(game_id, **kwargs)
 
-    def scrape_schedule(self, team: str = 'all', season: int | None = None, **kwargs) -> pd.DataFrame:
+    def scrape_schedule(self, team: str = 'all', season: int | None = None, **kwargs) -> pd.DataFrame | dict:
         """Alias for schedule()."""
         return self.schedule(team, season, **kwargs)
 
-    def scrape_roster(self, team: str, season: int | None = None) -> pd.DataFrame:
+    def scrape_roster(self, team: str, season: int | None = None, raw: bool = False) -> pd.DataFrame | dict:
         """Alias for roster()."""
-        return self.roster(team, season)
+        return self.roster(team, season, raw=raw)
 
-    def scrape_standings(self, season: int | None = None, **kwargs) -> pd.DataFrame:
+    def scrape_standings(self, season: int | None = None, **kwargs) -> pd.DataFrame | dict:
         """Alias for standings()."""
         return self.standings(season, **kwargs)
 
-    def scrape_skaters(self, season: int | None = None, team: str = 'all', **kwargs) -> pd.DataFrame:
+    def scrape_skaters(self, season: int | None = None, team: str = 'all', **kwargs) -> pd.DataFrame | dict:
         """Get skater stats."""
         return self.player_stats(season, team, position='skaters', **kwargs)
 
-    def scrape_goalies(self, season: int | None = None, team: str = 'all', **kwargs) -> pd.DataFrame:
+    def scrape_goalies(self, season: int | None = None, team: str = 'all', **kwargs) -> pd.DataFrame | dict:
         """Get goalie stats."""
         return self.player_stats(season, team, position='goalies', **kwargs)
 
@@ -821,7 +936,8 @@ class HockeyScraper:
         field_map = {
             "abbrev": "team_code",        # calendar
             "triCode": "team_code",       # franchise / records
-            "name_default": "name",       # calendar (name.default -> name_default after normalize)
+            "teamAbbrev": "team_code",    # records
+            "name.default": "name",       # calendar
             "fullName": "name",           # franchise / records
         }
         for src_col, dst_col in field_map.items():
@@ -832,8 +948,13 @@ class HockeyScraper:
         if "name" in df.columns:
             if "team_name" not in df.columns or df["team_name"].isna().all():
                 df["team_name"] = df["name"]
-        if "id" in df.columns and "team_id" not in df.columns:
+        if source == "calendar" and "id" in df.columns:
             df["team_id"] = df["id"]
+        elif source in {"franchise", "records"}:
+            if "id" in df.columns:
+                df["franchise_id"] = df["id"]
+            if "mostRecentTeamId" in df.columns:
+                df["team_id"] = df["mostRecentTeamId"]
 
         return self._normalize_public_dataframe(df, "teams")
 
@@ -852,6 +973,9 @@ class HockeyScraper:
             if raw:
                 return data
             df = pd.json_normalize(data.get('standings', []))
+            for source, target in (('teamAbbrev.default', 'team_code'), ('teamName.default', 'team_name')):
+                if source in df.columns:
+                    df[target] = df[source]
             df['season'] = str(season)
             df['league'] = self.league
             return self._normalize_public_dataframe(df, "teams_by_season")
@@ -2100,7 +2224,7 @@ class HockeyScraper:
         """Fetch data with caching and rate limiting."""
         if cache_ttl > 0:
             cached = self.cache.get(url)
-            if cached:
+            if cached is not None:
                 return cached
 
         if self.limiter:
@@ -2181,9 +2305,13 @@ class HockeyScraper:
                     self.league, self.config, season,
                     kwargs.get('team', 'all'),
                     kwargs.get('position', 'skaters'),
+                    **{k: v for k, v in kwargs.items() if k not in {'season', 'team', 'position'}},
                 )
             case 'schedule':
-                return build_schedule_url(self.league, self.config, kwargs.get('team', 'all'), season)
+                return build_schedule_url(
+                    self.league, self.config, kwargs.get('team', 'all'), season,
+                    **{k: v for k, v in kwargs.items() if k not in {'season', 'team'}},
+                )
             case 'roster':
                 return build_roster_url(self.league, self.config, kwargs['team'], season)
             case 'standings':
@@ -2222,7 +2350,9 @@ class HockeyScraper:
                     return build_nhl_franchise_url()
                 if source == 'records':
                     return build_nhl_records_franchise_url()
-                return build_nhl_schedule_calendar_url()  # 'calendar' (default)
+                if source == 'calendar':
+                    return build_nhl_schedule_calendar_url()
+                raise ValueError(f"Invalid source '{source}'. Must be one of: calendar, franchise, records")
             case 'teams_by_season':
                 if self.league == 'nhl':
                     return self._nhl_teams_by_season_url(season)

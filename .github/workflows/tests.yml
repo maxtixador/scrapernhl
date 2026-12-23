@@ -56,7 +56,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
       - uses: actions/checkout@v4
@@ -70,12 +70,12 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --extra test
+        run: uv sync --locked --python ${{ matrix.python-version }} --extra test
 
       - name: Run tests (skip integration)
         run: |
-          uv run python -c "import anyio, pyarrow"
-          uv run pytest -v -m "not integration"
+          uv run --python ${{ matrix.python-version }} python -c "import anyio, pyarrow"
+          uv run --python ${{ matrix.python-version }} pytest -v -m "not integration"
 
   test-dependencies:
     runs-on: ubuntu-latest

@@ -17,11 +17,13 @@ def test_on_ice_long_preserves_side_slot_and_missing_names():
 
     result = build_on_ice_long(frame)
 
-    assert result[["team_side", "slot_index", "player_id", "player_name"]].to_dict("records") == [
-        {"team_side": "home", "slot_index": 1, "player_id": 10, "player_name": "Home One"},
-        {"team_side": "home", "slot_index": 2, "player_id": 20, "player_name": None},
-        {"team_side": "away", "slot_index": 1, "player_id": 30, "player_name": "Away One"},
+    assert result[["team_side", "slot_index", "player_id"]].to_dict("records") == [
+        {"team_side": "home", "slot_index": 1, "player_id": 10},
+        {"team_side": "home", "slot_index": 2, "player_id": 20},
+        {"team_side": "away", "slot_index": 1, "player_id": 30},
     ]
+    assert result["player_name"].iloc[[0, 2]].tolist() == ["Home One", "Away One"]
+    assert pd.isna(result["player_name"].iloc[1])
     assert result["gameId"].tolist() == [2023020001] * 3
 
 

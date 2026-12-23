@@ -69,7 +69,13 @@ def build_stats_url(
     **filters: Any,
 ) -> str:
     if league == "nhl":
+        if str(team).strip().lower() == "all":
+            raise ValueError("NHL league-wide stats require multiple URLs; use player_stats() instead")
+        if position not in ("skaters", "goalies"):
+            raise ValueError("NHL position must be 'skaters' or 'goalies'")
         session = filters.pop("session", 2)
+        if filters:
+            raise ValueError(f"Unsupported NHL stats filters: {', '.join(sorted(filters))}")
         return f"{config.base_url}/v1/club-stats/{team}/{season}/{session}"
 
     view = "players"
@@ -102,6 +108,10 @@ def build_schedule_url(
     **filters: Any,
 ) -> str:
     if league == "nhl":
+        if str(team).strip().lower() == "all":
+            raise ValueError("NHL league-wide schedules require multiple URLs; use schedule() instead")
+        if filters:
+            raise ValueError(f"Unsupported NHL schedule filters: {', '.join(sorted(filters))}")
         return f"{config.base_url}/v1/club-schedule-season/{team}/{season}"
 
     params = {

@@ -88,6 +88,9 @@ def _build_shifts_dataframe(parsed: Mapping[str, Any], api: Mapping[str, Any], g
     home_shifts = pd.json_normalize(parsed["home"]["shifts"])
     away_shifts = pd.json_normalize(parsed["away"]["shifts"])
     shifts = pd.concat([home_shifts, away_shifts], ignore_index=True)
+    shifts["period"] = shifts["period_number"].where(
+        shifts["period_number"].notna(), shifts["period"]
+    )
     home_id = api.get("homeTeam", {}).get("id")
     rosters["isHome"] = (rosters["teamId"] == home_id).astype(int)
     rosters["fullName"] = rosters["firstName.default"] + " " + rosters["lastName.default"]

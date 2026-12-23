@@ -40,6 +40,9 @@ pip install scrapernhl
 # Parquet round-trips and pandas/Polars interoperability
 pip install "scrapernhl[parquet]"
 
+# Notebook tools, including tqdm for progress bars
+pip install "scrapernhl[notebooks]"
+
 # Disable Rich output in CLI workflows when you want plain terminal output
 scrapernhl --no-rich teams
 ```
@@ -52,7 +55,17 @@ cd scrapernhl
 pip install -e .
 ```
 
-**Requirements:** Python 3.10+, pandas, numpy, requests, beautifulsoup4, selectolax
+For a development environment managed by [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync --extra dev --extra notebooks
+```
+
+Select the project's `.venv` as your notebook kernel. Packages installed outside
+the project dependencies may be removed by a later `uv sync`.
+
+**Requirements:** Python 3.10+. CI is configured to test Python 3.10–3.15 on
+Linux, macOS, and Windows. See `pyproject.toml` for the full dependency list.
 
 ---
 
@@ -74,11 +87,11 @@ pbp = scrape('pwhl',  'pbp', game_id=210)
 # Player stats
 skaters = scrape('ahl',   'stats', season=90, position='skaters')
 goalies = scrape('ohl',   'stats', season=83, position='goalies')
-skaters = scrape('nhl',   'stats', team='MTL', season=20232024, position='skaters')  # NHL needs a team
+skaters = scrape('nhl',   'stats', team='MTL', season=20232024, position='skaters')
 
 # Schedule, roster, standings
 schedule  = scrape('whl',  'schedule',  season=289)
-schedule  = scrape('nhl',  'schedule',  team='MTL', season=20232024)  # NHL needs a team
+schedule  = scrape('nhl',  'schedule',  team='MTL', season=20232024)
 roster    = scrape('nhl',  'roster',    team='MTL', season=20232024)
 standings = scrape('qmjhl','standings', season=211)
 standings = scrape('nhl',  'standings', date='2024-04-18')  # NHL standings as of this date
@@ -99,7 +112,7 @@ s = HockeyScraper('ahl')
 pbp      = s.play_by_play(game_id=1027781)
 skaters  = s.player_stats(season=90, position='skaters')
 goalies  = s.player_stats(season=90, position='goalies')
-schedule = s.schedule(season=90)               # team='all' by default for non-NHL
+schedule = s.schedule(season=90)               # team='all' by default
 roster   = s.roster(team='390', season=90)     # team ID from bootstrap data
 standing = s.standings(season=90)
 teams    = s.teams_by_season(season=90)
@@ -436,9 +449,21 @@ scrapernhl ahl --help
 
 ## Important Behavior Notes
 
-**NHL `player_stats` and `schedule` require a team tricode.**
-The NHL API serves data per-team, not league-wide. Pass `team='MTL'`, `team='TOR'`, etc.
-Non-NHL leagues default to `team='all'` for league-wide data.
+**NHL league-wide data uses multiple requests.**
+`nhl.schedule()` combines weekly schedules; `nhl.player_stats()` combines
+team-specific statistics, so traded players may appear once per team. Pass a
+team tricode such as `MTL` to request just one club.
+
+When combining team schedule DataFrames yourself, use `pd.concat`, not
+`pd.json_normalize`, and remove games that appear for both teams:
+
+```python
+teams = nhl.scrape_teams()["team_code"]
+schedules = pd.concat([nhl.scrape_schedule(team) for team in teams], ignore_index=True)
+schedules = schedules.drop_duplicates(subset="game_id").reset_index(drop=True)
+```
+
+For the full NHL schedule, prefer `nhl.schedule(team="all")`.
 
 **Bootstrap data is lazy for non-NHL leagues.**
 The first metadata access fetches teams, seasons, and configuration. By default a failed fetch logs a warning and returns empty metadata; use `HockeyScraper('ahl', strict=True)` to raise an `APIError` instead. On an NHL scraper, strict mode also raises for failed HTTP responses fetched by `goal_replay()` and the replay-analysis methods.
@@ -448,6 +473,8 @@ The first metadata access fetches teams, seasons, and configuration. By default 
 **Legacy xG prediction is deprecated, but remains available.** Install `scrapernhl[analytics]` to use the bundled model; its predictions should not be treated as a validated current model.
 
 **Caching is automatic and disk-based.**
+Valid older JSON entries are migrated on access without resetting their
+expiration; malformed entries or filesystem errors still produce warnings.
 
 | Data type | Cache TTL |
 |-----------|-----------|

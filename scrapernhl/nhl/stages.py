@@ -425,12 +425,21 @@ def add_game_pbp_context(df: pd.DataFrame) -> pd.DataFrame:
     out["is_rebound"] = pd.Series(rebound, index=out.index, dtype="boolean")
 
     if "shot_distance_ft" in out.columns:
-        shot_distance = pd.to_numeric(out["shot_distance_ft"], errors="coerce")
-        y_off_abs = pd.to_numeric(out.get("y_off"), errors="coerce").abs() if "y_off" in out.columns else pd.Series(np.nan, index=out.index)
+        shot_distance = pd.to_numeric(out["shot_distance_ft"], errors="coerce").astype("Float64")
+        y_off_abs = (
+            pd.to_numeric(out["y_off"], errors="coerce").astype("Float64").abs()
+            if "y_off" in out.columns
+            else pd.Series(pd.NA, index=out.index, dtype="Float64")
+        )
         high = shot_attempt & shot_distance.le(25) & y_off_abs.le(25)
         medium = shot_attempt & ~high & shot_distance.le(45)
+        low = shot_attempt & shot_distance.gt(45)
         out["shot_danger_tier"] = pd.Series(
-            np.select([high, medium, shot_attempt], ["high", "medium", "low"], default=pd.NA),
+            np.select(
+                [mask.fillna(False).to_numpy(dtype=bool) for mask in (high, medium, low)],
+                ["high", "medium", "low"],
+                default=pd.NA,
+            ),
             index=out.index,
             dtype="string",
         )

@@ -1,11 +1,13 @@
 """Unit tests for NHL legacy strength helpers."""
 
 import asyncio
-import time
+import threading
 
 import pandas as pd
 import pytest
 
+from scrapernhl.dataset import normalize_table
+from scrapernhl.nhl.game_pipeline import _build_shifts_dataframe
 from scrapernhl.nhl.scraper_legacy import (
     _build_sweater_number_lookup,
     _fetch_scrape_game_sources,
@@ -15,7 +17,56 @@ from scrapernhl.nhl.scraper_legacy import (
     build_strength_segments_from_shifts,
     strengths_by_second_from_segments,
 )
+from scrapernhl.nhl.shift_events import build_shifts_events
 from scrapernhl.nhl.stages import add_game_pbp_context, finalize_game_data
+from scrapernhl.schema import normalize_public_table
+
+
+@pytest.mark.parametrize(
+    ("period", "period_number", "expected"),
+    [("1", 1, 1), ("OT", 4, 4), ("broken", None, "broken")],
+)
+def test_shift_periods_use_parsed_number_and_keep_invalid_values(
+    period, period_number, expected, scrapernhl_caplog
+):
+    shift = {
+        "period": period,
+        "period_number": period_number,
+        "team_type": "Home",
+        "jersey_number": 10,
+        "start_time_in_period": "00:00",
+        "start_time_remaining": "20:00",
+        "end_time_in_period": "00:30",
+        "end_time_remaining": "19:30",
+    }
+    parsed = {"home": {"shifts": [shift]}, "away": {"shifts": []}}
+    api = {
+        "gameType": 2,
+        "homeTeam": {"id": 8, "abbrev": "MTL"},
+        "awayTeam": {"id": 10, "abbrev": "TOR"},
+        "rosterSpots": [{
+            "teamId": 8,
+            "sweaterNumber": 10,
+            "playerId": 101,
+            "firstName": {"default": "Player"},
+            "lastName": {"default": "One"},
+        }],
+    }
+
+    shifts = _build_shifts_dataframe(parsed, api, 2023020001)
+    events = build_shifts_events(shifts)
+    normalized_shifts = normalize_table(shifts, "shifts")
+    normalized_events = normalize_table(events, "pbp")
+    public_events = normalize_public_table(normalized_events, "game_pbp")
+
+    assert normalized_shifts["period"].tolist() == [expected]
+    assert public_events["period"].tolist() == [expected, expected]
+    messages = [record.getMessage() for record in scrapernhl_caplog.records]
+    if period == "broken":
+        assert any("shifts.period contains invalid numeric values" in m for m in messages)
+        assert any("game_pbp.period contains invalid numeric values" in m for m in messages)
+    else:
+        assert not any("period contains invalid numeric values" in m for m in messages)
 
 
 class TestSweaterNumberLookup:
@@ -51,64 +102,62 @@ class TestSweaterNumberLookup:
 
 class TestFetchScrapeGameSources:
     def test_sync_fetches_independent_sources_in_parallel(self, monkeypatch):
+        started = threading.Barrier(3, timeout=5)
+
         def fake_html(game_id, return_raw=False):
             assert game_id == 2023020001
             assert return_raw is True
-            time.sleep(0.05)
+            started.wait()
             return (pd.DataFrame({"Event": ["SHOT"], "Per": ["1"], "Time": ["00:10"]}), {})
 
         def fake_api(game_id, add_goal_replay=False):
             assert game_id == 2023020001
             assert add_goal_replay is True
-            time.sleep(0.05)
+            started.wait()
             return {"id": game_id}
 
         def fake_shifts(game_id):
             assert game_id == 2023020001
-            time.sleep(0.05)
+            started.wait()
             return {"home": {"shifts": []}, "away": {"shifts": []}}
 
         monkeypatch.setattr("scrapernhl.nhl.game_pipeline.scrape_html_pbp", fake_html)
         monkeypatch.setattr("scrapernhl.nhl.scrapers.games.getGameData", fake_api)
         monkeypatch.setattr("scrapernhl.nhl.game_pipeline._fetch_parsed_shifts_report", fake_shifts)
 
-        start = time.perf_counter()
         html_result, api, parsed_shifts = _fetch_scrape_game_sources(2023020001, True)
-        elapsed = time.perf_counter() - start
 
-        assert elapsed < 0.12, f"Expected parallel fetches, took {elapsed:.3f}s"
         assert isinstance(html_result[0], pd.DataFrame)
         assert api["id"] == 2023020001
         assert parsed_shifts["home"]["shifts"] == []
 
     @pytest.mark.anyio
     async def test_async_fetches_independent_sources_in_parallel(self, monkeypatch):
+        started = threading.Barrier(3, timeout=5)
+
         async def fake_html(game_id, return_raw=False):
             assert game_id == 2023020001
             assert return_raw is True
-            await asyncio.sleep(0.05)
+            await asyncio.to_thread(started.wait)
             return (pd.DataFrame({"Event": ["SHOT"], "Per": ["1"], "Time": ["00:10"]}), {})
 
         def fake_api(game_id, add_goal_replay=False):
             assert game_id == 2023020001
             assert add_goal_replay is True
-            time.sleep(0.05)
+            started.wait()
             return {"id": game_id}
 
         async def fake_shifts(game_id):
             assert game_id == 2023020001
-            await asyncio.sleep(0.05)
+            await asyncio.to_thread(started.wait)
             return {"home": {"shifts": []}, "away": {"shifts": []}}
 
         monkeypatch.setattr("scrapernhl.nhl.game_pipeline.scrape_html_pbp_async", fake_html)
         monkeypatch.setattr("scrapernhl.nhl.scrapers.games.getGameData", fake_api)
         monkeypatch.setattr("scrapernhl.nhl.game_pipeline._fetch_parsed_shifts_report_async", fake_shifts)
 
-        start = time.perf_counter()
         html_result, api, parsed_shifts = await _fetch_scrape_game_sources_async(2023020001, True)
-        elapsed = time.perf_counter() - start
 
-        assert elapsed < 0.12, f"Expected parallel async fetches, took {elapsed:.3f}s"
         assert isinstance(html_result[0], pd.DataFrame)
         assert api["id"] == 2023020001
         assert parsed_shifts["away"]["shifts"] == []
@@ -211,6 +260,23 @@ class TestStrengthsBySecondFromSegments:
 
 
 class TestGamePbpContext:
+    def test_shot_danger_handles_nullable_coordinates(self):
+        df = pd.DataFrame({
+            "Event": ["SHOT", "SHOT", "SHOT", "SHOT", "SHOT", "SHOT", "STOP"],
+            "elapsedTime": [1, 2, 3, 4, 5, 6, 7],
+            "x_off": pd.Series([79, 59, 29, pd.NA, 79, 59, 79], dtype="Float64"),
+            "y_off": pd.Series([0, 0, 0, 0, pd.NA, pd.NA, 0], dtype="Float64"),
+            "shot_distance_ft": pd.Series([10, 30, 60, pd.NA, 10, 30, 10], dtype="Float64"),
+        })
+
+        result = add_game_pbp_context(df)
+
+        danger = result["shot_danger_tier"]
+        assert danger.iloc[:3].tolist() == ["high", "medium", "low"]
+        assert danger.iloc[3:5].isna().all()
+        assert danger.iloc[5] == "medium"
+        assert pd.isna(danger.iloc[6])
+
     def test_adds_clean_event_context_columns(self):
         df = pd.DataFrame(
             [

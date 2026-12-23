@@ -140,7 +140,8 @@ def _find_roster_tables(parser: LexborHTMLParser) -> list[Any]:
             continue
         parent = table.parent
         in_scratches = False
-        while parent:
+        # Older Lexbor versions crash when accessing the document node's attributes.
+        while parent and parent.tag != "#document":
             if parent.attributes.get("id") == "Scratches":
                 in_scratches = True
                 break

@@ -22,7 +22,6 @@ nav:
       - Scraping Data: examples/scraping.md
       - Advanced Analytics: examples/advanced.md
       - Data Export: examples/export.md
-      - Cloud Pipeline: examples/cloud-pipeline.md
   - About: about.md
   - Announcements:
       - Version 0.5.0 (pending release): announcements/version-050.md

@@ -106,6 +106,11 @@ def transform_pbp(
     return df
 
 
+def _map_period_labels(periods: pd.Series, labels: dict[str, int]) -> pd.Series:
+    mapped = periods.map(labels)
+    return periods.astype(object).where(mapped.isna(), mapped)
+
+
 def _normalize_periods(df: pd.DataFrame, league: str) -> pd.DataFrame:
     """Normalize period numbers."""
     if 'period' not in df.columns:
@@ -120,15 +125,12 @@ def _normalize_periods(df: pd.DataFrame, league: str) -> pd.DataFrame:
         ot_map = {f"{i}{suffix.get(i, 'th')} OT": i + 3 for i in range(1, 10)}
         text_map = {"1st": 1, "2nd": 2, "3rd": 3, "OT": 4}
         period_map = {**text_map, **ot_map}
-        # map() maps matched text values to ints; fillna() restores unmapped
-        # (already-numeric period_id values), avoiding the FutureWarning that
-        # replace() emits when it silently downcasts object→int.
-        df['period'] = df['period'].map(period_map).fillna(df['period'])
+        df['period'] = _map_period_labels(df['period'], period_map)
 
         # Fill NaN period from period_id (present in most event types)
         if 'period_id' in df.columns:
-            df['period'] = df['period'].fillna(
-                pd.to_numeric(df['period_id'], errors='coerce')
+            df['period'] = df['period'].where(
+                df['period'].notna(), pd.to_numeric(df['period_id'], errors='coerce')
             )
 
     # ---- hockeytech_a (AHL / PWHL) ----
@@ -140,7 +142,7 @@ def _normalize_periods(df: pd.DataFrame, league: str) -> pd.DataFrame:
         )
         # PWHL / AHL send OT periods as "OT1", "OT2", …
         ot_map = {f"OT{i}": i + 3 for i in range(1, 10)}
-        df['period'] = df['period'].map(ot_map).fillna(df['period'])
+        df['period'] = _map_period_labels(df['period'], ot_map)
 
     # Convert to numeric
     df['period'] = pd.to_numeric(df['period'], errors='coerce')

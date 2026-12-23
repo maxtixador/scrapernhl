@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Python 3.14 and 3.15 support, with both versions included in the CI matrix.
+
+### Fixed
+- Prevented an NHL roster parser crash with older selectolax versions and corrected CI interpreter selection and platform-dependent tests.
+- HockeyTech period normalization handles pandas' nullable string dtype without conversion errors or pandas deprecation warnings.
+- NHL game scraping handles nullable shot coordinates without a NumPy condition error; shot danger is left missing when the available coordinates cannot determine it.
+- NHL overtime shifts and play-by-play events now use the parsed numeric period instead of the HTML `OT` label, preventing invalid-period warnings.
+- Legacy JSON cache entries migrate on access without spurious warnings or a TTL reset; the shared cache directory no longer has its JSON files deleted during initialization.
+- Empty cached API responses no longer trigger unnecessary repeat requests.
+- NHL league-wide schedules now combine and deduplicate weekly schedules for the requested season, including preseason and playoffs.
+- NHL league-wide skater and goalie stats now collect team-specific results instead of requesting the unsupported `all` club. Players traded between teams have one row per team.
+- NHL team discovery now maps available names and abbreviations and distinguishes franchise IDs from team IDs. The `franchise` source no longer labels a franchise ID as a team ID.
+- NHL season team discovery uses the actual season start for delayed seasons rather than querying standings before play began.
+- NHL stats apply `limit` to normalized results and reject unsupported filters instead of silently ignoring them. URL helpers now forward supported filters and report when league-wide data requires multiple requests.
+
 ## [0.5.0] - Pending release
 
 ### Added

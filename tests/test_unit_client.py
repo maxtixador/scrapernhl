@@ -1,5 +1,6 @@
 """Unit tests for scrapernhl.client.HockeyScraper — all HTTP mocked."""
 import json
+import time
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
@@ -11,6 +12,7 @@ from scrapernhl.dataset import GameBundle
 from scrapernhl.exceptions import APIError, InvalidGameError, RateLimitError
 from scrapernhl.features import PBPAnalyticsTables
 from scrapernhl.schema import validate_public_table
+from scrapernhl.utils import Cache
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -859,12 +861,197 @@ class TestNHLSchedule:
         result = scraper.schedule("MTL")
         assert isinstance(result, pd.DataFrame)
 
+    def test_all_teams_schedule_collects_complete_season_without_duplicates(self, monkeypatch):
+        scraper = _make_scraper("nhl")
+        metadata = {"data": [{
+            "id": 20242025, "preseasonStartdate": "2024-09-21T19:00:00",
+            "startDate": "2024-10-04T13:00:00", "endDate": "2024-09-29T00:00:00",
+        }]}
+        game1 = {"id": 2024010001, "season": 20242025, "homeTeam": {"abbrev": "MTL"},
+                 "awayTeam": {"abbrev": "TOR"}}
+        game2 = {"id": 2024020001, "season": 20242025, "homeTeam": {"abbrev": "BOS"},
+                 "awayTeam": {"abbrev": "MTL"}}
+        def week(start_day, games):
+            from datetime import date, timedelta
+            start = date.fromisoformat(start_day)
+            return {"gameWeek": [
+                {"date": (start + timedelta(days=i)).isoformat(), "games": games.get(i, [])}
+                for i in range(7)
+            ]}
+
+        weeks = {
+            "2024-09-21": week("2024-09-21", {0: [game1]}),
+            "2024-09-28": week("2024-09-28", {
+                0: [game1, game2], 3: [{"id": 2025020001, "season": 20252026}],
+            }),
+        }
+        calls = []
+
+        def fake_fetch(url, **kwargs):
+            calls.append(url)
+            if url.endswith("/season"):
+                return metadata
+            return weeks[url.rsplit("/", 1)[-1]]
+
+        monkeypatch.setattr(scraper, "_fetch", fake_fetch)
+        monkeypatch.setattr(scraper, "_resolve_season", lambda season=None: season or 20242025)
+        result = scraper.scrape_schedule("all")
+
+        assert result["game_id"].tolist() == [2024010001, 2024020001]
+        assert result["date"].tolist() == ["2024-09-21", "2024-09-28"]
+        assert result["home_team"].tolist() == ["MTL", "BOS"]
+        assert len(calls) == 3
+        assert "gameDate" not in game1
+
+        raw = scraper.schedule("all", season=20242025, raw=True)
+        assert raw == {"season": 20242025, "weeks": list(weeks.values())}
+
+    def test_all_teams_schedule_rejects_malformed_week(self, monkeypatch):
+        scraper = _make_scraper("nhl")
+        metadata = {"data": [{
+            "id": 20242025, "startDate": "2024-10-04", "endDate": "2024-10-04",
+        }]}
+        monkeypatch.setattr(scraper, "_fetch", lambda url, **kwargs:
+                            metadata if url.endswith("/season") else {"gameWeek": None})
+
+        with pytest.raises(APIError, match="schedule"):
+            scraper.schedule("all", season=20242025)
+
+    def test_all_teams_schedule_rejects_incomplete_week(self, monkeypatch):
+        scraper = _make_scraper("nhl")
+        metadata = {"data": [{
+            "id": 20242025, "startDate": "2024-10-04", "endDate": "2024-10-04",
+        }]}
+        monkeypatch.setattr(scraper, "_fetch", lambda url, **kwargs:
+                            metadata if url.endswith("/season") else {"gameWeek": []})
+        with pytest.raises(APIError, match="Incomplete NHL schedule"):
+            scraper.schedule("all", season=20242025)
+
+    def test_all_schedule_url_is_not_a_single_upstream_url(self):
+        scraper = _make_scraper("nhl")
+        with pytest.raises(ValueError, match="multiple"):
+            scraper.url_for("schedule", team="all", season=20242025)
+
+
+class TestNHLLeagueWideStats:
+    @pytest.mark.parametrize(("position", "alias"), [
+        ("skaters", "scrape_skaters"), ("goalies", "scrape_goalies"),
+    ])
+    def test_all_teams_uses_club_stats_and_preserves_team(self, monkeypatch, position, alias):
+        scraper = _make_scraper("nhl")
+        standings = {"standings": [
+            {"teamAbbrev": {"default": "MTL"}}, {"teamAbbrev": {"default": "TOR"}},
+        ]}
+        clubs = {
+            "MTL": {"skaters": [{"playerId": 10}], "goalies": [{"playerId": 20}]},
+            "TOR": {"skaters": [{"playerId": 10}], "goalies": [{"playerId": 21}]},
+        }
+
+        def fake_fetch(url, **kwargs):
+            if url.endswith("/season"):
+                return {"data": [{"id": 20242025, "startDate": "2024-10-04"}]}
+            if "/standings/" in url:
+                return standings
+            return clubs[url.split("/club-stats/")[1].split("/")[0]]
+
+        monkeypatch.setattr(scraper, "_fetch", fake_fetch)
+        result = getattr(scraper, alias)(season=20242025)
+
+        assert result["team_code"].tolist() == ["MTL", "TOR"]
+        assert result["player_id"].tolist() == ([10, 10] if position == "skaters" else [20, 21])
+        limited = scraper.player_stats(season=20242025, position=position, limit=1)
+        assert len(limited) == 1
+        raw = scraper.player_stats(season=20242025, position=position, raw=True)
+        assert raw == {"season": 20242025, "teams": [
+            {"team": team, "response": clubs[team]} for team in ("MTL", "TOR")
+        ]}
+
+    def test_all_teams_fails_if_upstream_team_list_is_empty(self, monkeypatch):
+        scraper = _make_scraper("nhl")
+        monkeypatch.setattr(scraper, "_fetch", lambda url, **kwargs:
+                            {"data": [{"id": 20242025, "startDate": "2024-10-04"}]}
+                            if url.endswith("/season") else {"standings": []})
+        with pytest.raises(APIError, match="teams"):
+            scraper.player_stats(season=20242025)
+
+    def test_all_stats_url_is_not_a_single_upstream_url(self):
+        scraper = _make_scraper("nhl")
+        with pytest.raises(ValueError, match="multiple"):
+            scraper.url_for("stats", team="all", season=20242025)
+
+    def test_stats_url_honors_nhl_session_filter(self):
+        scraper = _make_scraper("nhl")
+        assert scraper.url_for("stats", team="MTL", season=20242025, session=3).endswith(
+            "/club-stats/MTL/20242025/3"
+        )
+
+    def test_invalid_nhl_position_and_ignored_filters_are_rejected(self):
+        scraper = _make_scraper("nhl")
+        with pytest.raises(ValueError, match="position"):
+            scraper.player_stats(season=20242025, team="MTL", position="defenders")
+        with pytest.raises(ValueError, match="filter"):
+            scraper.player_stats(season=20242025, team="MTL", unknown_filter=10)
+        with pytest.raises(ValueError, match="limit"):
+            scraper.player_stats(season=20242025, team="MTL", limit=-1)
+
+
+class TestNHLTeamDiscovery:
+    def test_calendar_and_records_provide_available_canonical_names_and_codes(self):
+        scraper = _make_scraper("nhl")
+        scraper.session.get.side_effect = [
+            _ok_response({"teams": [{"id": 8, "abbrev": "MTL",
+                                      "name": {"default": "Montreal Canadiens"}}]}),
+            _ok_response({"data": [{"id": 1, "mostRecentTeamId": 8,
+                                     "teamAbbrev": "MTL", "fullName": "Montreal Canadiens"}]}),
+            _ok_response({"data": [{"id": 1, "fullName": "Montreal Canadiens"}]}),
+        ]
+        calendar = scraper.scrape_teams("calendar")
+        records = scraper.scrape_teams("records")
+        franchises = scraper.scrape_teams("franchise")
+        assert calendar.loc[0, "team_name"] == "Montreal Canadiens"
+        assert calendar.loc[0, "team_id"] == 8
+        assert records.loc[0, "team_code"] == "MTL"
+        assert records.loc[0, "team_id"] == 8
+        assert records.loc[0, "franchise_id"] == 1
+        assert franchises.loc[0, "franchise_id"] == 1
+        assert "team_id" not in franchises.columns
+
+    def test_season_teams_include_canonical_names_and_codes(self, monkeypatch):
+        scraper = _make_scraper("nhl")
+        monkeypatch.setattr(scraper, "_fetch", lambda url, **kwargs:
+                            {"data": [{"id": 20242025, "startDate": "2024-10-04"}]}
+                            if url.endswith("/season") else {"standings": [
+                                {"teamAbbrev": {"default": "MTL"},
+                                 "teamName": {"default": "Montreal Canadiens"}}
+                            ]})
+        result = scraper.teams_by_season(20242025)
+        assert result.loc[0, "team_code"] == "MTL"
+        assert result.loc[0, "team_name"] == "Montreal Canadiens"
+
+    def test_season_teams_use_actual_delayed_start_date(self, monkeypatch):
+        scraper = _make_scraper("nhl")
+        monkeypatch.setattr(scraper, "_fetch", lambda *args, **kwargs: {
+            "data": [{"id": 20202021, "startDate": "2021-01-13T00:00:00"}]
+        })
+        assert scraper.url_for("teams_by_season", season=20202021).endswith("/standings/2021-01-13")
+
+    def test_team_url_rejects_unknown_source(self):
+        scraper = _make_scraper("nhl")
+        with pytest.raises(ValueError, match="Invalid source"):
+            scraper.url_for("teams", source="invalid")
+
 
 # ---------------------------------------------------------------------------
 # NHL roster
 # ---------------------------------------------------------------------------
 
 class TestNHLRoster:
+    def test_scrape_roster_alias_supports_raw(self):
+        data = {"forwards": [], "defensemen": [], "goalies": []}
+        scraper = _make_scraper("nhl")
+        scraper.session.get.return_value = _ok_response(data)
+        assert scraper.scrape_roster("MTL", season=20242025, raw=True) == data
+
     def test_returns_dataframe_with_all_positions(self):
         data = {
             "forwards": [
@@ -988,6 +1175,25 @@ class TestNHLTeamsBySeason:
 
 
 class TestFetchErrors:
+    def test_legacy_cached_response_is_migrated_without_refetch(self, tmp_path, scrapernhl_caplog):
+        scraper = _make_scraper("nhl")
+        scraper.cache = Cache(cache_dir=tmp_path)
+        url = "https://api-web.nhle.com/v1/club-schedule-season/MTL/20242025"
+        scraper.cache._get_legacy_cache_file(url).write_text(json.dumps({
+            "timestamp": time.time(), "ttl": 3600, "data": {"games": [{"id": 1}]},
+        }))
+
+        assert scraper._fetch(url, cache_ttl=3600) == {"games": [{"id": 1}]}
+        scraper.session.get.assert_not_called()
+        assert not any(record.levelname == "WARNING" for record in scrapernhl_caplog.records)
+
+    @pytest.mark.parametrize("cached", [{}, []])
+    def test_empty_cached_response_is_not_refetched(self, cached):
+        scraper = _make_scraper("nhl")
+        scraper.cache.get.return_value = cached
+        assert scraper._fetch("https://example.com/data", cache_ttl=60) == cached
+        scraper.session.get.assert_not_called()
+
     def test_http_error_is_normalized_to_api_error(self):
         error_resp = MagicMock(spec=requests.Response)
         error_resp.status_code = 503

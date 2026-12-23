@@ -2,8 +2,11 @@
 """Rate limiting, caching, and HTTP utilities."""
 
 import hashlib
+import json
 import logging
+import math
 import re
+import tempfile
 import time
 from pathlib import Path
 from threading import Lock
@@ -60,9 +63,8 @@ class Cache:
     """Disk-based cache with TTL.
 
     Uses msgpack for binary serialisation — significantly faster and more
-    compact than JSON for large PBP payloads.  A version file is written to
-    the cache directory so that old JSON caches from v1 are automatically
-    cleared on first use after upgrading.
+    compact than JSON for large PBP payloads. Valid legacy JSON entries are
+    migrated to msgpack on access without resetting their TTL.
     """
 
     def __init__(self, cache_dir: Path | None = None):
@@ -80,22 +82,18 @@ class Cache:
         version_file = self.cache_dir / '.cache_version'
         try:
             stored = int(version_file.read_text().strip())
-        except Exception:
-            stored = 1  # assume v1 if no version file
+        except FileNotFoundError:
+            stored = 1
+        except (OSError, ValueError) as exc:
+            LOG.warning("Could not read cache version from %s: %s", version_file, exc)
+            stored = 1
 
         if stored < _CACHE_VERSION:
             LOG.info(
-                "Cache format upgraded from v%d to v%d — clearing stale "
-                "entries from %s",
+                "Cache format upgraded from v%d to v%d — legacy entries "
+                "will be migrated on access in %s",
                 stored, _CACHE_VERSION, self.cache_dir,
             )
-            # Remove all old entries (both .json and .msgpack)
-            for pattern in ("*.json", "*.msgpack"):
-                for f in self.cache_dir.glob(pattern):
-                    try:
-                        f.unlink()
-                    except Exception:
-                        pass
             version_file.write_text(str(_CACHE_VERSION))
 
     # ------------------------------------------------------------------
@@ -111,6 +109,49 @@ class Cache:
         key_hash = hashlib.md5(key.encode()).hexdigest()
         return self.cache_dir / f"{key_hash}.json"
 
+    def _get_legacy(self, key: str, legacy_file: Path, cache_file: Path) -> Any | None:
+        try:
+            entry = json.loads(legacy_file.read_text())
+            timestamp, ttl, data = entry["timestamp"], entry["ttl"], entry["data"]
+            if not all(
+                isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+                for value in (timestamp, ttl)
+            ):
+                raise ValueError("invalid timestamp or TTL")
+        except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
+            LOG.warning("Cache read failed for %s: %s", key, exc)
+            return None
+
+        if time.time() - timestamp > ttl:
+            try:
+                legacy_file.unlink(missing_ok=True)
+            except OSError as exc:
+                LOG.warning("Could not remove expired cache entry for %s: %s", key, exc)
+            return None
+
+        temporary_file = None
+        try:
+            packed = msgpack.packb(entry, use_bin_type=True)
+            with tempfile.NamedTemporaryFile(dir=self.cache_dir, prefix=".cache-", suffix=".tmp", delete=False) as file:
+                temporary_file = Path(file.name)
+                file.write(packed)
+            temporary_file.replace(cache_file)
+        except (OSError, TypeError, ValueError, OverflowError) as exc:
+            LOG.warning("Cache write failed for %s: %s", key, exc)
+            return data
+        finally:
+            if temporary_file is not None:
+                try:
+                    temporary_file.unlink(missing_ok=True)
+                except OSError as exc:
+                    LOG.warning("Could not remove temporary cache file %s: %s", temporary_file, exc)
+
+        try:
+            legacy_file.unlink(missing_ok=True)
+        except OSError as exc:
+            LOG.warning("Could not remove migrated cache entry for %s: %s", key, exc)
+        return data
+
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
@@ -121,15 +162,7 @@ class Cache:
         if not cache_file.exists():
             legacy_file = self._get_legacy_cache_file(key)
             if legacy_file.exists():
-                try:
-                    LOG.warning(
-                        "Cache read failed for %s: legacy JSON cache format is no longer supported",
-                        key,
-                    )
-                    legacy_file.unlink(missing_ok=True)
-                except Exception as e:
-                    LOG.warning("Cache read failed for %s: %s", key, e)
-                return None
+                return self._get_legacy(key, legacy_file, cache_file)
             return None
         try:
             raw = cache_file.read_bytes()
@@ -154,12 +187,21 @@ class Cache:
             LOG.warning("Cache write failed for %s: %s", key, e)
 
     def clear(self) -> None:
-        """Remove all cached entries."""
+        """Remove msgpack and identifiable legacy entries from this cache."""
         for cache_file in self.cache_dir.glob("*.msgpack"):
             try:
                 cache_file.unlink()
             except Exception:
                 pass
+        for legacy_file in self.cache_dir.glob("*.json"):
+            if not re.fullmatch(r"[0-9a-f]{32}", legacy_file.stem):
+                continue
+            try:
+                entry = json.loads(legacy_file.read_text())
+                if isinstance(entry, dict) and "key" not in entry and {"data", "timestamp", "ttl"} <= entry.keys():
+                    legacy_file.unlink(missing_ok=True)
+            except (OSError, ValueError) as exc:
+                LOG.warning("Could not clear legacy cache file %s: %s", legacy_file, exc)
 
     def prune(self) -> int:
         """Remove only expired entries.  Returns the number of files removed."""

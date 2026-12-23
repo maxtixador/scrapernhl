@@ -1,5 +1,7 @@
 """Unit tests for scrapernhl.transform — pure functions, no I/O."""
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -201,6 +203,22 @@ class TestTransformPBPNHL:
 # ---------------------------------------------------------------------------
 
 class TestNormalizePeriods:
+    @pytest.mark.parametrize(("league", "overtime"), [("ahl", "OT1"), ("ohl", "OT")])
+    def test_string_periods_normalize_without_pandas_warnings(self, league, overtime):
+        df = pd.DataFrame({
+            "period": pd.Series(["1", overtime, None], dtype="string"),
+            "period_id": [1, 4, None],
+            "event": ["shot", "shot", "shootout"],
+        })
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", FutureWarning)
+            warnings.simplefilter("error", DeprecationWarning)
+            result = _normalize_periods(df, league)
+
+        assert result["period"].iloc[:2].tolist() == [1, 4]
+        assert pd.isna(result["period"].iloc[2])
+
     def test_nhl_numeric_periods_unchanged(self):
         df = pd.DataFrame({"period": [1, 2, 3, 4]})
         result = _normalize_periods(df, "nhl")

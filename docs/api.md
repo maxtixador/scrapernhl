@@ -229,8 +229,8 @@ Fetches player statistics for a season. Supports skaters and goalies for all six
 | `season` | `int \| None` | `None` | League-specific season ID (e.g. `20232024` for NHL, `90` for AHL). Defaults to the latest regular season in metadata, with a logged configured fallback. |
 | `team` | `str` | `'all'` | Filter by team. Use `'all'` for every team, or a team abbreviation / numeric ID (e.g. `'MTL'` for NHL, `'5'` for AHL) |
 | `position` | `str` | `'skaters'` | `'skaters'` for forward/defence stats, `'goalies'` for goaltender stats |
-| `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
-| `**filters` | | | Additional query parameters forwarded to the API (league-dependent) |
+| `raw` | `bool` | `False` | Return the unprocessed response; NHL `team='all'` returns a per-team response envelope |
+| `**filters` | | | League-dependent query parameters; NHL supports `session` (game type) and `limit` |
 
 **Returns:** `pd.DataFrame` or `dict` if `raw=True`.
 
@@ -255,8 +255,15 @@ Fetches player statistics for a season. Supports skaters and goalies for all six
 
 **Notes:**
 
-- For NHL, `team` must be a valid tricode (e.g. `'MTL'`) — the NHL stats endpoint is per-team only. To get league-wide skater stats, iterate over all teams.
-- Non-NHL results are league-wide when `team='all'`.
+- For NHL, `team='all'` fetches each team's club statistics. Each row has a
+  `team_code`, so a player who played for multiple teams can appear more than
+  once; these are team-specific totals, not league-wide player aggregates.
+  This makes one request per team plus team discovery. With `raw=True`, the
+  result is `{"season": ..., "teams": [{"team": ..., "response": ...}, ...]}`.
+- NHL `team='all'` requires season team metadata and cannot be represented by
+  one `url_for()` or `fetch_raw()` URL. Use `player_stats(raw=True)` instead.
+- NHL `limit` is applied to normalized rows after fetching; `raw=True` returns
+  unfiltered upstream responses.
 
 **Example:**
 
@@ -277,9 +284,10 @@ print(skaters[['name', 'GP', 'G', 'A', 'PTS']].head(3))
 # AHL goalies
 goalies = ahl.player_stats(season=90, position='goalies')
 
-# NHL — per-team only
+# NHL — one club or the entire league (one row per player and team)
 nhl = HockeyScraper('nhl')
 mtl_skaters = nhl.player_stats(team='MTL', season=20232024, position='skaters')
+all_skaters = nhl.player_stats(season=20232024, position='skaters')
 ```
 
 **Aliases:** `scrape_skaters()` (calls with `position='skaters'`), `scrape_goalies()` (calls with `position='goalies'`)
@@ -305,10 +313,17 @@ Fetches the game schedule. Returns every game in the season for the given team, 
 | --- | --- | --- | --- |
 | `team` | `str` | `'all'` | Team filter. Use `'all'` for the full league schedule, or a team abbreviation / numeric ID |
 | `season` | `int \| None` | `None` | Season ID. Defaults to the latest regular season in metadata, with a logged configured fallback. |
-| `raw` | `bool` | `False` | If `True`, return the unprocessed API response `dict` |
-| `**filters` | | | Additional query parameters forwarded to the API |
+| `raw` | `bool` | `False` | Return the unprocessed response; NHL `team='all'` returns a weekly-response envelope |
+| `**filters` | | | Additional HockeyTech query parameters; unsupported for NHL schedules |
 
 **Returns:** `pd.DataFrame` or `dict` if `raw=True`.
+
+For NHL `team='all'`, the client gathers weekly schedules for the season's
+preseason-through-playoff dates, filters by season, and deduplicates games.
+This requires multiple requests. `raw=True` returns
+`{"season": ..., "weeks": [<unprocessed weekly response>, ...]}`. Because
+there is no single upstream URL, `url_for()` and `fetch_raw()` require a
+specific NHL team; use `schedule(raw=True)` for the league-wide responses.
 
 **Key output columns (non-NHL):**
 
@@ -342,7 +357,7 @@ print([(t['id'], t['name']) for t in teams[:3]])
 # NHL schedule
 nhl = HockeyScraper('nhl')
 mtl = nhl.schedule(team='MTL', season=20232024)
-print(mtl.shape)        # (82, ...)
+all_games = nhl.scrape_schedule('all', season=20232024)
 ```
 
 **Alias:** `scrape_schedule()`
@@ -819,7 +834,9 @@ The following methods are direct aliases for the primary methods above:
 
 ## Bootstrap Properties and Accessors
 
-Available on all non-NHL `HockeyScraper` instances. NHL calls raise `NotImplementedError`.
+These accessors read HockeyTech bootstrap data and are intended for non-NHL
+instances. For NHL they return empty values or `None`; use `scrape_teams()`,
+`teams_by_season()`, and `seasons()` instead.
 
 ### Properties
 
@@ -1190,6 +1207,11 @@ Returns NHL team data from one of three public NHL endpoints. **NHL only.**
 
 **Returns:** `pd.DataFrame` with `league` and `source` columns always present, or raw `dict` if `raw=True`.
 
+Calendar `team_id` is the NHL team ID. Franchise and records IDs identify
+franchises and appear as `franchise_id`; records also exposes `team_id` from
+`mostRecentTeamId` when available. The franchise endpoint does not supply a
+team ID.
+
 **Raises:** `ValueError` for invalid `source`. `NotImplementedError` for non-NHL leagues.
 
 **Example:**
@@ -1540,6 +1562,8 @@ It also now includes notebook-friendly derived context fields:
 - previous-event context: `previous_event`, `previous_event_team`, `previous_event_same_team`
 - transition context: `seconds_since_last_event`, `distance_from_last_event`, `event_speed_from_last_event`
 - shot context: `is_shot_attempt`, `is_unblocked_shot_attempt`, `is_shot_on_goal`, `is_rebound`, `shot_distance_ft`, `shot_angle_deg`, `shot_danger_tier`, `is_high_danger`
+
+Shot danger remains missing when the available coordinates cannot determine a tier.
 
 These are transparent derived columns intended to cover the common feature families used by public hockey analytics sites and notebooks. They are not exact reproductions of third-party proprietary models.
 

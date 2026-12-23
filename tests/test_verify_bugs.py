@@ -1,10 +1,13 @@
 """Tests that verify reported bugs are fixed."""
 import hashlib
+import json
 import time
 import warnings
 from unittest.mock import patch
 
+import msgpack
 import pandas as pd
+import pytest
 
 from scrapernhl.config import LEAGUES
 from scrapernhl.core import hockeytech
@@ -32,13 +35,69 @@ class TestCacheLogsOnFailure:
         cache = Cache(cache_dir=tmp_path)
         key = "http://example.com/test"
 
-        tmp_path.chmod(0o444)
-        try:
+        with patch("pathlib.Path.write_bytes", side_effect=PermissionError("permission denied")):
             cache.set(key, {"data": "value"}, ttl=3600)
-        finally:
-            tmp_path.chmod(0o755)
 
         assert any("Cache write failed" in r.message for r in scrapernhl_caplog.records)
+
+    @pytest.mark.parametrize("version", [None, "2"])
+    def test_existing_legacy_cache_is_migrated_without_warning_or_touching_other_cache(
+        self, tmp_path, scrapernhl_caplog, version
+    ):
+        if version:
+            (tmp_path / ".cache_version").write_text(version)
+        key = "https://example.com/schedule"
+        timestamp = time.time() - 10
+        entry = {"timestamp": timestamp, "ttl": 3600, "data": {"games": [1]}}
+        legacy = tmp_path / f"{hashlib.md5(key.encode()).hexdigest()}.json"
+        legacy.write_text(json.dumps(entry))
+        other = tmp_path / "schedule_MTL_20262027.json"
+        other.write_text('{"key": "other cache"}')
+
+        cache = Cache(cache_dir=tmp_path)
+        assert cache.get(key) == entry["data"]
+        assert other.exists()
+        assert not legacy.exists()
+        migrated = msgpack.unpackb(cache._get_cache_file(key).read_bytes(), raw=False)
+        assert migrated == entry
+        assert not any(r.levelname == "WARNING" for r in scrapernhl_caplog.records)
+
+    def test_expired_legacy_cache_is_not_reused(self, tmp_path):
+        cache = Cache(cache_dir=tmp_path)
+        legacy = cache._get_legacy_cache_file("old")
+        legacy.write_text(json.dumps({"timestamp": time.time() - 100, "ttl": 1, "data": "stale"}))
+
+        assert cache.get("old") is None
+        assert not legacy.exists()
+        assert not cache._get_cache_file("old").exists()
+
+    def test_failed_migration_preserves_valid_legacy_entry(self, tmp_path, scrapernhl_caplog):
+        cache = Cache(cache_dir=tmp_path)
+        legacy = cache._get_legacy_cache_file("key")
+        legacy.write_text(json.dumps({"timestamp": time.time(), "ttl": 60, "data": {"ok": True}}))
+
+        with patch("pathlib.Path.replace", side_effect=OSError("disk full")):
+            assert cache.get("key") == {"ok": True}
+
+        assert legacy.exists()
+        assert any("Cache write failed" in r.message for r in scrapernhl_caplog.records)
+        assert not list(tmp_path.glob(".cache-*.tmp"))
+
+    def test_clear_removes_legacy_entries_without_touching_other_cache(self, tmp_path):
+        cache = Cache(cache_dir=tmp_path)
+        legacy = cache._get_legacy_cache_file("key")
+        legacy.write_text(json.dumps({"timestamp": time.time(), "ttl": 60, "data": 1}))
+        other = tmp_path / "shared.json"
+        other.write_text(json.dumps({"key": "shared", "timestamp": time.time(), "ttl": 60, "data": 2}))
+        other_hashed = tmp_path / "a0123456789abcdef0123456789abcde.json"
+        other_hashed.write_text(json.dumps({"key": "core", "timestamp": time.time(), "ttl": 60, "data": 3}))
+
+        cache.clear()
+
+        assert not legacy.exists()
+        assert other.exists()
+        assert other_hashed.exists()
+        assert cache.get("key") is None
 
 
 # ---------------------------------------------------------------------------
