@@ -1,0 +1,22 @@
+/* Force light text in intentionally dark Mermaid nodes (light mode only).
+   Targets by rect fill color since Mermaid 11 classDef class names
+   aren't reliably applied to the SVG wrapper in all renderer versions. */
+[data-md-color-scheme="default"] .mermaid .node:has(rect[fill="#1e3a5f"]) text,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[style*="fill:#1e3a5f"]) text,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[fill="#1e3a5f"]) .nodeLabel,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[style*="fill:#1e3a5f"]) .nodeLabel,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[fill="#1e3a5f"]) a,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[style*="fill:#1e3a5f"]) a {
+    color: #e8f4ff !important;
+    fill: #e8f4ff !important;
+}
+
+[data-md-color-scheme="default"] .mermaid .node:has(rect[fill="#3a2a1e"]) text,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[style*="fill:#3a2a1e"]) text,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[fill="#3a2a1e"]) .nodeLabel,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[style*="fill:#3a2a1e"]) .nodeLabel,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[fill="#3a2a1e"]) a,
+[data-md-color-scheme="default"] .mermaid .node:has(rect[style*="fill:#3a2a1e"]) a {
+    color: #ffe8cc !important;
+    fill: #ffe8cc !important;
+}

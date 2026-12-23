@@ -1,0 +1,2640 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Hockey data scraping and analytics for NHL, AHL, PWHL, OHL, WHL, and QMJHL">
+      
+      
+        <meta name="author" content="Max Tixador">
+      
+      
+        <link rel="canonical" href="https://maxtixador.github.io/scrapernhl/architecture/">
+      
+      
+        <link rel="prev" href="../getting-started/">
+      
+      
+        <link rel="next" href="../notebook-workflows/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Architecture - ScraperNHL Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="white">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="ScraperNHL Documentation" class="md-header__button md-logo" aria-label="ScraperNHL Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ScraperNHL Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="white"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="grey"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/maxtixador/scrapernhl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    maxtixador/scrapernhl
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Architecture
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../notebook-workflows/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Notebook Workflows
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../release-checklist/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Release Checklist
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../examples/cli/" class="md-tabs__link">
+          
+  
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../about/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  About
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../announcements/version-050/" class="md-tabs__link">
+          
+  
+  
+  Announcements
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="ScraperNHL Documentation" class="md-nav__button md-logo" aria-label="ScraperNHL Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    ScraperNHL Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/maxtixador/scrapernhl" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    maxtixador/scrapernhl
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#design-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#package-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package Map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-layer-owns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Each Layer Owns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-audit-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current Audit Findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current Audit Findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stable-canonical-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stable canonical paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verified-import-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verified import traces
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Verified import traces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nhl-function-call-path-through-clientpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NHL function call path through client.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhlgame_pipelinepy-reverse-dependency-on-legacy_metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/game_pipeline.py reverse dependency on legacy_metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhllegacy_metricspy-runtime-import-of-compat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/legacy_metrics.py runtime import of compat
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhlscraperpy-undocumented-bridge-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/scraper.py undocumented bridge module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhlscrapers-arrow-direction-was-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/scrapers/* arrow direction was wrong
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remaining-legacy-concentration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remaining legacy concentration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unified-multi-league-play-by-play" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unified multi-league play-by-play
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhl-full-game-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NHL full game pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dataset-ml-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset / ML workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#replay-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replay workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dataframe-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DataFrame Contracts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DataFrame Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#error-boundary-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error boundary behavior
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#which-layer-validates-against-which-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which layer validates against which schema
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#primary-named-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Primary named tables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#standardization-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standardization rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-function-to-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which Function To Use
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Which Function To Use">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#public-surface-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Public surface rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-still-needs-auditing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Still Needs Auditing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What Still Needs Auditing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#before-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before 0.4.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Before 0.4.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-add-deprecation-markers-to-compat-and-scraper_legacy-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Add deprecation markers to compat and scraper_legacy exports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-resolve-nhlscraperpy-bridge-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Resolve nhl/scraper.py bridge module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-lock-down-nhl__init__py-__all__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Lock down nhl/__init__.py __all__
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deferred-to-05x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deferred to 0.5.x
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deferred to 0.5.x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-cut-clientpys-direct-dependency-on-scraper_legacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Cut client.py's direct dependency on scraper_legacy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-remove-the-game_pipeline-legacy_metrics-top-level-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Remove the game_pipeline → legacy_metrics top-level import
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-intermediate-frame-schema-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Intermediate frame schema coverage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-expand-fixture-backed-contract-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Expand fixture-backed contract tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enforcement-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enforcement Plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notebook-workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notebook Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Examples
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/scraping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scraping Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Announcements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Announcements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../announcements/version-050/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version 0.5.0 (pending release)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../announcements/version-040/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version 0.4.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../announcements/version-040-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version 0.4.x Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../announcements/version-030/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version 0.3.x
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../announcements/version-015/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version 0.1.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../announcements/version-014/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version 0.1.4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#design-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#package-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package Map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-layer-owns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Each Layer Owns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-audit-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current Audit Findings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current Audit Findings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stable-canonical-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stable canonical paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verified-import-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verified import traces
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Verified import traces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nhl-function-call-path-through-clientpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NHL function call path through client.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhlgame_pipelinepy-reverse-dependency-on-legacy_metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/game_pipeline.py reverse dependency on legacy_metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhllegacy_metricspy-runtime-import-of-compat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/legacy_metrics.py runtime import of compat
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhlscraperpy-undocumented-bridge-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/scraper.py undocumented bridge module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhlscrapers-arrow-direction-was-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nhl/scrapers/* arrow direction was wrong
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remaining-legacy-concentration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remaining legacy concentration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow Map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow Map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unified-multi-league-play-by-play" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unified multi-league play-by-play
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nhl-full-game-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NHL full game pipeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dataset-ml-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset / ML workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#replay-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replay workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dataframe-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DataFrame Contracts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DataFrame Contracts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#error-boundary-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error boundary behavior
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#which-layer-validates-against-which-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which layer validates against which schema
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#primary-named-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Primary named tables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#standardization-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standardization rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#which-function-to-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which Function To Use
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Which Function To Use">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#public-surface-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Public surface rule
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-still-needs-auditing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Still Needs Auditing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What Still Needs Auditing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#before-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before 0.4.0
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Before 0.4.0">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-add-deprecation-markers-to-compat-and-scraper_legacy-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Add deprecation markers to compat and scraper_legacy exports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-resolve-nhlscraperpy-bridge-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Resolve nhl/scraper.py bridge module
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-lock-down-nhl__init__py-__all__" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Lock down nhl/__init__.py __all__
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deferred-to-05x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deferred to 0.5.x
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Deferred to 0.5.x">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4-cut-clientpys-direct-dependency-on-scraper_legacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Cut client.py's direct dependency on scraper_legacy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-remove-the-game_pipeline-legacy_metrics-top-level-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Remove the game_pipeline → legacy_metrics top-level import
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-intermediate-frame-schema-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Intermediate frame schema coverage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-expand-fixture-backed-contract-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Expand fixture-backed contract tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enforcement-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enforcement Plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<p>This page is the package-structure audit for <code>0.4.x</code>. It explains which modules own which behavior, how the main workflows interact, and where the dataframe contracts live.</p>
+<blockquote>
+<p><strong>Audit status:</strong> This document records the remaining legacy dependencies. The NHL game, HTML play-by-play, shift, replay, and bundle paths now call their canonical modules directly; other NHL client methods still use legacy wrappers.</p>
+</blockquote>
+<h2 id="design-goals">Design Goals<a class="headerlink" href="#design-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>keep one public surface for ordinary users: <code>HockeyScraper</code> and <code>scrape()</code></li>
+<li>keep one canonical implementation path per concern</li>
+<li>keep dataframe contracts explicit and versioned</li>
+<li>keep legacy compatibility imports working without letting them remain the true implementation home</li>
+</ul>
+<h2 id="package-map">Package Map<a class="headerlink" href="#package-map" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    A["HockeyScraper / scrape()"] --&gt; B["client.py"]
+    B --&gt; C["client_dataset.py"]
+    B --&gt; D["client_replay.py"]
+    B --&gt; E["parsers.py"]
+    B --&gt; F["transform.py"]
+    B --&gt; G["enrichment.py"]
+    B --&gt; H["urls.py"]
+
+    C --&gt; I["dataset.py"]
+    C --&gt; J["features.py"]
+    C --&gt; K["nhl/stages.py"]
+
+    D --&gt; L["nhl/replay.py"]
+
+    K --&gt; M["nhl/game_pipeline.py"]
+    M --&gt; N["nhl/html_pbp.py"]
+    M --&gt; O["nhl/html_shifts.py"]
+    M --&gt; P["nhl/shift_events.py"]
+    M --&gt; Q["nhl/on_ice.py"]
+    M --&gt; T["nhl/legacy_metrics.py"]
+    M --&gt; W["nhl/utils.py"]
+
+    B --&gt;|lazy inline imports| R["nhl/scraper_legacy.py"]
+    R --&gt;|from .compat import star| S["nhl/compat.py"]
+    R --&gt; N
+    R --&gt; O
+    R --&gt; V["nhl/html_rosters.py"]
+    R --&gt; W
+    S --&gt; U["nhl/scrapers/*"]
+    S --&gt; N
+    S --&gt; O
+    S --&gt; Q
+    T --&gt;|runtime import line 1322| S
+
+    ZZ["nhl/scraper.py"] --&gt;|re-exports| U
+    ZZ2["nhl/__init__.py"] --&gt;|from .scraper import star| ZZ
+    ZZ2 --&gt;|import compat as legacy_engine| S
+
+    X["nhl.legacy_engine alias (sys.modules shim)"] --&gt; S
+
+    click B "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/client.py" "_blank"
+    click C "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/client_dataset.py" "_blank"
+    click D "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/client_replay.py" "_blank"
+    click E "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/parsers.py" "_blank"
+    click F "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/transform.py" "_blank"
+    click G "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/enrichment.py" "_blank"
+    click H "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/urls.py" "_blank"
+    click I "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/dataset.py" "_blank"
+    click J "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/features.py" "_blank"
+    click K "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/stages.py" "_blank"
+    click L "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/replay.py" "_blank"
+    click M "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/game_pipeline.py" "_blank"
+    click N "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/html_pbp.py" "_blank"
+    click O "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/html_shifts.py" "_blank"
+    click P "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/shift_events.py" "_blank"
+    click Q "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/on_ice.py" "_blank"
+    click T "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/legacy_metrics.py" "_blank"
+    click W "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/utils.py" "_blank"
+    click U "https://github.com/maxtixador/scrapernhl/tree/master/scrapernhl/nhl/scrapers" "_blank"
+    click R "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/scraper_legacy.py" "_blank"
+    click S "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/compat.py" "_blank"
+    click V "https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/nhl/html_rosters.py" "_blank"
+
+    style A fill:#1e3a5f,stroke:#4a9eff,color:#e8f4ff
+    style X fill:#3a2a1e,stroke:#ff9944,color:#ffe8cc
+    style S fill:#5a2a2a,stroke:#ff6666,color:#ffe0e0
+    style R fill:#5a2a2a,stroke:#ff6666,color:#ffe0e0</code></pre>
+<h2 id="what-each-layer-owns">What Each Layer Owns<a class="headerlink" href="#what-each-layer-owns" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Files</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public API</td>
+<td><code>client.py</code>, <code>__init__.py</code>, <code>cli.py</code></td>
+<td>User-facing methods, convenience wrappers, CLI surface</td>
+</tr>
+<tr>
+<td>Unified multi-league ingestion</td>
+<td><code>urls.py</code>, <code>parsers.py</code>, <code>transform.py</code>, <code>enrichment.py</code></td>
+<td>HockeyTech and NHL JSON URL construction, fetch/parse/normalize/enrich path</td>
+</tr>
+<tr>
+<td>Dataset and ML artifacts</td>
+<td><code>dataset.py</code>, <code>schema.py</code>, <code>features.py</code>, <code>client_dataset.py</code></td>
+<td><code>GameBundle</code>, manifests, feature sets, targets, persisted training artifacts</td>
+</tr>
+<tr>
+<td>Replay workflow</td>
+<td><code>client_replay.py</code>, <code>nhl/replay.py</code></td>
+<td>Goal replay fetch/match/enrich/join/summary/features</td>
+</tr>
+<tr>
+<td>NHL convenience scrapers</td>
+<td><code>nhl/scrapers/*</code></td>
+<td>Canonical NHL endpoint-specific fetchers for teams, schedule, standings, roster, stats, game, draft, and Central Scouting article resources</td>
+</tr>
+<tr>
+<td>NHL scraper bridge</td>
+<td><code>nhl/scraper.py</code></td>
+<td>Re-exports <code>scrapers/*</code> symbols into <code>nhl/__init__</code>; not a canonical module — exists only to satisfy <code>from .scraper import *</code> in <code>nhl/__init__.py</code></td>
+</tr>
+<tr>
+<td>NHL utilities</td>
+<td><code>nhl/utils.py</code></td>
+<td>Event mappings, merge-index/dedup helpers, coordinate normalization, and compatibility utility re-exports</td>
+</tr>
+<tr>
+<td>NHL game pipeline</td>
+<td><code>nhl/game_pipeline.py</code>, <code>nhl/html_pbp.py</code>, <code>nhl/html_shifts.py</code>, <code>nhl/stages.py</code>, <code>nhl/shift_events.py</code>, <code>nhl/on_ice.py</code></td>
+<td>HTML/API merge, HTML report parsing, shifts, on-ice mapping, strength-state assembly, bundle tables</td>
+</tr>
+<tr>
+<td>Roster HTML parsing</td>
+<td><code>nhl/html_rosters.py</code></td>
+<td>Roster report parsing, officials, scratches, and game-info extraction</td>
+</tr>
+<tr>
+<td>Legacy compatibility</td>
+<td><code>nhl/scraper_legacy.py</code>, <code>nhl/compat.py</code>, <code>nhl/legacy_metrics.py</code></td>
+<td>Backward-compatible imports, wrapper functions, and older analytics helpers</td>
+</tr>
+<tr>
+<td>Core infrastructure</td>
+<td><code>core/http.py</code>, <code>core/cache.py</code>, <code>core/progress.py</code>, <code>core/schema.py</code>, <code>core/utils.py</code></td>
+<td>sessions, retries, cache, Rich control, schema standardization, shared helpers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="current-audit-findings">Current Audit Findings<a class="headerlink" href="#current-audit-findings" title="Permanent link">&para;</a></h2>
+<h3 id="stable-canonical-paths">Stable canonical paths<a class="headerlink" href="#stable-canonical-paths" title="Permanent link">&para;</a></h3>
+<ul>
+<li>NHL convenience scrapers should come from <code>nhl/scrapers/*</code>, not from the compatibility wrapper layer.</li>
+<li>HockeyTech play-by-play should route through <code>config.LEAGUES</code>, <code>urls.build_pbp_url()</code>, <code>parsers.parse_pbp()</code>, and <code>transform.transform_pbp()</code>. <code>core/hockeytech.py</code> is a backward-compatible helper and should not own duplicate league IDs, API keys, or URL maps.</li>
+<li>URL builders own endpoint query serialization. Use the helpers in <code>urls.py</code>, which encode query parameters with <code>urllib.parse.urlencode</code>, instead of assembling query strings at call sites.</li>
+<li>Replay should come from <code>nhl/replay.py</code>.</li>
+<li>Dataset and ML artifacts should come from <code>dataset.py</code> and <code>features.py</code>.</li>
+<li>NHL helper constants and utility functions should come from <code>nhl/utils.py</code>.</li>
+<li>Bundle assembly should route through <code>nhl/stages.py</code> and <code>nhl/game_pipeline.py</code>.</li>
+</ul>
+<h3 id="verified-import-traces">Verified import traces<a class="headerlink" href="#verified-import-traces" title="Permanent link">&para;</a></h3>
+<p>The following traces were verified by reading actual source imports, not by assumption.</p>
+<h4 id="nhl-function-call-path-through-clientpy">NHL function call path through <code>client.py</code><a class="headerlink" href="#nhl-function-call-path-through-clientpy" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>HockeyScraper.scrape_plays() / other NHL methods
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  → client.py (lazy inline imports)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    → nhl/scrapers/*, nhl/shift_events.py, nhl/on_ice.py
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    → nhl/game_pipeline.py and nhl/legacy_metrics.py
+</code></pre></div>
+<p>Client methods no longer import through <code>nhl/scraper_legacy</code> or <code>nhl/compat</code>.
+The NHL package initializer and other compatibility paths still load those
+modules, so their removal requires further migration and a release-cycle review.</p>
+<p>Bundle assembly reuses the game pipeline's PBP, shifts, and API response from one collection instead of fetching them again for each table.</p>
+<h4 id="nhlgame_pipelinepy-reverse-dependency-on-legacy_metrics"><code>nhl/game_pipeline.py</code> reverse dependency on <code>legacy_metrics</code><a class="headerlink" href="#nhlgame_pipelinepy-reverse-dependency-on-legacy_metrics" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nhl/game_pipeline.py
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  → nhl/legacy_metrics.seconds_matrix  (top-level import, line 24)
+</code></pre></div>
+<p><strong>[FINDING]</strong> <code>game_pipeline.py</code> imports <code>seconds_matrix</code> from <code>legacy_metrics</code>. This means the canonical game pipeline directly depends on a legacy analytics module. This is not shown in any prior diagram.</p>
+<h4 id="nhllegacy_metricspy-runtime-import-of-compat"><code>nhl/legacy_metrics.py</code> runtime import of <code>compat</code><a class="headerlink" href="#nhllegacy_metricspy-runtime-import-of-compat" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nhl/legacy_metrics.py  (line 1322, inside a function body)
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  → nhl/compat.build_on_ice_wide
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  → nhl/compat.scrape_game
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  → nhl/compat.scrape_shifts
+</code></pre></div>
+<p><strong>[FINDING]</strong> <code>legacy_metrics</code> has a runtime (lazy) import from <code>compat</code>. This means the canonical pipeline path — <code>game_pipeline</code> → <code>legacy_metrics</code> → <code>compat</code> — creates a hidden dependency on the compatibility layer at runtime. <code>compat</code> is in the execution path.</p>
+<h4 id="nhlscraperpy-undocumented-bridge-module"><code>nhl/scraper.py</code> undocumented bridge module<a class="headerlink" href="#nhlscraperpy-undocumented-bridge-module" title="Permanent link">&para;</a></h4>
+<p><code>nhl/__init__.py</code> does <code>from .scraper import *</code>. <code>nhl/scraper.py</code> is a re-export module that forwards symbols from <code>scrapers/*</code> into the package namespace. It also has a <code>__getattr__</code> lazy-load fallback. This module was absent from previous architecture diagrams.</p>
+<h4 id="nhlscrapers-arrow-direction-was-wrong"><code>nhl/scrapers/*</code> arrow direction was wrong<a class="headerlink" href="#nhlscrapers-arrow-direction-was-wrong" title="Permanent link">&para;</a></h4>
+<p>The previous diagram showed <code>nhl/scrapers/*</code> → <code>client.py</code>. This is backwards. <code>scrapers/*</code> modules import only from <code>core/</code> (http, cache, progress, utils). They do not import from <code>client.py</code>.</p>
+<h3 id="remaining-legacy-concentration">Remaining legacy concentration<a class="headerlink" href="#remaining-legacy-concentration" title="Permanent link">&para;</a></h3>
+<p><strong>[FINDING]</strong> The previous claim that "<code>nhl/compat.py</code> is not in the NHL game-pipeline execution path" is incorrect. Three separate chains reach <code>compat</code> at runtime:</p>
+<ol>
+<li><code>client.py</code> → <code>scraper_legacy</code> → <code>compat</code> (remaining legacy-backed client methods)</li>
+<li><code>game_pipeline</code> → <code>legacy_metrics</code> → <code>compat</code> (runtime import inside function)</li>
+<li><code>nhl/__init__</code> imports <code>compat</code> directly as <code>legacy_engine</code> and registers it in <code>sys.modules</code></li>
+</ol>
+<p><code>compat</code> is not compatibility glue — it is an active execution dependency.</p>
+<p>The long-term target remains:</p>
+<pre class="mermaid"><code>flowchart LR
+    A[scraper_legacy.py] --&gt; B[compat re-exports only]
+    B --&gt; C[game_pipeline.py]
+    B --&gt; D[html_pbp.py / html_shifts.py / html_rosters.py]
+    B --&gt; E[nhl/utils.py]
+    B --&gt; F[legacy_metrics.py]
+    B --&gt; G[nhl/scrapers/*]</code></pre>
+<p>But this is not the current state. The migration is incomplete.</p>
+<h2 id="workflow-map">Workflow Map<a class="headerlink" href="#workflow-map" title="Permanent link">&para;</a></h2>
+<h3 id="unified-multi-league-play-by-play">Unified multi-league play-by-play<a class="headerlink" href="#unified-multi-league-play-by-play" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    A[url build] --&gt; B[fetch]
+    B --&gt; C[parse_pbp]
+    C --&gt; D[transform_pbp]
+    D --&gt; E[enrichment]
+    E --&gt; F[pandas dataframe]</code></pre>
+<h3 id="nhl-full-game-pipeline">NHL full game pipeline<a class="headerlink" href="#nhl-full-game-pipeline" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    A[JSON PBP API] --&gt; D[game_pipeline]
+    B[HTML PBP report] --&gt; D
+    C[HTML shifts report] --&gt; D
+    D --&gt; E[stages.py]
+    E --&gt; F[pbp dataframe]
+    E --&gt; G[shifts dataframe]
+    E --&gt; H[rosters dataframe]
+    E --&gt; I[strengths / matrix]
+    F --&gt; J[GameBundle]
+    G --&gt; J
+    H --&gt; J
+    I --&gt; J</code></pre>
+<h3 id="dataset-ml-workflow">Dataset / ML workflow<a class="headerlink" href="#dataset-ml-workflow" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    A[Game IDs] --&gt; B["scrape_game_bundle(s)"]
+    B --&gt; C["GameBundle.validate_tables()"]
+    C --&gt; D["scrape_historical_dataset / scrape_training_dataset"]
+    D --&gt; E[TrainingDataset]
+    E --&gt; F["to_parquet()"]
+    F --&gt; G["features.parquet + target.parquet + manifest.json"]</code></pre>
+<p><code>scrape_historical_dataset</code> lives in <code>client_dataset.py</code> and is exposed via <code>HockeyScraper.scrape_historical_dataset()</code>. It is distinct from <code>scrape_training_dataset</code> — it returns a single flat table rather than a <code>TrainingDataset</code> artifact.</p>
+<h3 id="replay-workflow">Replay workflow<a class="headerlink" href="#replay-workflow" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart LR
+    A[game_id + event_id] --&gt; B[nhl/replay.py]
+    B --&gt; C[goal_replay_tracking table]
+    B --&gt; D[goal_replay_features table]
+    C --&gt; E[goal_replay_df]
+    D --&gt; F[goal_replay_features_df]
+    E --&gt; G["goal_replay_with_pbp (joined to PBP)"]
+    F --&gt; G</code></pre>
+<p><code>replay_tracking</code> and <code>replay_features</code> tables are registered in both <code>TABLE_SCHEMAS</code> (internal bundle keys) and <code>PUBLIC_TABLE_SCHEMAS</code> (as <code>goal_replay_tracking</code> and <code>goal_replay_features</code>). They were previously orphaned from all workflow diagrams.</p>
+<h2 id="dataframe-contracts">DataFrame Contracts<a class="headerlink" href="#dataframe-contracts" title="Permanent link">&para;</a></h2>
+<p>The canonical dataframe contracts live in <a href="https://github.com/maxtixador/scrapernhl/blob/master/scrapernhl/schema.py"><code>scrapernhl/schema.py</code></a> and are enforced at the dataset layer.</p>
+<p>There are now two deliberate contract layers:</p>
+<ul>
+<li>Public client DataFrames from <code>HockeyScraper</code> use <code>snake_case</code> column names and validate against <code>PUBLIC_TABLE_SCHEMAS</code>.</li>
+<li>Internal dataset/bundle tables keep their own registered <code>TABLE_SCHEMAS</code> contracts. They are not silently rewritten to the public client surface.</li>
+</ul>
+<h3 id="error-boundary-behavior">Error boundary behavior<a class="headerlink" href="#error-boundary-behavior" title="Permanent link">&para;</a></h3>
+<p><strong>[VERIFIED]</strong> The following behavior is explicitly implemented in <code>schema.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TableSchema.validate(df)</code></td>
+<td>Raises <code>ValueError</code> if any required columns are absent; <code>strict=True</code> also checks core data quality</td>
+</tr>
+<tr>
+<td><code>TableSchema.normalize(df)</code></td>
+<td>Converts valid numeric columns; logs and preserves columns containing malformed values</td>
+</tr>
+<tr>
+<td><code>validate_public_table(df, name)</code></td>
+<td>Calls <code>schema.validate(df)</code> without normalizing; accepts <code>strict=True</code></td>
+</tr>
+<tr>
+<td><code>normalize_public_table(df, name)</code></td>
+<td>Normalizes and adds missing required columns as <code>pd.NA</code>, without validating values</td>
+</tr>
+<tr>
+<td>Unknown <code>table_name</code> in <code>validate_public_table</code></td>
+<td>Returns the input unchanged, or raises <code>ValueError</code> in strict mode</td>
+</tr>
+<tr>
+<td>Unknown <code>table_name</code> in <code>normalize_public_table</code></td>
+<td>Returns <code>df.copy()</code> unchanged</td>
+</tr>
+</tbody>
+</table>
+<p>Missing required columns are an error when validation is called; normalization
+can add them as null columns. Strict validation checks core values, including
+malformed numeric values retained by schema normalization. It cannot recover
+values discarded earlier by an upstream parser or transformation.</p>
+<h3 id="which-layer-validates-against-which-schema">Which layer validates against which schema<a class="headerlink" href="#which-layer-validates-against-which-schema" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Caller</th>
+<th>Schema registry</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HockeyScraper</code> public methods</td>
+<td><code>PUBLIC_TABLE_SCHEMAS</code></td>
+<td>After <code>normalize_public_table()</code> at the client boundary</td>
+</tr>
+<tr>
+<td><code>GameBundle.validate_tables()</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>On demand; not called automatically on construction</td>
+</tr>
+<tr>
+<td><code>TrainingDataset</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>On <code>build_training_dataset()</code> call</td>
+</tr>
+<tr>
+<td>Internal pipeline functions</td>
+<td>None</td>
+<td>No intermediate validation is enforced</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[FINDING]</strong> There is no enforcement mechanism preventing internal pipeline functions from producing frames that bypass schema validation entirely. <code>validate_tables()</code> must be called explicitly.</p>
+<h3 id="primary-named-tables">Primary named tables<a class="headerlink" href="#primary-named-tables" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Schema key</th>
+<th>Schema registry</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Play-by-play</td>
+<td><code>pbp</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Canonical NHL bundle table; major event identity, score, teams, coordinates, and on-ice columns</td>
+</tr>
+<tr>
+<td>Shifts</td>
+<td><code>shifts</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Player shift rows with game/team identity</td>
+</tr>
+<tr>
+<td>Rosters</td>
+<td><code>rosters</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Player identity, position, sweater number, team</td>
+</tr>
+<tr>
+<td>Strengths</td>
+<td><code>strengths</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Per-second strength-state lookup</td>
+</tr>
+<tr>
+<td>Replay tracking</td>
+<td><code>replay_tracking</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Frame-level goal replay rows</td>
+</tr>
+<tr>
+<td>Replay features</td>
+<td><code>replay_features</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Modeling features derived from replay tracking</td>
+</tr>
+<tr>
+<td>Event features</td>
+<td><code>event_features</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Event-level modeling features from play-by-play</td>
+</tr>
+<tr>
+<td>Score-state features</td>
+<td><code>score_state_features</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Score/clock context for event rows</td>
+</tr>
+<tr>
+<td>Training features</td>
+<td><code>training_features</code></td>
+<td><code>TABLE_SCHEMAS</code></td>
+<td>Normalized merged feature output before target building</td>
+</tr>
+<tr>
+<td>Public goal replay tracking</td>
+<td><code>goal_replay_tracking</code></td>
+<td><code>PUBLIC_TABLE_SCHEMAS</code></td>
+<td>Public snake_case version of <code>replay_tracking</code></td>
+</tr>
+<tr>
+<td>Public goal replay features</td>
+<td><code>goal_replay_features</code></td>
+<td><code>PUBLIC_TABLE_SCHEMAS</code></td>
+<td>Public snake_case version of <code>replay_features</code></td>
+</tr>
+<tr>
+<td>Public PBP</td>
+<td><code>play_by_play</code></td>
+<td><code>PUBLIC_TABLE_SCHEMAS</code></td>
+<td>Multi-league normalized PBP</td>
+</tr>
+<tr>
+<td>Public game PBP</td>
+<td><code>game_pbp</code></td>
+<td><code>PUBLIC_TABLE_SCHEMAS</code></td>
+<td>NHL-specific merged HTML+JSON PBP</td>
+</tr>
+</tbody>
+</table>
+<h3 id="standardization-rules">Standardization rules<a class="headerlink" href="#standardization-rules" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Bundle tables normalize dtypes and column order on construction.</li>
+<li>Schema validation is explicit via <code>bundle.validate_tables()</code>.</li>
+<li>Training artifacts persist <code>manifest.json</code> plus parquet features/targets.</li>
+<li>Top-level <code>transform_pbp()</code> remains the canonical place to standardize non-NHL event columns.</li>
+</ul>
+<h2 id="which-function-to-use">Which Function To Use<a class="headerlink" href="#which-function-to-use" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quick one-off multi-league dataframe</td>
+<td><code>HockeyScraper.play_by_play()</code> or <code>scrape()</code></td>
+</tr>
+<tr>
+<td>NHL JSON-only play-by-play</td>
+<td><code>HockeyScraper.scrape_plays()</code></td>
+</tr>
+<tr>
+<td>NHL merged HTML + JSON game dataframe</td>
+<td><code>HockeyScraper.scrape_game()</code></td>
+</tr>
+<tr>
+<td>Stable multi-table game artifact</td>
+<td><code>HockeyScraper.scrape_game_bundle()</code></td>
+</tr>
+<tr>
+<td>Historical single-table dataset</td>
+<td><code>HockeyScraper.scrape_historical_dataset()</code></td>
+</tr>
+<tr>
+<td>Reproducible training artifact</td>
+<td><code>HockeyScraper.scrape_training_dataset()</code></td>
+</tr>
+<tr>
+<td>Replay rows with context</td>
+<td><code>HockeyScraper.goal_replay_df()</code></td>
+</tr>
+<tr>
+<td>Replay rows joined back to PBP</td>
+<td><code>HockeyScraper.goal_replay_with_pbp()</code></td>
+</tr>
+<tr>
+<td>Persisted training artifact round-trip</td>
+<td><code>TrainingDataset.to_parquet()</code> / <code>TrainingDataset.from_parquet()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="public-surface-rule">Public surface rule<a class="headerlink" href="#public-surface-rule" title="Permanent link">&para;</a></h3>
+<p>If you are calling a public <code>HockeyScraper</code> method that returns a <code>DataFrame</code>, assume:</p>
+<ul>
+<li>columns are <code>snake_case</code></li>
+<li>the output should validate against a named public schema</li>
+<li>docs/examples should refer to the public names, not internal bundle names</li>
+</ul>
+<p>Examples:</p>
+<ul>
+<li><code>play_by_play()</code> -&gt; <code>game_id</code>, <code>event</code>, <code>period</code>, <code>time_seconds</code></li>
+<li><code>game_pbp()</code> -&gt; <code>game_id</code>, <code>event_type</code>, <code>time_in_period</code>, <code>home_score</code>, <code>away_score</code></li>
+<li><code>goal_replay_df()</code> -&gt; <code>x</code>, <code>y</code>, <code>raw_x</code>, <code>raw_y</code>, <code>event_id</code>, <code>full_name</code></li>
+</ul>
+<h2 id="what-still-needs-auditing">What Still Needs Auditing<a class="headerlink" href="#what-still-needs-auditing" title="Permanent link">&para;</a></h2>
+<p>Items are grouped by release scope. <strong>0.4.0</strong> items should be resolved before tagging the release. <strong>Deferred</strong> items are accepted known debt, targeted at 0.5.x.</p>
+<h3 id="before-040">Before 0.4.0<a class="headerlink" href="#before-040" title="Permanent link">&para;</a></h3>
+<h4 id="1-add-deprecation-markers-to-compat-and-scraper_legacy-exports">1. Add deprecation markers to <code>compat</code> and <code>scraper_legacy</code> exports<a class="headerlink" href="#1-add-deprecation-markers-to-compat-and-scraper_legacy-exports" title="Permanent link">&para;</a></h4>
+<p><strong>Done.</strong> Every wrapper function in <code>nhl/compat.py</code> now calls <code>warnings.warn(..., DeprecationWarning, stacklevel=2)</code> naming the canonical replacement. <code>nhl/scraper_legacy.py</code> emits a module-level <code>DeprecationWarning</code> on import.</p>
+<h4 id="2-resolve-nhlscraperpy-bridge-module">2. Resolve <code>nhl/scraper.py</code> bridge module<a class="headerlink" href="#2-resolve-nhlscraperpy-bridge-module" title="Permanent link">&para;</a></h4>
+<p><strong>Done.</strong> <code>nhl/scraper.py</code> now has a module-level docstring that explains its purpose (re-export bridge, not a canonical implementation home), its role in the layer table, and guidance for new callers. It is documented rather than removed.</p>
+<h4 id="3-lock-down-nhl__init__py-__all__">3. Lock down <code>nhl/__init__.py</code> <code>__all__</code><a class="headerlink" href="#3-lock-down-nhl__init__py-__all__" title="Permanent link">&para;</a></h4>
+<p><strong>Done.</strong> <code>nhl/__init__.py</code> no longer does <code>from .scraper import *</code>. It now has an explicit named import list (gated by <code>nhl/scraper.py</code>'s <code>__all__</code>) and a fully enumerated <code>__all__</code> covering all public symbols. Internal helpers (underscore-prefixed names) and lazy-loaded legacy names are excluded from the package namespace.</p>
+<h3 id="deferred-to-05x">Deferred to 0.5.x<a class="headerlink" href="#deferred-to-05x" title="Permanent link">&para;</a></h3>
+<h4 id="4-cut-clientpys-direct-dependency-on-scraper_legacy">4. Cut <code>client.py</code>'s direct dependency on <code>scraper_legacy</code><a class="headerlink" href="#4-cut-clientpys-direct-dependency-on-scraper_legacy" title="Permanent link">&para;</a></h4>
+<p><strong>Done for 0.5.0.</strong> NHL client methods now import their implementations
+directly from the scraper, pipeline, shift, on-ice, and analytics modules.
+Compatibility modules remain available, and package-level and other internal
+dependencies still need to be migrated before removal.</p>
+<h4 id="5-remove-the-game_pipeline-legacy_metrics-top-level-import">5. Remove the <code>game_pipeline</code> → <code>legacy_metrics</code> top-level import<a class="headerlink" href="#5-remove-the-game_pipeline-legacy_metrics-top-level-import" title="Permanent link">&para;</a></h4>
+<p><code>game_pipeline.py</code> imports <code>seconds_matrix</code> from <code>legacy_metrics</code> at module load time (line 24). <code>legacy_metrics</code> then lazily imports from <code>compat</code>. Moving <code>seconds_matrix</code> to <code>nhl/utils.py</code> or <code>nhl/shift_events.py</code> would break this chain without requiring a full pipeline rewrite.</p>
+<h4 id="6-intermediate-frame-schema-coverage">6. Intermediate frame schema coverage<a class="headerlink" href="#6-intermediate-frame-schema-coverage" title="Permanent link">&para;</a></h4>
+<p>Internal pipeline functions in <code>game_pipeline.py</code>, <code>stages.py</code>, and <code>on_ice.py</code> produce intermediate DataFrames with no schema validation. Coverage ends at the <code>GameBundle</code> boundary. Adding <code>TableSchema</code> spot-checks at the most error-prone merge points is a quality-of-life improvement, not a blocker.</p>
+<h4 id="7-expand-fixture-backed-contract-tests">7. Expand fixture-backed contract tests<a class="headerlink" href="#7-expand-fixture-backed-contract-tests" title="Permanent link">&para;</a></h4>
+<p>Contract tests should fail if any public <code>HockeyScraper</code> method returns a DataFrame missing a required column from its <code>PUBLIC_TABLE_SCHEMAS</code> entry. Currently only some exported artifacts have coverage. Expanding this requires completed work on items 1–3 first.</p>
+<h2 id="enforcement-plan">Enforcement Plan<a class="headerlink" href="#enforcement-plan" title="Permanent link">&para;</a></h2>
+<p>Three of the four mechanisms are targeted at 0.4.0. The fourth is a 0.5.x follow-on once the deprecation period has run.</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Target</th>
+<th>Status</th>
+<th>What it enforces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__all__</code> in <code>nhl/__init__.py</code></td>
+<td>0.4.0</td>
+<td><strong>Done</strong></td>
+<td>Prevents internal symbols leaking from <code>scrapernhl.nhl</code></td>
+</tr>
+<tr>
+<td><code>DeprecationWarning</code> in each <code>compat</code> export</td>
+<td>0.4.0</td>
+<td><strong>Done</strong></td>
+<td>Gives users one release cycle warning before removal</td>
+</tr>
+<tr>
+<td>CI import-guard (<code>deprecated_paths.txt</code> + <code>tools/check_deprecated_imports.py</code>)</td>
+<td>0.4.0</td>
+<td><strong>Done</strong></td>
+<td>Fails CI if any non-allowlisted file imports from <code>scraper_legacy</code> or <code>compat</code></td>
+</tr>
+<tr>
+<td>Remove <code>scraper_legacy</code> / <code>compat</code> entirely</td>
+<td>Future release</td>
+<td>Deferred</td>
+<td>Completes the migration after the compatibility period</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    2026-12-23
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/maxtixador/scrapernhl" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.tracking", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
