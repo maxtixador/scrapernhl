@@ -4,7 +4,9 @@ This is the practical release gate for `scrapernhl`.
 
 ## Before Tagging
 
-1. Confirm package version and docs version match.
+1. Update `project.version` in `pyproject.toml`, run `uv lock`, and confirm
+   the package and docs versions match the release tag (for example, `v0.5.3`
+   for package version `0.5.3`).
 2. Confirm changelog entries describe the actual shipped behavior.
 3. Confirm public `HockeyScraper` DataFrame outputs use `snake_case`.
 4. Confirm public schema validation passes for the client surface.
@@ -65,6 +67,12 @@ prevents that, document it and rerun before deciding whether to release.
 ## After Tagging
 
 1. Create the git tag.
-2. Publish to PyPI.
-3. Publish docs.
-4. Verify the notebooks and docs examples still match the published package version.
+2. Publish a GitHub release for that tag to trigger the PyPI workflow.
+3. Confirm the workflow succeeds and the expected version appears on PyPI.
+4. Publish docs.
+5. Verify the notebooks and docs examples still match the published package version.
+
+The workflow builds the commit referenced by the release tag, not the current
+branch. A failed run cannot pick up a later version change by rerunning it.
+Commit the version update before creating a new, unused tag and release. PyPI
+does not allow an existing distribution file to be overwritten.

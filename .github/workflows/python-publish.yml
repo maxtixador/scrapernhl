@@ -21,6 +21,15 @@ jobs:
       
       - name: Set up Python
         run: uv python install
+
+      - name: Verify release tag matches package version
+        run: |
+          version="$(uv version --short)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Release tag ${GITHUB_REF_NAME} does not match package version ${version} in pyproject.toml."
+            exit 1
+          fi
       
       - name: Build release distributions
         run: uv build
